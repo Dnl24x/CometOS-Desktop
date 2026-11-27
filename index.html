@@ -1,276 +1,224 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CometOS — Real Liquid Glass</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CometOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="glass.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
+  <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
 
-  <!-- SVG Optical Liquid Glass Lens Filters -->
-  <svg width="0" height="0" style="position:absolute">
-    <defs>
-      <filter id="liquid-glass-lens" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.032" numOctaves="2" seed="11" result="waveNoise"/>
-        <feGaussianBlur in="waveNoise" stdDeviation="2.5" result="smoothWave"/>
-        <feDisplacementMap in="SourceGraphic" in2="smoothWave" scale="22" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
+  <header class="topbar">
+    <button class="top-island brand-island glass-panel" id="brandButton" type="button">
+      <span class="comet-mark" aria-hidden="true">✦</span>
+      <span>CometOS</span>
+      <span class="tiny-chevron" aria-hidden="true">⌄</span>
+    </button>
 
-      <filter id="liquid-btn-lens" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.025 0.025" numOctaves="2" seed="4" result="btnNoise"/>
-        <feGaussianBlur in="btnNoise" stdDeviation="1.5" result="smoothBtn"/>
-        <feDisplacementMap in="SourceGraphic" in2="smoothBtn" scale="16" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
+    <div class="top-island date-island glass-panel">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="topDate">Friday, Nov 27</span>
+      <span class="island-divider"></span>
+      <span id="topTime">12:00</span>
+    </div>
 
-  <!-- High-Contrast Liquid Wave Monochrome Wallpaper -->
-  <div class="wallpaper">
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="bgBase" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#c2c2c2"/>
-          <stop offset="45%" stop-color="#4e4e4e"/>
-          <stop offset="100%" stop-color="#a8a8a8"/>
-        </linearGradient>
-        <linearGradient id="ribbonLight" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#2c2c2c"/>
-          <stop offset="48%" stop-color="#d4d4d4"/>
-          <stop offset="100%" stop-color="#3a3a3a"/>
-        </linearGradient>
-        <linearGradient id="ribbonDark" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#b8b8b8"/>
-          <stop offset="50%" stop-color="#262626"/>
-          <stop offset="100%" stop-color="#9e9e9e"/>
-        </linearGradient>
-      </defs>
-      <rect width="1440" height="900" fill="url(#bgBase)"/>
-      <path d="M260,0 C390,190 90,370 290,610 C430,780 210,850 300,900 L0,900 L0,0 Z" fill="url(#ribbonLight)"/>
-      <path d="M580,0 C430,220 710,410 500,660 C350,820 570,870 530,900 L180,900 C130,780 370,630 230,410 C110,220 330,90 250,0 Z" fill="url(#ribbonDark)" opacity="0.88"/>
-      <path d="M960,0 C800,230 1080,430 880,680 C740,830 930,870 890,900 L500,900 C550,750 780,600 640,390 C520,210 720,90 650,0 Z" fill="url(#ribbonLight)" opacity="0.9"/>
-      <path d="M1360,0 C1200,240 1440,460 1250,710 C1130,840 1300,880 1260,900 L860,900 C910,750 1140,610 1010,390 C900,210 1100,90 1030,0 Z" fill="url(#ribbonDark)" opacity="0.85"/>
-    </svg>
-  </div>
+    <div class="top-island controls-island glass-panel">
+      <span class="connection-icon" title="Connected">◉</span>
+      <span class="volume-icon" title="Sound">◖</span>
+      <button class="top-action" id="editButton" type="button" aria-pressed="false">Edit</button>
+      <button class="top-action settings-action" id="openSettings" type="button" aria-label="Open settings" title="Settings">⚙</button>
+    </div>
+  </header>
 
-  <!-- Main CometOS Desktop -->
-  <div class="desktop">
-    <!-- Left Sidebar -->
-    <div class="sidebar-wrapper">
-      <aside class="sidebar liquid-glass" id="sidebar">
-        <div class="clock-widget widget-item">
-          <div class="clock-header" id="clockHeader">Nov 27 &nbsp; Chișinău</div>
-          <div class="analog-clock" id="analogClock">
-            <div class="hand hour" id="hourHand"></div>
-            <div class="hand min" id="minHand"></div>
-            <div class="hand sec" id="secHand"></div>
-            <div class="clock-dot"></div>
-          </div>
+  <main class="desktop-shell">
+    <aside class="widget-sidebar glass-panel" id="widgetSidebar">
+      <div class="sidebar-heading">
+        <div>
+          <span class="eyebrow">YOUR SPACE</span>
+          <h2>Widgets</h2>
+        </div>
+        <span class="live-indicator" title="Live clock"></span>
+      </div>
+
+      <section class="clock-widget">
+        <div class="clock-meta">
+          <span id="clockDate">Nov 27</span>
+          <span class="weather-label"><span aria-hidden="true">☼</span> Chișinău</span>
         </div>
 
-        <div class="focus-card widget-item">
-          <div>
-            <small>its never to late to</small>
-            <h3>lock in.</h3>
-          </div>
-          <div class="focus-graphic">COMET MODE</div>
+        <div class="analog-clock" id="analogClock" aria-label="Local time">
+          <div class="clock-numbers" id="clockNumbers"></div>
+          <div class="clock-ticks" id="clockTicks"></div>
+          <div class="clock-hand hour-hand" id="hourHand"></div>
+          <div class="clock-hand minute-hand" id="minuteHand"></div>
+          <div class="clock-hand second-hand" id="secondHand"></div>
+          <div class="clock-pin"></div>
         </div>
 
-        <ul class="todo-list widget-item" id="todoList">
-          <li onclick="toggleTodo(this)"><span class="circle-check"></span>BUY GROCERIES</li>
-          <li onclick="toggleTodo(this)"><span class="circle-check"></span>WALK THE DOG</li>
-          <li onclick="toggleTodo(this)"><span class="circle-check"></span>WATCH NETFLIX</li>
-        </ul>
+        <div class="digital-time" id="digitalTime">12:00</div>
+      </section>
 
-        <div class="schedule-box widget-item">
-          <div class="time">11:30AM-12:30PM</div>
-          <div class="event">Design review</div>
-          <div class="event">Business meeting</div>
-        </div>
+      <div class="sidebar-rule"></div>
 
-        <div class="stocks-box widget-item">
-          <div>&#9633; STOCKS 11/27/26</div>
-          <svg viewBox="0 0 180 34" preserveAspectRatio="none">
-            <polyline fill="none" stroke="#ffffff" stroke-width="1.8"
-              points="0,24 12,20 24,25 36,15 48,18 60,10 72,22 84,14 96,19 108,8 120,17 132,12 144,21 156,11 168,16 180,9" />
-          </svg>
-        </div>
-      </aside>
+      <div class="widget-list-heading">
+        <span class="eyebrow">WIDGET TRAY</span>
+        <span class="tray-hint" id="trayHint">Turn on Edit to drag</span>
+      </div>
 
-      <button class="edit-pill liquid-btn" id="editBtn" title="Pop Side Panel Out / In">
-        <span>E</span><span>D</span><span>I</span><span>T</span>
+      <section class="widget-tray" id="widgetTray" aria-label="Widgets to place on desktop">
+        <article class="tray-card glass-card" draggable="false" data-widget="focus">
+          <span class="tray-icon">✦</span>
+          <span><strong>Focus</strong><small>Focus card</small></span>
+          <span class="drag-grip" aria-hidden="true">⠿</span>
+        </article>
+
+        <article class="tray-card glass-card" draggable="false" data-widget="tasks">
+          <span class="tray-icon">◉</span>
+          <span><strong>Quick tasks</strong><small>Three reminders</small></span>
+          <span class="drag-grip" aria-hidden="true">⠿</span>
+        </article>
+
+        <article class="tray-card glass-card" draggable="false" data-widget="schedule">
+          <span class="tray-icon">◷</span>
+          <span><strong>Schedule</strong><small>Upcoming events</small></span>
+          <span class="drag-grip" aria-hidden="true">⠿</span>
+        </article>
+
+        <article class="tray-card glass-card" draggable="false" data-widget="stocks">
+          <span class="tray-icon">⌁</span>
+          <span><strong>Activity</strong><small>Sample chart</small></span>
+          <span class="drag-grip" aria-hidden="true">⠿</span>
+        </article>
+      </section>
+
+      <div class="sidebar-footer">
+        <span class="footer-orb"></span>
+        <span>Drag a card onto your desktop</span>
+      </div>
+    </aside>
+
+    <section class="workspace glass-target" id="workspace" aria-label="CometOS desktop">
+      <div class="desktop-icons">
+        <button class="desktop-icon" type="button" data-open="CometOS Files">
+          <span class="folder-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 52">
+              <path d="M5 11a5 5 0 0 1 5-5h17l6 7h21a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z" fill="url(#folderFill)" stroke="rgba(255,255,255,.78)" stroke-width="1.5"/>
+              <path d="M6 20h52" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
+              <defs>
+                <linearGradient id="folderFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#fff" stop-opacity=".78"/>
+                  <stop offset="1" stop-color="#929292" stop-opacity=".42"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span>Files</span>
+        </button>
+
+        <button class="desktop-icon recycle-icon" id="recycleBin" type="button" aria-label="Recycling bin">
+          <span class="bin-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 56">
+              <path d="M11 13h26l-2 36H13z" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>
+              <path d="M8 10h32M19 7h10M19 20l1 22M29 20l-1 22" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Recycling Bin</span>
+        </button>
+      </div>
+
+      <div class="welcome-block">
+        <p class="welcome-kicker">A QUIETER KIND OF DESKTOP</p>
+        <h1>Welcome</h1>
+        <p class="welcome-subtitle">to your Comet home</p>
+        <div class="day-label" id="dayLabel">FRIDAY</div>
+      </div>
+
+      <div class="drop-prompt" id="dropPrompt" aria-live="polite">
+        <span class="drop-prompt-mark">＋</span>
+        <span>Drop a widget anywhere</span>
+      </div>
+
+      <div class="placed-widgets" id="placedWidgets"></div>
+
+<div class="dock-area">
+  <nav class="dock glass-panel" aria-label="Apps">
+    <div class="dock-apps">
+      <button class="dock-app" type="button" data-open="Music" title="Music" aria-label="Music">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18c0 1.1-1.6 2-3.5 2S2 19.1 2 18s1.6-2 3.5-2S9 16.9 9 18zm12-2c0 1.1-1.6 2-3.5 2S14 17.1 14 16s1.6-2 3.5-2 3.5.9 3.5 2zM9 9l12-2"/></svg>
+      </button>
+      <button class="dock-app" type="button" data-open="Gallery" title="Gallery" aria-label="Gallery">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      </button>
+      <button class="dock-app" type="button" data-open="Notes" title="Notes" aria-label="Notes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8h10M7 12h10M7 16h6"/></svg>
+      </button>
+      <button class="dock-app" type="button" data-open="Browser" title="Browser" aria-label="Browser">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0-18"/></svg>
       </button>
     </div>
 
-    <!-- Center Hero & Bottom Dock -->
-    <main class="main-area">
-      <div class="hero-center">
-        <h1 class="hero-title">Welcome</h1>
-        <p class="hero-sub">t o &nbsp; y o u r &nbsp; c o m e t &nbsp; h o m e</p>
-        <button class="day-badge liquid-btn" id="dayBadge">FRIDAY</button>
-      </div>
+      <form class="comet-search" id="cometForm">
+  <span class="search-star" aria-hidden="true">-</span>
+  <input id="cometInput" type="text" placeholder="Ask Comet AI" autocomplete="off">
+  <button type="submit" aria-label="Send prompt">↗</button>
+</form>
+</nav>
 
-      <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
-        <div class="ai-toast liquid-glass" id="aiToast"></div>
+<div class="home-indicator"></div>
+</div>
+</section>
+</main>
 
-        <div class="dock-row">
-          <div class="dock-bar liquid-glass">
-            <div class="dock-apps">
-              <button class="app-icon liquid-btn" onclick="triggerApp('App 1')">APP</button>
-              <button class="app-icon liquid-btn" onclick="triggerApp('App 2')">APP</button>
-              <button class="app-icon liquid-btn" onclick="triggerApp('App 3')">APP</button>
-            </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-            <div class="ai-input-wrap">
-              <input type="text" id="aiInput" placeholder="Ask COMET AI" autocomplete="off" />
-            </div>
-          </div>
-
-          <button class="settings-btn liquid-btn" id="openSettingsBtn" title="Settings">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-          </button>
-        </div>
-
-        <div class="home-indicator"></div>
-      </div>
-    </main>
-  </div>
-
-  <!-- Settings Modal -->
-  <div class="settings-backdrop" id="settingsBackdrop">
-    <div class="settings-modal liquid-glass" id="settingsModal">
-      <div class="settings-top">
-        <h2>Settings</h2>
-        <button class="close-btn liquid-btn" id="closeSettingsBtn" title="Close">✕</button>
-      </div>
-
-      <div class="setting-row">
+  <div class="modal-backdrop" id="settingsBackdrop" hidden>
+    <section class="settings-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-header">
         <div>
-          <div class="setting-label">Liquid Glass Intensity</div>
-          <div class="setting-sub" id="glassIntensityLabel">High (Liquid Refraction)</div>
+          <span class="eyebrow">COMETOS</span>
+          <h2 id="settingsTitle">Settings</h2>
         </div>
-        <button class="glass-switch active" id="glassIntensityToggle" aria-label="Toggle Liquid Glass Intensity">
-          <span class="glass-switch-knob"></span>
-        </button>
+        <button class="close-settings" id="closeSettings" type="button" aria-label="Close settings">×</button>
       </div>
-    </div>
+
+      <label class="setting-row">
+        <span><strong>Glass refraction</strong><small>Adjust the lens effect</small></span>
+        <input id="glassSlider" type="range" min="0" max="100" value="64">
+      </label>
+
+      <label class="setting-row">
+        <span><strong>Reduce motion</strong><small>Use calmer transitions</small></span>
+        <input id="motionToggle" type="checkbox">
+      </label>
+
+      <label class="setting-row">
+        <span><strong>Wallpaper tone</strong><small>Choose a CometOS mood</small></span>
+        <select id="wallpaperSelect">
+          <option value="silver">Silver waves</option>
+          <option value="midnight">Midnight waves</option>
+        </select>
+      </label>
+
+      <p class="settings-note">Your desktop widget positions are saved in this browser.</p>
+    </section>
   </div>
 
-<script>
-  // Generate all 12 numbers around the analog clock
-  const clockEl = document.getElementById('analogClock');
-  for (let i = 1; i <= 12; i++) {
-    const angle = (i * 30 - 90) * (Math.PI / 180);
-    const radius = 39;
-    const x = 50 + radius * Math.cos(angle);
-    const y = 50 + radius * Math.sin(angle);
-    const num = document.createElement('span');
-    num.className = 'clock-num';
-    num.style.left = `${x}%`;
-    num.style.top = `${y}%`;
-    num.textContent = i;
-    clockEl.appendChild(num);
-  }
-
-  // Live Clock & Day Badge
-  function updateClock() {
-    const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    const seconds = now.getSeconds();
-
-    document.getElementById('hourHand').style.transform = `rotate(${((hours % 12) + minutes / 60) * 30}deg)`;
-    document.getElementById('minHand').style.transform = `rotate(${(minutes + seconds / 60) * 6}deg)`;
-    document.getElementById('secHand').style.transform = `rotate(${seconds * 6}deg)`;
-
-    const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
-    document.getElementById('dayBadge').textContent = days[now.getDay()];
-
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    document.getElementById('clockHeader').innerHTML = `${months[now.getMonth()]} ${now.getDate()} &nbsp; Chișinău`;
-  }
-
-  updateClock();
-  setInterval(updateClock, 1000);
-
-  // Checklist Toggle
-  function toggleTodo(item) {
-    item.classList.toggle('done');
-  }
-
-  // EDIT Button: Pop Side Panel Out & In
-  const editBtn = document.getElementById('editBtn');
-  const desktop = document.querySelector('.desktop');
-  editBtn.setAttribute('aria-expanded', 'true');
-  editBtn.setAttribute('aria-label', 'Hide sidebar');
-  editBtn.title = 'Hide sidebar';
-  editBtn.addEventListener('click', () => {
-    const hidden = desktop.classList.toggle('sidebar-hidden');
-    editBtn.innerHTML = hidden ? '<span>S</span><span>H</span><span>O</span><span>W</span>' : '<span>E</span><span>D</span><span>I</span><span>T</span>';
-    editBtn.setAttribute('aria-expanded', String(!hidden));
-    editBtn.setAttribute('aria-label', hidden ? 'Show sidebar' : 'Hide sidebar');
-    editBtn.title = hidden ? 'Show sidebar' : 'Hide sidebar';
-  });
-
-  // Settings Modal Spring Open/Close
-  const openSettingsBtn = document.getElementById('openSettingsBtn');
-  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-  const settingsBackdrop = document.getElementById('settingsBackdrop');
-
-  openSettingsBtn.addEventListener('click', () => {
-    settingsBackdrop.classList.add('open');
-  });
-
-  closeSettingsBtn.addEventListener('click', () => {
-    settingsBackdrop.classList.remove('open');
-  });
-
-  settingsBackdrop.addEventListener('click', (e) => {
-    if (e.target === settingsBackdrop) {
-      settingsBackdrop.classList.remove('open');
-    }
-  });
-
-  // Liquid Glass Intensity Toggle
-  const glassToggle = document.getElementById('glassIntensityToggle');
-  const glassLabel = document.getElementById('glassIntensityLabel');
-  let highGlass = true;
-
-  glassToggle.addEventListener('click', () => {
-    highGlass = !highGlass;
-    glassToggle.classList.toggle('active', highGlass);
-    document.body.classList.toggle('glass-subtle', !highGlass);
-    glassLabel.textContent = highGlass ? 'High (Liquid Refraction)' : 'Low (Soft Frost)';
-  });
-
-  // AI & App Feedback
-  const toast = document.getElementById('aiToast');
-  let toastTimer;
-
-  function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
-  }
-
-  function triggerApp(appName) {
-    showToast(`CometOS Shell: Launching "${appName}"...`);
-  }
-
-  const aiInput = document.getElementById('aiInput');
-  aiInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && aiInput.value.trim()) {
-      const prompt = aiInput.value.trim();
-      aiInput.value = '';
-      showToast(`COMET AI: "${prompt}"`);
-    }
-  });
-</script>
+  <div class="app-window-backdrop" id="appWindowBackdrop" hidden>
+    <section class="app-window glass-panel" role="dialog" aria-modal="true" aria-labelledby="appWindowTitle">
+      <header class="app-window-header">
+        <div class="window-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h2 id="appWindowTitle">CometOS</h2>
+        <button id="closeAppWindow" type="button" aria-label="Close window">×</button>
+      </header>
+      <div class="app-window-content" id="appWindowContent"></div>
+    </section>
+  </div>
 </body>
 </html>
