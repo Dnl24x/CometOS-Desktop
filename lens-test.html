@@ -33,10 +33,12 @@
   in vec2 uv;
   out vec4 outColor;
   uniform vec2 resolution;
+
   float roundedBox(vec2 p,vec2 halfSize,float radius){
     vec2 q=abs(p)-halfSize+radius;
     return length(max(q,0.0))+min(max(q.x,q.y),0.0)-radius;
   }
+
   vec3 scene(vec2 p){
     vec3 top=vec3(.20,.43,.58);
     vec3 bottom=vec3(.055,.23,.34);
@@ -63,42 +65,59 @@
     base=mix(base,vec3(.88,.94,1.0),horizontal*.8);
     return base;
   }
+
   void main(){
     vec2 aspectP=(gl_FragCoord.xy-resolution*.5)/resolution.y;
-    float d=roundedBox(aspectP,vec2(.34,.235),.075);
-
-    // Crisp silhouette: only anti-alias the actual shape boundary.
+    vec2 halfSize=vec2(.34,.235);
+    float d=roundedBox(aspectP,halfSize,.075);
     float aa=max(fwidth(d),.0005);
     float inside=1.0-smoothstep(-aa,aa,d);
-    vec2 gradient=vec2(dFdx(d),dFdy(d));
-    vec2 normal=normalize(gradient+vec2(1e-6));
 
-    // Smooth, continuous lens profile. Refraction rises and falls gradually
-    // through the material, avoiding abrupt pixel shifts that resemble cracks.
-    float depth=clamp(-d/.235,0.0,1.0);
-    float lensProfile=sin(3.14159265*depth);
-    vec2 offset=normal*(.0085*lensProfile);
-    vec2 refractedUv=clamp(uv+offset,vec2(0.0),vec2(1.0));
+    // Use a continuous superelliptic surface field for the optical normal.
+    // Unlike the rounded-box SDF gradient, this has no nearest-edge seam
+    // running through the middle of the lens.
+    vec2 q=aspectP/halfSize;
+    float ax=pow(abs(q.x),8.0);
+    float ay=pow(abs(q.y),8.0);
+    float rho=pow(ax+ay,.125);
+    vec2 surfaceGradient=vec2(
+      sign(q.x)*pow(abs(q.x),7.0),
+      sign(q.y)*pow(abs(q.y),7.0)
+    )/max(pow(max(rho,.001),7.0),.001);
+    vec2 surfaceNormal=normalize(surfaceGradient+vec2(1e-6));
+
+    // A single smooth, rounded-rectangle-like lens profile.
+    // Refraction is continuous from the centre toward the perimeter.
+    float edgeProfile=smoothstep(.12,.98,rho);
+    float cornerSoftener=1.0-.12*pow(abs(q.x*q.y),2.0);
+    vec2 refractOffset=-surfaceGradient*(.0105*edgeProfile*cornerSoftener);
+    vec2 refractedUv=clamp(uv+refractOffset,vec2(0.0),vec2(1.0));
 
     vec3 background=scene(uv);
     vec3 refracted=scene(refractedUv);
     vec3 color=mix(background,refracted,inside);
 
-    // A restrained cool body tint, kept even and transparent across the surface.
-    vec2 lensP=aspectP/vec2(.34,.235);
-    float surface=1.0-smoothstep(.0,1.0,length(lensP));
-    color=mix(color,color*vec3(.94,.985,1.025)+vec3(.006,.012,.018),inside*surface*.22);
+    // Very restrained cool translucent body, like Apple's adaptive glass.
+    float bodyAmount=inside*(.055+.035*(1.0-smoothstep(.0,.9,rho)));
+    color=mix(color,color*vec3(.91,.965,1.02)+vec3(.012,.019,.027),bodyAmount);
 
-    // One broad, soft reflection gives the lens a lit surface without streaks.
-    float softReflection=exp(-dot((lensP-vec2(-.38,.48))*vec2(1.15,1.0),(lensP-vec2(-.38,.48))*vec2(1.15,1.0))*5.5);
-    color+=vec3(.55,.72,.86)*softReflection*inside*.075;
+    // Broad, restrained environmental reflection; no stripes or chromatic split.
+    vec2 reflectionP=(q-vec2(-.34,.48))*vec2(1.05,1.15);
+    float reflection=exp(-dot(reflectionP,reflectionP)*4.2);
+    color+=vec3(.62,.76,.88)*reflection*inside*.085;
 
-    // Fine edge catchlight and subtle inner bevel; neither uses blur.
-    float rim=1.0-smoothstep(aa,aa+.002,abs(d));
-    float bevelShade=exp(-pow((d+.012)/.014,2.0))*inside;
-    float highlight=pow(max(0.0,dot(normalize(vec2(-.55,.84)),normal)),10.0)*rim;
-    color+=vec3(.82,.93,1.0)*highlight*.22;
-    color-=vec3(.025,.04,.055)*bevelShade*.12;
+    // Defined optical rim: bright upper-left catchlight and a quiet lower rim.
+    float rim=1.0-smoothstep(aa,aa+.0028,abs(d));
+    float facingLight=max(0.0,dot(normalize(vec2(-.58,.82)),surfaceNormal));
+    float upperHighlight=pow(facingLight,7.0)*rim;
+    float lowerShade=pow(max(0.0,dot(normalize(vec2(.48,-.88)),surfaceNormal)),5.0)*rim;
+    color+=vec3(.82,.94,1.0)*upperHighlight*.34;
+    color-=vec3(.10,.15,.20)*lowerShade*.13;
+
+    // A narrow inner bevel reinforces the actual silhouette without blur.
+    float innerBevel=exp(-pow((d+.006)/.006,2.0))*inside;
+    color+=vec3(.30,.43,.53)*innerBevel*.075;
+
     outColor=vec4(color,1.0);
   }`;
   function shader(type,source){
