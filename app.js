@@ -217,24 +217,136 @@ workspace.addEventListener("drop", event => {
   }
 });
 
-// Recycling bin removes dropped widgets
+// Recycling Bin: deleted widgets are recoverable until permanently cleared.
+const trashStorageKey = "cometos.recycle-bin.v1";
+let recycledWidgets = [];
+try { recycledWidgets = JSON.parse(localStorage.getItem(trashStorageKey) || "[]"); }
+catch { recycledWidgets = []; }
+function saveTrash() {
+  try { localStorage.setItem(trashStorageKey, JSON.stringify(recycledWidgets)); }
+  catch (error) { console.warn("CometOS could not save Recycling Bin.", error); }
+}
+function recycleWidget(card) {
+  if (!card) return;
+  recycledWidgets.push({
+    id: card.dataset.id,
+    kind: card.dataset.kind,
+    x: parseFloat(card.style.left) || 0,
+    y: parseFloat(card.style.top) || 0,
+    recycledAt: Date.now()
+  });
+  card.classList.add("recycling-out");
+  setTimeout(() => card.remove(), 260);
+  saveTrash();
+  saveWidgets();
+  showToast("Moved to Recycling Bin.");
+}
+function openRecycleBin() {
+  appTitle.textContent = "Recycling Bin";
+  appBackdrop.hidden = false;
+  if (!recycledWidgets.length) {
+    appContent.innerHTML = '<div class="bin-empty"><span>♲</span><h3>Bin is empty</h3><p>Items you remove from the desktop will appear here.</p></div>';
+    return;
+  }
+  appContent.innerHTML = `
+    <div class="bin-toolbar"><span>${recycledWidgets.length} item${recycledWidgets.length === 1 ? "" : "s"}</span><button type="button" id="emptyBinButton">Empty Bin</button></div>
+    <div class="bin-items">${recycledWidgets.map((item,index) => {
+      const title = widgetInfo[item.kind]?.title || "Widget";
+      return `<div class="bin-item"><span class="bin-item-icon">▤</span><span><strong>${title}</strong><small>Desktop widget</small></span><button type="button" data-restore-bin="${index}">Restore</button></div>`;
+    }).join("")}</div>`;
+  $("#emptyBinButton").addEventListener("click", () => {
+    recycledWidgets = [];
+    saveTrash();
+    openRecycleBin();
+    showToast("Recycling Bin emptied.");
+  });
+  $(".bin-item [data-restore-bin]").forEach(button => button.addEventListener("click", () => {
+    const item = recycledWidgets[Number(button.dataset.restoreBin)];
+    if (!item) return;
+    addWidget(item.kind, item.x, item.y, item.id);
+    recycledWidgets.splice(Number(button.dataset.restoreBin), 1);
+    saveTrash();
+    saveWidgets();
+    openRecycleBin();
+    showToast("Widget restored to desktop.");
+  }));
+}
+$("#recycleBin").addEventListener("click", openRecycleBin);
+$("#dockBinButton").addEventListener("click", openRecycleBin);
 $("#recycleBin").addEventListener("dragover", event => {
   event.preventDefault();
   event.dataTransfer.dropEffect = "move";
 });
-
 $("#recycleBin").addEventListener("drop", event => {
   event.preventDefault();
-
   const id = event.dataTransfer.getData("cometos-widget-id");
-  const card = $$(".placed-widget", placedWidgets)
-    .find(item => item.dataset.id === id);
+  const card = $(".placed-widget", placedWidgets).find(item => item.dataset.id === id);
+  if (card) recycleWidget(card);
+});
 
-  if (card) {
-    card.remove();
-    saveWidgets();
-    showToast("Widget recycled.");
+// Widget sidebar hide/show controls, with an animated compact desktop state.
+const hideWidgetsButton = $("#hideWidgetsButton");
+const showWidgetsButton = $("#showWidgetsButton");
+function setWidgetsHidden(hidden) {
+  document.body.classList.toggle("widgets-hidden", hidden);
+  hideWidgetsButton.setAttribute("aria-expanded", String(!hidden));
+  showWidgetsButton.setAttribute("aria-hidden", String(!hidden));
+}
+hideWidgetsButton.addEventListener("click", () => setWidgetsHidden(true));
+showWidgetsButton.addEventListener("click", () => setWidgetsHidden(false));
+
+// Wi-Fi and Control Centre are local desktop UI toggles (not hardware controls).
+const wifiButton = $("#wifiButton");
+const controlWifiToggle = $("#controlWifiToggle");
+const controlCentreButton = $("#controlCentreButton");
+const controlCentre = $("#controlCentre");
+let wifiEnabled = localStorage.getItem("cometos.wifi") !== "off";
+let bluetoothEnabled = localStorage.getItem("cometos.bluetooth") !== "off";
+function renderWifi() {
+  [wifiButton, controlWifiToggle].forEach(button => {
+    button.classList.toggle("active", wifiEnabled);
+    button.setAttribute("aria-pressed", String(wifiEnabled));
+  });
+  $("#wifiStatus").textContent = wifiEnabled ? "Wi-Fi" : "Offline";
+  $("#controlWifiLabel").textContent = wifiEnabled ? "Connected" : "Off";
+}
+function renderBluetooth() {
+  $("#bluetoothToggle").classList.toggle("active", bluetoothEnabled);
+  $("#bluetoothToggle").setAttribute("aria-pressed", String(bluetoothEnabled));
+  $("#bluetoothLabel").textContent = bluetoothEnabled ? "On" : "Off";
+}
+function toggleWifi() {
+  wifiEnabled = !wifiEnabled;
+  localStorage.setItem("cometos.wifi", wifiEnabled ? "on" : "off");
+  renderWifi();
+}
+wifiButton.addEventListener("click", toggleWifi);
+controlWifiToggle.addEventListener("click", toggleWifi);
+$("#bluetoothToggle").addEventListener("click", () => {
+  bluetoothEnabled = !bluetoothEnabled;
+  localStorage.setItem("cometos.bluetooth", bluetoothEnabled ? "on" : "off");
+  renderBluetooth();
+});
+renderWifi();
+renderBluetooth();
+controlCentreButton.addEventListener("click", event => {
+  event.stopPropagation();
+  const opening = controlCentre.hidden;
+  controlCentre.hidden = !opening;
+  controlCentreButton.setAttribute("aria-expanded", String(opening));
+});
+controlCentre.addEventListener("click", event => event.stopPropagation());
+document.addEventListener("click", event => {
+  if (!controlCentre.hidden && !controlCentre.contains(event.target) && event.target !== controlCentreButton) {
+    controlCentre.hidden = true;
+    controlCentreButton.setAttribute("aria-expanded", "false");
   }
+});
+$("#brightnessSlider").addEventListener("input", event => {
+  document.documentElement.style.setProperty("--desktop-brightness", Number(event.target.value) / 100);
+});
+$("#soundSlider").addEventListener("input", event => {
+  $("#soundSlider").style.setProperty("--sound-level", `${event.target.value}%`);
 });
 
 // Edit now only controls the visual editing state
@@ -439,13 +551,24 @@ $("#wallpaperSelect").addEventListener("change", event => {
   window.dispatchEvent(new CustomEvent("comet:wallpaper", { detail: event.target.value }));
 });
 
-$("#cometForm").addEventListener("submit", event => {
+// Comet AI dock search expands/collapses into a compact pill.
+const cometForm = $("#cometForm");
+const cometInput = $("#cometInput");
+const collapseCometButton = $("#collapseCometButton");
+function setCometCollapsed(collapsed) {
+  cometForm.classList.toggle("comet-collapsed", collapsed);
+  cometForm.setAttribute("aria-label", collapsed ? "Comet AI collapsed" : "Comet AI");
+  collapseCometButton.setAttribute("aria-label", collapsed ? "Expand Comet AI" : "Collapse Comet AI");
+  collapseCometButton.textContent = collapsed ? "✦" : "−";
+  if (!collapsed) setTimeout(() => cometInput.focus(), 280);
+}
+collapseCometButton.addEventListener("click", () => setCometCollapsed(!cometForm.classList.contains("comet-collapsed")));
+cometForm.addEventListener("submit", event => {
   event.preventDefault();
-  const input = $("#cometInput");
-  const prompt = input.value.trim();
+  const prompt = cometInput.value.trim();
   if (!prompt) return;
   showToast(`Comet AI demo: “${prompt}”`);
-  input.value = "";
+  cometInput.value = "";
 });
 
 // Persist appearance settings between visits
