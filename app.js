@@ -1,0 +1,443 @@
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+const toast = $("#toast");
+let toastTimer;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("visible"), 2400);
+}
+
+// Clock face
+for (let i = 0; i < 60; i++) {
+  const tick = document.createElement("span");
+  tick.className = `clock-tick${i % 5 === 0 ? " major" : ""}`;
+  tick.style.transform = `rotate(${i * 6}deg)`;
+  $("#clockTicks").appendChild(tick);
+}
+
+for (let i = 1; i <= 12; i++) {
+  const angle = (i * 30 - 90) * Math.PI / 180;
+  const number = document.createElement("span");
+  number.className = "clock-number";
+  number.textContent = i;
+  number.style.left = `${50 + Math.cos(angle) * 40}%`;
+  number.style.top = `${50 + Math.sin(angle) * 40}%`;
+  $("#clockNumbers").appendChild(number);
+}
+
+const pad = value => String(value).padStart(2, "0");
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+  const s = now.getSeconds();
+  const ms = now.getMilliseconds();
+
+  $("#hourHand").style.transform = `rotate(${((h % 12) + m / 60) * 30}deg)`;
+  $("#minuteHand").style.transform = `rotate(${(m + s / 60) * 6}deg)`;
+  $("#secondHand").style.transform = `rotate(${(s + ms / 1000) * 6}deg)`;
+
+  const time = `${pad(h)}:${pad(m)}`;
+  const date = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(now);
+  const weekday = new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(now);
+
+  $("#digitalTime").textContent = time;
+  $("#topTime").textContent = time;
+  $("#clockDate").textContent = date;
+  $("#topDate").textContent = `${weekday}, ${date}`;
+  $("#dayLabel").textContent = weekday.toUpperCase();
+}
+
+updateClock();
+setInterval(updateClock, 100);
+
+// Widgets: always draggable, no Edit mode required
+const editButton = $("#editButton");
+const widgetTray = $("#widgetTray");
+const workspace = $("#workspace");
+const placedWidgets = $("#placedWidgets");
+const storageKey = "cometos.widgets.v1";
+
+const widgetInfo = {
+  focus: {
+    title: "Focus",
+    body: "<p>It’s never too late to</p><p><strong>lock in.</strong></p><p>Choose one thing and start.</p>"
+  },
+  tasks: {
+    title: "Quick tasks",
+    body: `<p class="task-line">◯ Buy groceries</p>
+           <p class="task-line">◯ Walk the dog</p>
+           <p class="task-line">◯ Watch Netflix</p>`
+  },
+  schedule: {
+    title: "Today",
+    body: "<p><strong>11:30 — 12:30</strong></p><p>Design review</p><p>Business meeting</p>"
+  },
+  stocks: {
+    title: "Activity",
+    body: `<p>Sample activity</p>
+      <svg class="mini-chart" viewBox="0 0 180 36" preserveAspectRatio="none">
+        <polyline fill="none" stroke="white" stroke-width="2"
+          points="0,26 18,20 35,25 52,12 69,18 87,8 105,22 123,14 140,19 158,7 180,12"/>
+      </svg>`
+  }
+};
+
+function saveWidgets() {
+  const widgets = $$(".placed-widget", placedWidgets).map(card => ({
+    id: card.dataset.id,
+    kind: card.dataset.kind,
+    x: parseFloat(card.style.left) || 0,
+    y: parseFloat(card.style.top) || 0
+  }));
+
+  localStorage.setItem(storageKey, JSON.stringify(widgets));
+}
+
+function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toString(16).slice(2)}`) {
+  const info = widgetInfo[kind];
+  if (!info) return null;
+
+  const card = document.createElement("article");
+  card.className = "placed-widget glass-panel";
+  card.dataset.id = id;
+  card.dataset.kind = kind;
+  card.style.left = `${x}px`;
+  card.style.top = `${y}px`;
+  card.draggable = true;
+
+  card.innerHTML = `
+    <button class="widget-close" type="button" aria-label="Remove widget">×</button>
+    <h3>${info.title}</h3>
+    <div>${info.body}</div>
+  `;
+
+  $(".widget-close", card).addEventListener("click", event => {
+    event.stopPropagation();
+    card.remove();
+    saveWidgets();
+  });
+
+  card.addEventListener("dragstart", event => {
+    if (event.target.closest(".widget-close")) {
+      event.preventDefault();
+      return;
+    }
+
+    event.dataTransfer.setData("cometos-widget-id", card.dataset.id);
+    event.dataTransfer.effectAllowed = "move";
+    card.classList.add("dragging");
+  });
+
+  card.addEventListener("dragend", () => {
+    card.classList.remove("dragging");
+  });
+
+  placedWidgets.appendChild(card);
+  return card;
+}
+
+// Restore previously placed widgets
+try {
+  const savedWidgets = JSON.parse(localStorage.getItem(storageKey) || "[]");
+
+  savedWidgets.forEach(item => {
+    addWidget(item.kind, item.x, item.y, item.id);
+  });
+} catch {
+  localStorage.removeItem(storageKey);
+}
+
+// Tray cards are always draggable
+$$(".tray-card", widgetTray).forEach(card => {
+  card.draggable = true;
+});
+
+widgetTray.addEventListener("dragstart", event => {
+  const card = event.target.closest(".tray-card");
+  if (!card) return;
+
+  event.dataTransfer.setData("cometos-widget-kind", card.dataset.widget);
+  event.dataTransfer.effectAllowed = "copy";
+});
+
+function getDropPosition(event) {
+  const bounds = workspace.getBoundingClientRect();
+
+  const x = Math.max(
+    10,
+    Math.min(event.clientX - bounds.left - 100, bounds.width - 220)
+  );
+
+  const y = Math.max(
+    10,
+    Math.min(event.clientY - bounds.top - 35, bounds.height - 145)
+  );
+
+  return { x, y };
+}
+
+workspace.addEventListener("dragover", event => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+});
+
+workspace.addEventListener("drop", event => {
+  event.preventDefault();
+
+  const { x, y } = getDropPosition(event);
+
+  // Moving an existing widget
+  const widgetId = event.dataTransfer.getData("cometos-widget-id");
+
+  if (widgetId) {
+    const card = $$(".placed-widget", placedWidgets)
+      .find(item => item.dataset.id === widgetId);
+
+    if (card) {
+      card.style.left = `${x}px`;
+      card.style.top = `${y}px`;
+      saveWidgets();
+    }
+
+    return;
+  }
+
+  // Adding a new widget from the tray
+  const kind = event.dataTransfer.getData("cometos-widget-kind");
+
+  if (kind && addWidget(kind, x, y)) {
+    saveWidgets();
+    showToast(`${widgetInfo[kind].title} added.`);
+  }
+});
+
+// Recycling bin removes dropped widgets
+$("#recycleBin").addEventListener("dragover", event => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+});
+
+$("#recycleBin").addEventListener("drop", event => {
+  event.preventDefault();
+
+  const id = event.dataTransfer.getData("cometos-widget-id");
+  const card = $$(".placed-widget", placedWidgets)
+    .find(item => item.dataset.id === id);
+
+  if (card) {
+    card.remove();
+    saveWidgets();
+    showToast("Widget recycled.");
+  }
+});
+
+// Edit now only controls the visual editing state
+editButton.addEventListener("click", () => {
+  const editing = document.body.classList.toggle("editing");
+
+  editButton.setAttribute("aria-pressed", String(editing));
+  editButton.textContent = editing ? "Done" : "Edit";
+
+  showToast(editing ? "Desktop editing enabled." : "Desktop editing finished.");
+});
+
+// In-page CometOS apps
+const appBackdrop = $("#appWindowBackdrop");
+const appTitle = $("#appWindowTitle");
+const appContent = $("#appWindowContent");
+
+function openApp(name) {
+  appTitle.textContent = name;
+  appBackdrop.hidden = false;
+
+  if (name === "Notes") {
+    appContent.innerHTML = `<textarea class="notes-area" id="notesArea" placeholder="Write a note..."></textarea>`;
+    const notes = $("#notesArea");
+    notes.value = localStorage.getItem("cometos.notes") || "";
+    notes.addEventListener("input", () => localStorage.setItem("cometos.notes", notes.value));
+  } else if (name === "Music") {
+    appContent.innerHTML = `
+      <div class="app-empty-state">
+        <div class="app-large-symbol">♫</div>
+        <h3>Comet Music</h3>
+        <p>Choose an audio file from your device to play it here.</p>
+        <input type="file" id="audioFile" accept="audio/*">
+        <audio id="audioPlayer" controls></audio>
+      </div>`;
+    $("#audioFile").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (file) $("#audioPlayer").src = URL.createObjectURL(file);
+    });
+  } else if (name === "Gallery") {
+    appContent.innerHTML = `
+      <div class="app-empty-state">
+        <div class="app-large-symbol">◈</div>
+        <h3>Gallery</h3>
+        <p>Select an image to preview it.</p>
+        <input type="file" id="imageFile" accept="image/*">
+        <img class="gallery-preview" id="galleryPreview" alt="Selected image preview" hidden>
+      </div>`;
+    $("#imageFile").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const preview = $("#galleryPreview");
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+    });
+  } else if (name === "Browser") {
+    appContent.innerHTML = `
+      <form class="browser-form" id="browserForm">
+        <h3>Open a website</h3>
+        <p>Enter a web address to open it in a new tab.</p>
+        <input id="websiteAddress" type="url" placeholder="https://example.com" required>
+        <button type="submit">Open website ↗</button>
+      </form>`;
+    $("#browserForm").addEventListener("submit", event => {
+      event.preventDefault();
+      let address = $("#websiteAddress").value.trim();
+      if (!/^https?:\/\//i.test(address)) address = `https://${address}`;
+      window.open(address, "_blank", "noopener,noreferrer");
+    });
+  } else {
+    appContent.innerHTML = `
+      <div class="files-view">
+        <p class="files-path">CometOS / Home</p>
+        <button type="button" class="file-row">📁 Documents</button>
+        <button type="button" class="file-row">📁 Downloads</button>
+        <button type="button" class="file-row">📁 Pictures</button>
+        <p class="files-note">This is a visual file-browser concept.</p>
+      </div>`;
+  }
+}
+
+$$("[data-open]").forEach(button => {
+  button.addEventListener("click", () => openApp(button.dataset.open));
+});
+
+$("#closeAppWindow").addEventListener("click", () => {
+  appBackdrop.hidden = true;
+});
+
+appBackdrop.addEventListener("click", event => {
+  if (event.target === appBackdrop) appBackdrop.hidden = true;
+});
+
+// CometOS system menu
+const brandButton = $("#brandButton");
+
+let systemMenu = null;
+
+brandButton.addEventListener("click", event => {
+  event.stopPropagation();
+
+  if (systemMenu) {
+    systemMenu.remove();
+    systemMenu = null;
+    return;
+  }
+
+  systemMenu = document.createElement("div");
+  systemMenu.className = "comet-system-menu glass-panel";
+
+  systemMenu.innerHTML = `
+    <div class="system-menu-heading">
+      <strong>CometOS</strong>
+      <small>System menu</small>
+    </div>
+    <button data-action="settings">⚙ Settings</button>
+    <button data-action="sleep">☾ Sleep</button>
+    <button data-action="restart">↻ Restart</button>
+    <button data-action="shutdown" class="shutdown-option">⏻ Shut down</button>
+  `;
+
+  document.body.appendChild(systemMenu);
+
+  systemMenu.addEventListener("click", event => {
+    const action = event.target.closest("[data-action]")?.dataset.action;
+    if (!action) return;
+
+    if (action === "settings") {
+      $("#openSettings").click();
+    }
+
+    if (action === "sleep") {
+      showToast("CometOS is going to sleep...");
+      document.body.classList.add("sleeping");
+    }
+
+    if (action === "restart") {
+      showToast("Restarting CometOS...");
+      setTimeout(() => location.reload(), 1000);
+    }
+
+    if (action === "shutdown") {
+      showToast("CometOS has shut down.");
+      document.body.classList.add("shutdown-screen");
+    }
+
+    systemMenu.remove();
+    systemMenu = null;
+  });
+});
+
+document.addEventListener("click", event => {
+  if (systemMenu && !systemMenu.contains(event.target)) {
+    systemMenu.remove();
+    systemMenu = null;
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    appBackdrop.hidden = true;
+    $("#settingsBackdrop").hidden = true;
+  }
+});
+
+// Settings
+const settingsBackdrop = $("#settingsBackdrop");
+
+$("#openSettings").addEventListener("click", () => {
+  settingsBackdrop.hidden = false;
+  $("#closeSettings").focus();
+});
+
+$("#closeSettings").addEventListener("click", () => {
+  settingsBackdrop.hidden = true;
+});
+
+settingsBackdrop.addEventListener("click", event => {
+  if (event.target === settingsBackdrop) settingsBackdrop.hidden = true;
+});
+
+$("#glassSlider").addEventListener("input", event => {
+  const value = Number(event.target.value) / 100;
+  document.documentElement.style.setProperty("--glass-power", value);
+  document.documentElement.style.setProperty("--glass-blur", `${10 + value * 14}px`);
+  window.dispatchEvent(new CustomEvent("comet:glass-power", { detail: value }));
+});
+
+$("#motionToggle").addEventListener("change", event => {
+  document.body.classList.toggle("reduce-motion", event.target.checked);
+});
+
+$("#wallpaperSelect").addEventListener("change", event => {
+  const midnight = event.target.value === "midnight";
+  document.body.classList.toggle("midnight", midnight);
+  window.dispatchEvent(new CustomEvent("comet:wallpaper", { detail: event.target.value }));
+});
+
+$("#cometForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = $("#cometInput");
+  const prompt = input.value.trim();
+  if (!prompt) return;
+  showToast(`Comet AI demo: “${prompt}”`);
+  input.value = "";
+});
