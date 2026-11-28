@@ -504,6 +504,117 @@ $$("[data-open]").forEach(button => {
   button.addEventListener("click", () => openApp(button.dataset.open, button));
 });
 
+// Start Menu
+const startMenuButton = $("#startMenuButton");
+let startMenuPanel = null;
+let startMenuClosing = false;
+
+function closeStartMenu() {
+  if (!startMenuPanel || startMenuClosing) return;
+  startMenuClosing = true;
+  const closingPanel = startMenuPanel;
+  startMenuPanel = null;
+  startMenuButton.setAttribute("aria-expanded", "false");
+  closingPanel.classList.remove("is-open");
+  closingPanel.classList.add("is-closing");
+  window.setTimeout(() => {
+    closingPanel.remove();
+    startMenuClosing = false;
+  }, 180);
+}
+
+function openStartMenu() {
+  if (startMenuPanel || startMenuClosing) return;
+  startMenuPanel = document.createElement("section");
+  startMenuPanel.className = "start-menu glass-panel";
+  startMenuPanel.setAttribute("aria-label", "Start Menu");
+  startMenuPanel.innerHTML = `
+    <div class="start-menu-heading">
+      <div>
+        <span class="start-menu-eyebrow">COMETOS DESKTOP</span>
+        <h2>Welcome back</h2>
+      </div>
+      <span class="start-menu-orb" aria-hidden="true">✦</span>
+    </div>
+    <label class="start-menu-search">
+      <span aria-hidden="true">⌕</span>
+      <input id="startMenuSearch" type="search" placeholder="Search apps" autocomplete="off">
+    </label>
+    <div class="start-menu-section-title"><strong>Pinned</strong><span>Apps</span></div>
+    <div class="start-menu-apps">
+      <button class="start-menu-app" type="button" data-start-item data-start-app="CometOS Files" data-search="files file manager">
+        <span class="start-menu-app-icon files">▰</span><span>Files</span>
+      </button>
+      <button class="start-menu-app" type="button" data-start-item data-start-app="Browser" data-search="browser internet web">
+        <span class="start-menu-app-icon browser">◎</span><span>Browser</span>
+      </button>
+      <button class="start-menu-app" type="button" data-start-item data-start-app="Gallery" data-search="gallery photos images">
+        <span class="start-menu-app-icon gallery">▧</span><span>Gallery</span>
+      </button>
+      <button class="start-menu-app" type="button" data-start-item data-start-app="Music" data-search="music audio">
+        <span class="start-menu-app-icon music">♫</span><span>Music</span>
+      </button>
+      <button class="start-menu-app" type="button" data-start-item data-start-app="Notes" data-search="notes text">
+        <span class="start-menu-app-icon notes">▤</span><span>Notes</span>
+      </button>
+      <button class="start-menu-app" type="button" data-start-item data-start-action="settings" data-search="settings preferences">
+        <span class="start-menu-app-icon settings">⚙</span><span>Settings</span>
+      </button>
+    </div>
+    <p class="start-menu-empty" hidden>No apps found</p>
+    <div class="start-menu-footer">
+      <span><span class="start-menu-user-dot"></span> CometOS User</span>
+      <span>Local profile</span>
+    </div>
+  `;
+  document.body.appendChild(startMenuPanel);
+  startMenuButton.setAttribute("aria-expanded", "true");
+  startMenuPanel.addEventListener("click", event => {
+    const item = event.target.closest("[data-start-app], [data-start-action]");
+    if (!item) return;
+    closeStartMenu();
+    if (item.dataset.startAction === "settings") {
+      $("#openSettings").click();
+    } else if (item.dataset.startApp) {
+      openApp(item.dataset.startApp, item);
+    }
+  });
+  const search = $("#startMenuSearch", startMenuPanel);
+  const items = $$("[data-start-item]", startMenuPanel);
+  const emptyState = $(".start-menu-empty", startMenuPanel);
+  search.addEventListener("input", () => {
+    const query = search.value.trim().toLowerCase();
+    let visibleCount = 0;
+    items.forEach(item => {
+      const matches = !query || item.dataset.search.includes(query) || item.textContent.toLowerCase().includes(query);
+      item.hidden = !matches;
+      if (matches) visibleCount++;
+    });
+    emptyState.hidden = visibleCount !== 0;
+  });
+  requestAnimationFrame(() => {
+    startMenuPanel?.classList.add("is-open");
+    search.focus();
+  });
+}
+
+startMenuButton.addEventListener("click", event => {
+  event.stopPropagation();
+  if (startMenuPanel) closeStartMenu();
+  else openStartMenu();
+});
+
+document.addEventListener("click", event => {
+  if (startMenuPanel && !startMenuPanel.contains(event.target) && event.target !== startMenuButton) {
+    closeStartMenu();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeStartMenu();
+});
+
+
 function dismissAppWindow(mode = "close") {
   if (appBackdrop.hidden || appWindowBusy) return;
   appWindowBusy = true;
