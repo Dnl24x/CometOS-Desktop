@@ -388,7 +388,7 @@ function setWindowOrigin(sourceElement) {
 function playWindowArrival(sourceElement) {
   appBackdrop.hidden = false;
   appWindow.classList.remove("is-closing", "is-minimizing", "is-opening", "is-origin-opening", "is-maximized");
-  appBackdrop.classList.remove("is-closing", "is-minimizing");
+  appBackdrop.classList.remove("is-closing", "is-minimizing", "is-maximized");
   setWindowOrigin(sourceElement);
   void appWindow.offsetWidth;
   requestAnimationFrame(() => appWindow.classList.add("is-origin-opening"));
@@ -489,7 +489,7 @@ function dismissAppWindow(mode = "close") {
   if (appBackdrop.hidden || appWindowBusy) return;
   appWindowBusy = true;
   appWindow.classList.remove("is-maximized", "is-origin-opening", "is-opening", "is-closing", "is-minimizing");
-  appBackdrop.classList.remove("is-closing", "is-minimizing");
+  appBackdrop.classList.remove("is-closing", "is-minimizing", "is-maximized");
 
   if (mode === "minimize") {
     // Return to the exact icon that launched this app, rather than the middle of the dock.
@@ -528,6 +528,7 @@ $(".window-lights").addEventListener("click", event => {
   if (action === "minimize") dismissAppWindow("minimize");
   if (action === "maximize") {
     const maximized = appWindow.classList.toggle("is-maximized");
+    appBackdrop.classList.toggle("is-maximized", maximized);
     control.title = maximized ? "Restore window" : "Full screen";
     control.setAttribute("aria-label", maximized ? "Restore window" : "Toggle full screen");
   }
