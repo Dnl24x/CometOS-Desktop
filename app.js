@@ -373,46 +373,33 @@ let appOriginElement = null;
 let appIsMinimized = false;
 let appWindowBusy = false;
 
-function getWindowFlight(sourceElement) {
-  if (!sourceElement) return { x: 0, y: 0, sx: .88, sy: .88 };
-  const source = sourceElement.getBoundingClientRect();
+function setWindowOrigin(sourceElement) {
+  const source = sourceElement?.getBoundingClientRect();
   const target = appWindow.getBoundingClientRect();
-  return {
-    x: source.left + source.width / 2 - (target.left + target.width / 2),
-    y: source.top + source.height / 2 - (target.top + target.height / 2),
-    sx: Math.max(.04, source.width / Math.max(target.width, 1)),
-    sy: Math.max(.04, source.height / Math.max(target.height, 1))
-  };
+  const width = Math.max(target.width, 1);
+  const height = Math.max(target.height, 1);
+  const originX = source ? source.left + source.width / 2 - (target.left + target.width / 2) : 0;
+  const originY = source ? source.top + source.height / 2 - (target.top + target.height / 2) : 0;
+  const scaleX = source ? Math.max(.04, source.width / width) : .88;
+  const scaleY = source ? Math.max(.04, source.height / height) : .88;
+
+  appWindow.style.setProperty("--origin-x", `${originX}px`);
+  appWindow.style.setProperty("--origin-y", `${originY}px`);
+  appWindow.style.setProperty("--origin-scale-x", scaleX);
+  appWindow.style.setProperty("--origin-scale-y", scaleY);
 }
 
 function playWindowArrival(sourceElement) {
-  appBackdrop.hidden = false;
-  appBackdrop.classList.remove("is-closing", "is-minimizing", "is-maximized");
   appWindow.classList.remove("is-closing", "is-minimizing", "is-opening", "is-origin-opening", "is-maximized");
-  appWindow.getAnimations().forEach(animation => animation.cancel());
+  appBackdrop.classList.remove("is-closing", "is-minimizing", "is-maximized");
+  appBackdrop.hidden = false;
 
-  // Measure only after the hidden backdrop is back in layout.
-  requestAnimationFrame(() => {
-    const flight = getWindowFlight(sourceElement);
-    appWindow.animate([
-      {
-        opacity: .18,
-        transform: `translate3d(${flight.x}px,${flight.y}px,0) scale(${flight.sx},${flight.sy})`,
-        borderRadius: "18px",
-        filter: "blur(3px)"
-      },
-      {
-        opacity: 1,
-        transform: "translate3d(0,0,0) scale(1)",
-        borderRadius: "24px",
-        filter: "blur(0)"
-      }
-    ], {
-      duration: 560,
-      easing: "cubic-bezier(.16,1,.3,1)",
-      fill: "both"
-    });
-  });
+  // Reflow after showing the backdrop and restoring the normal window size.
+  void appWindow.offsetWidth;
+  setWindowOrigin(sourceElement);
+  void appWindow.offsetWidth;
+  appWindow.classList.add("is-origin-opening");
+  window.setTimeout(() => appWindow.classList.remove("is-origin-opening"), 660);
 }
 
 function restoreMinimizedApp() {
@@ -508,58 +495,34 @@ $$("[data-open]").forEach(button => {
 function dismissAppWindow(mode = "close") {
   if (appBackdrop.hidden || appWindowBusy) return;
   appWindowBusy = true;
+
+  // Remove fullscreen before measuring the window's flight back to its icon.
   appWindow.classList.remove("is-maximized", "is-origin-opening", "is-opening", "is-closing", "is-minimizing");
   appBackdrop.classList.remove("is-maximized", "is-closing", "is-minimizing");
-  appWindow.getAnimations().forEach(animation => animation.cancel());
+  void appWindow.offsetWidth;
 
   if (mode === "minimize") {
-    // Animate the live window back into the exact icon that launched it.
-    const flight = getWindowFlight(appOriginElement);
+    setWindowOrigin(appOriginElement);
+    void appWindow.offsetWidth;
     appIsMinimized = true;
-    appBackdrop.classList.add("is-minimizing");
-    const animation = appWindow.animate([
-      {
-        opacity: 1,
-        transform: "translate3d(0,0,0) scale(1)",
-        borderRadius: "24px",
-        filter: "blur(0)"
-      },
-      {
-        opacity: .12,
-        transform: `translate3d(${flight.x}px,${flight.y}px,0) scale(${flight.sx},${flight.sy})`,
-        borderRadius: "18px",
-        filter: "blur(2px)"
-      }
-    ], {
-      duration: 560,
-      easing: "cubic-bezier(.72,0,.84,.22)",
-      fill: "both"
-    });
-    animation.onfinish = () => {
+    appWindow.classList.add("is-minimizing");
+
+    // Keep the backdrop fully visible; fading it would hide the actual Genie motion.
+    window.setTimeout(() => {
+      appWindow.classList.remove("is-minimizing");
       appBackdrop.hidden = true;
-      appBackdrop.classList.remove("is-minimizing");
-      animation.cancel();
       appWindowBusy = false;
-    };
+    }, 620);
   } else {
     appIsMinimized = false;
-    appBackdrop.classList.add("is-closing");
-    const animation = appWindow.animate([
-      { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" },
-      { opacity: 0, transform: "translateY(10px) scale(.88)", filter: "blur(5px)" }
-    ], {
-      duration: 300,
-      easing: "cubic-bezier(.4,0,.8,.25)",
-      fill: "both"
-    });
-    animation.onfinish = () => {
+    appWindow.classList.add("is-closing");
+    window.setTimeout(() => {
+      appWindow.classList.remove("is-closing");
       appBackdrop.hidden = true;
-      appBackdrop.classList.remove("is-closing");
-      animation.cancel();
       activeAppName = null;
       appOriginElement = null;
       appWindowBusy = false;
-    };
+    }, 360);
   }
 }
 
@@ -664,6 +627,103 @@ document.addEventListener("keydown", event => {
 // Settings
 const settingsBackdrop = $("#settingsBackdrop");
 
+const iconGlassStyles = document.createElement("style");
+iconGlassStyles.textContent = `
+  body:not(.liquid-icons-off) .dock-app {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.42) !important;
+    background:
+      radial-gradient(120% 100% at 18% 0%, rgba(255,255,255,.46), transparent 48%),
+      linear-gradient(145deg, rgba(255,255,255,.28), rgba(255,255,255,.055) 55%, rgba(108,181,255,.14)),
+      rgba(24,42,64,.28) !important;
+    box-shadow:
+      0 8px 20px rgba(0,0,0,.22),
+      inset 0 1.4px 0 rgba(255,255,255,.68),
+      inset 0 -1px 0 rgba(0,0,0,.18),
+      inset 1px 0 0 rgba(255,255,255,.22) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(220%) contrast(1.08) !important;
+    backdrop-filter: blur(20px) saturate(220%) contrast(1.08) !important;
+  }
+  body:not(.liquid-icons-off) .dock-app::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(118deg, rgba(255,255,255,.30), transparent 34%, transparent 70%, rgba(146,207,255,.16)),
+      linear-gradient(180deg, rgba(255,255,255,.18), transparent 48%);
+  }
+  body:not(.liquid-icons-off) .dock-app svg {
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.28));
+  }
+  body:not(.liquid-icons-off) .desktop-icon .folder-icon,
+  body:not(.liquid-icons-off) .desktop-icon .bin-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 68px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.38);
+    border-radius: 21px;
+    background:
+      radial-gradient(130% 110% at 15% 0%, rgba(255,255,255,.34), transparent 52%),
+      linear-gradient(145deg, rgba(255,255,255,.20), rgba(255,255,255,.035) 60%, rgba(106,178,255,.12)),
+      rgba(18,34,54,.25);
+    box-shadow:
+      0 9px 22px rgba(0,0,0,.22),
+      inset 0 1px 0 rgba(255,255,255,.56),
+      inset 0 -1px 0 rgba(0,0,0,.16);
+    -webkit-backdrop-filter: blur(18px) saturate(210%);
+    backdrop-filter: blur(18px) saturate(210%);
+  }
+  body:not(.liquid-icons-off) .desktop-icon .folder-icon::before,
+  body:not(.liquid-icons-off) .desktop-icon .bin-icon::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(120deg, rgba(255,255,255,.26), transparent 45%, rgba(135,198,255,.10));
+  }
+  body:not(.liquid-icons-off) .desktop-icon .folder-icon svg,
+  body:not(.liquid-icons-off) .desktop-icon .bin-icon svg {
+    position: relative;
+    z-index: 1;
+  }
+  body.liquid-icons-off .dock-app {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  body.liquid-icons-off .desktop-icon .folder-icon,
+  body.liquid-icons-off .desktop-icon .bin-icon {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+`;
+document.head.appendChild(iconGlassStyles);
+
+const iconGlassSetting = document.createElement("label");
+iconGlassSetting.className = "setting-row";
+iconGlassSetting.innerHTML = '<span><strong>Liquid Glass icons</strong><small>Glossy glass finish on desktop and dock icons</small></span><input id="liquidIconsToggle" type="checkbox" checked>';
+$("#glassSlider").closest(".setting-row").insertAdjacentElement("afterend", iconGlassSetting);
+const liquidIconsToggle = $("#liquidIconsToggle");
+
+function setLiquidIcons(enabled) {
+  document.body.classList.toggle("liquid-icons-off", !enabled);
+}
+setLiquidIcons(true);
+
 $("#openSettings").addEventListener("click", () => {
   settingsBackdrop.hidden = false;
   $("#closeSettings").focus();
@@ -720,7 +780,8 @@ function saveAppearance() {
   const appearance = {
     glass: $("#glassSlider").value,
     reduceMotion: $("#motionToggle").checked,
-    wallpaper: $("#wallpaperSelect").value
+    wallpaper: $("#wallpaperSelect").value,
+    liquidIcons: liquidIconsToggle.checked
   };
   try { localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance)); }
   catch (error) { console.warn("CometOS could not save appearance settings.", error); }
@@ -734,6 +795,8 @@ try {
     }
     $("#motionToggle").checked = Boolean(savedAppearance.reduceMotion);
     $("#motionToggle").dispatchEvent(new Event("change", { bubbles: true }));
+    liquidIconsToggle.checked = savedAppearance.liquidIcons !== false;
+    liquidIconsToggle.dispatchEvent(new Event("change", { bubbles: true }));
     if (["silver", "midnight"].includes(savedAppearance.wallpaper)) {
       $("#wallpaperSelect").value = savedAppearance.wallpaper;
       $("#wallpaperSelect").dispatchEvent(new Event("change", { bubbles: true }));
@@ -742,6 +805,10 @@ try {
 } catch (error) {
   console.warn("CometOS appearance settings could not be restored.", error);
 }
+liquidIconsToggle.addEventListener("change", event => {
+  setLiquidIcons(event.target.checked);
+  saveAppearance();
+});
 $("#glassSlider").addEventListener("input", saveAppearance);
 $("#motionToggle").addEventListener("change", saveAppearance);
 $("#wallpaperSelect").addEventListener("change", saveAppearance);
