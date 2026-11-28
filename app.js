@@ -375,7 +375,7 @@ function openApp(name) {
   appBackdrop.classList.remove("is-closing", "is-minimizing");
   appBackdrop.hidden = false;
   requestAnimationFrame(() => appWindow.classList.add("is-opening"));
-  window.setTimeout(() => appWindow.classList.remove("is-opening"), 520);
+  window.setTimeout(() => appWindow.classList.remove("is-opening"), 320);
 
   if (name === "Notes") {
     appContent.innerHTML = `<textarea class="notes-area" id="notesArea" placeholder="Write a note..."></textarea>`;
@@ -475,7 +475,7 @@ function dismissAppWindow(mode = "close") {
     appWindow.style.removeProperty("--minimize-x");
     appWindow.style.removeProperty("--minimize-y");
     appWindowBusy = false;
-  }, mode === "minimize" ? 560 : 560);
+  }, mode === "minimize" ? 390 : 280);
 }
 
 $(".window-lights").addEventListener("click", event => {
