@@ -259,23 +259,16 @@
   let midnight = 0;
 
 
-  // Keep the DOM's own highlights and layout intact. The WebGL pass supplies
-  // the refraction; disabling backdrop blur prevents a second, frosted layer.
-  const liquidSurfaceStyle = document.createElement("style");
-  liquidSurfaceStyle.textContent = `
-    html body:not(.liquid-icons-off) .liquid-surface {
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
-    }
-  `;
-  document.head.appendChild(liquidSurfaceStyle);
+  // Rendering targets are separate from .liquid-surface, which owns component styling.
+  // Reusing that class on clocks and widgets overwrote their original visual treatment.
+  const glassTargetStyle = document.createElement("style");
+  glassTargetStyle.textContent = "html body:not(.liquid-icons-off) .glass-render-target { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }";
+  document.head.appendChild(glassTargetStyle);
 
   const glassSelectors = [
     ".dock-app",
     ".desktop-icon .folder-icon",
     ".desktop-icon .bin-icon",
-    ".clock-widget",
-    ".analog-clock",
     ".tray-card",
     ".placed-widget",
     ".comet-search",
@@ -287,22 +280,20 @@
     ".toast"
   ];
 
-  // Register surfaces once, then refresh only when the DOM changes. Avoid
-  // querying every selector on every animation frame.
+  // Preserve each component style. The renderer only adds a marker class.
   let surfaces = [];
   function refreshGlassSurfaces() {
-    const found = document.querySelectorAll(
-      ".liquid-surface, " + glassSelectors.join(", ")
-    );
+    const found = document.querySelectorAll(".liquid-surface, " + glassSelectors.join(", "));
     const unique = new Set(found);
-    unique.forEach(element => element.classList.add("liquid-surface"));
+    unique.forEach(element => {
+      if (!element.classList.contains("liquid-surface")) element.classList.add("glass-render-target");
+    });
     surfaces = [...unique];
   }
   refreshGlassSurfaces();
 
   const surfaceObserver = new MutationObserver(refreshGlassSurfaces);
   surfaceObserver.observe(document.body, { childList: true, subtree: true });
-
   const startTime = performance.now();
 
   window.addEventListener("comet:glass-power", event => {
