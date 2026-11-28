@@ -112,72 +112,141 @@
 
   let midnight = 0;
 
-  // Control Centre prototype 2: filter the real browser backdrop instead of
-  // painting a second, wallpaper-only image over the panel. Chromium applies the
-  // SVG displacement filter to the backdrop when url() filters are supported;
-  // standard backdrop-filter remains as a graceful fallback.
-  const glassSvg = document.createElementNS("http://www.w3.org/2000/svg","svg");
-  glassSvg.setAttribute("aria-hidden","true");
-  glassSvg.setAttribute("width","0");
-  glassSvg.setAttribute("height","0");
-  glassSvg.style.position="fixed";
-  glassSvg.style.pointerEvents="none";
-  glassSvg.innerHTML = `
-    <filter id="cometLiquidGlass" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".009 .014" numOctaves="2" seed="8" result="surfaceNoise"/>
-      <feDisplacementMap in="SourceGraphic" in2="surfaceNoise" scale="17" xChannelSelector="R" yChannelSelector="G" result="bentBackdrop"/>
-      <feGaussianBlur in="bentBackdrop" stdDeviation=".28" result="softBackdrop"/>
-      <feSpecularLighting in="surfaceNoise" surfaceScale="3.5" specularConstant=".48" specularExponent="24" lighting-color="#dceeff" result="edgeLight">
-        <feDistantLight azimuth="225" elevation="58"/>
-      </feSpecularLighting>
-      <feComposite in="edgeLight" in2="softBackdrop" operator="in" result="surfaceGlint"/>
-      <feBlend in="softBackdrop" in2="surfaceGlint" mode="screen"/>
-    </filter>
-  `;
-  document.body.appendChild(glassSvg);
-
+  // Control Centre prototype 3: clear, live-backdrop glass.
+  // The browser's backdrop compositor supplies the real pixels behind the panel;
+  // the moving reflection and nested edge optics are layered above that material.
   const glassStyle = document.createElement("style");
   glassStyle.textContent = `
     #controlCentre {
+      position: fixed;
       isolation: isolate;
       overflow: hidden;
       background:
-        linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.025) 48%,rgba(90,165,235,.10)),
-        rgba(9,22,40,.28) !important;
-      border: 1px solid rgba(225,241,255,.40) !important;
+        radial-gradient(125% 100% at var(--glass-x,18%) var(--glass-y,0%), rgba(255,255,255,.13), transparent 48%),
+        linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.012) 42%, rgba(125,190,255,.045)),
+        rgba(12,24,40,.105) !important;
+      border: 1px solid rgba(235,246,255,.36) !important;
       box-shadow:
-        0 26px 76px rgba(0,0,0,.38),
-        inset 0 1px 0 rgba(255,255,255,.58),
-        inset 0 -1px 0 rgba(0,0,0,.22),
-        inset 1px 0 0 rgba(255,255,255,.16) !important;
-      -webkit-backdrop-filter: url(#cometLiquidGlass) blur(1.2px) saturate(1.7) contrast(1.06) !important;
-      backdrop-filter: url(#cometLiquidGlass) blur(1.2px) saturate(1.7) contrast(1.06) !important;
+        0 26px 80px rgba(0,0,0,.34),
+        0 2px 8px rgba(0,0,0,.12),
+        inset 0 1px 0 rgba(255,255,255,.62),
+        inset 0 -1px 0 rgba(0,0,0,.16),
+        inset 1px 0 0 rgba(255,255,255,.22),
+        inset -1px 0 0 rgba(180,218,255,.12) !important;
+      -webkit-backdrop-filter: blur(3px) saturate(1.85) brightness(1.12) contrast(1.035) !important;
+      backdrop-filter: blur(3px) saturate(1.85) brightness(1.12) contrast(1.035) !important;
+      transition: border-color .28s ease, box-shadow .28s ease;
+    }
+    #controlCentre::before,
+    #controlCentre::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    #controlCentre::before {
+      z-index: 0;
+      background:
+        radial-gradient(115% 75% at var(--glass-x,18%) var(--glass-y,0%), rgba(255,255,255,.20), transparent 54%),
+        linear-gradient(118deg, rgba(255,255,255,.12), transparent 25% 68%, rgba(151,205,255,.075)),
+        linear-gradient(180deg, rgba(255,255,255,.095), transparent 23% 78%, rgba(0,0,0,.075));
+      opacity: .88;
+      mix-blend-mode: screen;
+    }
+    #controlCentre::after {
+      z-index: 2;
+      border: 1px solid rgba(240,248,255,.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.42),
+        inset 0 -1px 0 rgba(0,0,0,.10),
+        inset 1px 0 0 rgba(255,255,255,.13),
+        inset -1px 0 0 rgba(178,218,255,.10);
+      background:
+        linear-gradient(105deg, rgba(255,255,255,.13), transparent 17% 83%, rgba(185,220,255,.09)),
+        linear-gradient(180deg, rgba(255,255,255,.08), transparent 12%);
+    }
+    #controlCentre > * {
+      position: relative;
+      z-index: 1;
+    }
+    #controlCentre .control-centre-heading strong {
+      text-shadow: 0 1px 10px rgba(0,0,0,.22);
+      letter-spacing: -.025em;
+    }
+    #controlCentre .control-centre-heading span {
+      color: rgba(238,246,255,.68);
     }
     #controlCentre .control-tile {
+      position: relative;
+      overflow: hidden;
       background:
-        linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.035)),
-        rgba(10,27,48,.24) !important;
-      border: 1px solid rgba(235,246,255,.31) !important;
+        radial-gradient(130% 100% at 18% 0%, rgba(255,255,255,.18), transparent 58%),
+        linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.018)),
+        rgba(15,29,47,.12) !important;
+      border: 1px solid rgba(239,247,255,.27) !important;
       box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.44),
-        inset 0 -1px 0 rgba(0,0,0,.16),
-        0 7px 18px rgba(0,0,0,.12) !important;
-      -webkit-backdrop-filter: blur(7px) saturate(1.55);
-      backdrop-filter: blur(7px) saturate(1.55);
+        inset 0 1px 0 rgba(255,255,255,.42),
+        inset 0 -1px 0 rgba(0,0,0,.13),
+        0 5px 16px rgba(0,0,0,.10) !important;
+      -webkit-backdrop-filter: blur(1.5px) saturate(1.65);
+      backdrop-filter: blur(1.5px) saturate(1.65);
     }
     #controlCentre .control-tile.active {
       background:
-        linear-gradient(145deg,rgba(180,222,255,.38),rgba(72,139,205,.16)),
-        rgba(10,27,48,.22) !important;
-      border-color: rgba(220,241,255,.54) !important;
+        radial-gradient(120% 100% at 18% 0%, rgba(255,255,255,.24), transparent 60%),
+        linear-gradient(145deg, rgba(120,190,255,.29), rgba(57,125,197,.13)),
+        rgba(21,57,91,.12) !important;
+      border-color: rgba(218,240,255,.48) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.52),
+        inset 0 -1px 0 rgba(0,0,0,.12),
+        0 5px 17px rgba(0,0,0,.11) !important;
+    }
+    #controlCentre .control-tile:hover {
+      border-color: rgba(245,250,255,.48) !important;
+      background-color: rgba(255,255,255,.10) !important;
     }
     #controlCentre .control-slider {
-      background: linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.02)),rgba(5,18,34,.24) !important;
-      border: 1px solid rgba(225,241,255,.22);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.018)),
+        rgba(9,22,38,.12) !important;
+      border: 1px solid rgba(236,246,255,.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(0,0,0,.10);
+      -webkit-backdrop-filter: blur(1px) saturate(1.5);
+      backdrop-filter: blur(1px) saturate(1.5);
+    }
+    #controlCentre .control-slider input {
+      accent-color: #d8efff;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #controlCentre { transition: none; }
     }
   `;
   document.head.appendChild(glassStyle);
+
+  const controlPanel = document.getElementById("controlCentre");
+  if (controlPanel) {
+    const setGlassLight = event => {
+      const rect = controlPanel.getBoundingClientRect();
+      const x = Math.max(0,Math.min(100,((event.clientX-rect.left)/rect.width)*100));
+      const y = Math.max(0,Math.min(100,((event.clientY-rect.top)/rect.height)*100));
+      controlPanel.style.setProperty("--glass-x",x.toFixed(1)+"%");
+      controlPanel.style.setProperty("--glass-y",y.toFixed(1)+"%");
+    };
+    controlPanel.addEventListener("pointermove",setGlassLight,{passive:true});
+    controlPanel.addEventListener("pointerleave",()=>{
+      controlPanel.style.setProperty("--glass-x","18%");
+      controlPanel.style.setProperty("--glass-y","0%");
+    });
+    const panelObserver=new MutationObserver(records=>{
+      if(records.some(record=>record.attributeName==="hidden")&&!controlPanel.hidden){
+        controlPanel.style.setProperty("--glass-x","18%");
+        controlPanel.style.setProperty("--glass-y","0%");
+      }
+    });
+    panelObserver.observe(controlPanel,{attributes:true,attributeFilter:["hidden"]});
+  }
 
   function resizeAndDraw() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
