@@ -5,7 +5,8 @@
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: true,
-    powerPreference: "high-performance"
+    powerPreference: "high-performance",
+    preserveDrawingBuffer: true
   });
 
   if (!gl) {
@@ -112,69 +113,188 @@
 
   let midnight = 0;
 
-  // Apply the bevel map to the real backdrop so desktop elements refract with the wallpaper.
-  const controlPanel=document.getElementById("controlCentre");
-  if(controlPanel) {
-    const svgNS="http://www.w3.org/2000/svg";
-    const glassSvg=document.createElementNS(svgNS,"svg");
-    glassSvg.setAttribute("aria-hidden","true");
-    glassSvg.setAttribute("width","0");
-    glassSvg.setAttribute("height","0");
-    glassSvg.style.cssText="position:fixed;left:0;top:0;pointer-events:none;overflow:hidden";
-    glassSvg.innerHTML=`
-      <defs>
-        <filter id="cometControlLens" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-          <feImage id="cometControlDisplacement" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="edgeMap"/>
-          <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="26" xChannelSelector="R" yChannelSelector="G" result="bent"/>
-          <feGaussianBlur in="bent" stdDeviation=".35" result="polished"/>
-          <feColorMatrix in="polished" type="saturate" values="1.18"/>
-        </filter>
-      </defs>
-    `;
-    document.body.appendChild(glassSvg);
-    const displacementImage=glassSvg.querySelector("#cometControlDisplacement");
-    const mapCanvas=document.createElement("canvas");
-    const mapContext=mapCanvas.getContext("2d");
-    const smoothstep=(a,b,x)=>{
-      const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
-      return t*t*(3-2*t);
-    };
-    const updateDisplacementMap=()=>{
-      const rect=controlPanel.getBoundingClientRect();
-      const width=Math.max(96,Math.min(640,Math.round(rect.width*1.5)));
-      const height=Math.max(128,Math.min(900,Math.round(rect.height*1.5)));
-      if(mapCanvas.width!==width||mapCanvas.height!==height){mapCanvas.width=width;mapCanvas.height=height;}
-      const image=mapContext.createImageData(width,height),data=image.data;
-      const mapScale=width/Math.max(rect.width,1);
-      const radius=24*mapScale,halfW=width*.5,halfH=height*.5;
-      const bevelStart=4*mapScale,bevelFadeStart=17*mapScale,bevelEnd=24*mapScale;
-      for(let y=0;y<height;y++){
-        for(let x=0;x<width;x++){
-          const px=x+.5,py=y+.5;
-          const qx=Math.abs(px-halfW)-(halfW-radius);
-          const qy=Math.abs(py-halfH)-(halfH-radius);
-          const outside=Math.hypot(Math.max(qx,0),Math.max(qy,0));
-          const inside=Math.min(Math.max(qx,qy),0);
-          const signedDistance=outside+inside-radius;
-          const edgeDepth=-signedDistance;
-          const strength=smoothstep(0,bevelStart,edgeDepth)
-            *(1-smoothstep(bevelFadeStart,bevelEnd,edgeDepth));
-          let nx=0,ny=0;
-          if(qx>0&&qy>0){
-            const length=Math.max(.001,Math.hypot(qx,qy));
-            nx=Math.sign(px-halfW)*qx/length;
-            ny=Math.sign(py-halfH)*qy/length;
-          }else if(qx>qy) nx=Math.sign(px-halfW);
-          else ny=Math.sign(py-halfH);
-          const bend=strength*128,i=(y*width+x)*4;
-          data[i]=Math.max(0,Math.min(255,128+nx*bend));
-          data[i+1]=Math.max(0,Math.min(255,128+ny*bend));
-          data[i+2]=128;data[i+3]=255;
-        }
+  // Render the same rounded-SDF bevel refraction as lens-test.html over the live wallpaper.
+  const wallpaperSource = document.getElementById("wallpaperCanvas");
+  const controlPanel = document.getElementById("controlCentre");
+  const opticalSurfaces = new Map();
+  const glassVertexSource = `#version 300 es
+    out vec2 uv;
+    void main() {
+      vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+      uv=p;
+      gl_Position=vec4(p*2.0-1.0,0.0,1.0);
+    }`;
+  const glassFragmentSource = `#version 300 es
+    precision highp float;
+    in vec2 uv;
+    out vec4 outColor;
+    uniform sampler2D backdrop;
+    uniform vec2 resolution;
+    uniform vec2 origin;
+    uniform vec2 viewport;
+    uniform float cornerRadius;
+
+    float roundedBox(vec2 p,vec2 halfSize,float radius) {
+      vec2 q=abs(p)-halfSize+radius;
+      return length(max(q,0.0))+min(max(q.x,q.y),0.0)-radius;
+    }
+
+    void main() {
+      vec2 aspectP=(gl_FragCoord.xy-resolution*.5)/resolution.y;
+      vec2 halfSize=vec2(resolution.x*.5/resolution.y,.5);
+      float d=roundedBox(aspectP,halfSize,cornerRadius/resolution.y);
+      float aa=max(fwidth(d),.0005);
+      float inside=1.0-smoothstep(-aa,aa,d);
+
+      vec2 q=abs(aspectP)-halfSize+cornerRadius/resolution.y;
+      vec2 outsideCorner=max(q,vec2(0.0));
+      vec2 sdfGradient;
+      if(length(outsideCorner)>.00001) {
+        sdfGradient=normalize(outsideCorner)*sign(aspectP);
+      } else if(q.x>q.y) {
+        sdfGradient=vec2(sign(aspectP.x),0.0);
+      } else {
+        sdfGradient=vec2(0.0,sign(aspectP.y));
       }
-      mapContext.putImageData(image,0,0);
-      displacementImage.setAttribute("href",mapCanvas.toDataURL("image/png"));
+      vec2 surfaceNormal=normalize(sdfGradient+vec2(1e-6));
+
+      float bevelDepthPx=max(-d*resolution.y,0.0);
+      float bevelProfile=smoothstep(0.0,4.0,bevelDepthPx)
+        *(1.0-smoothstep(17.0,24.0,bevelDepthPx));
+      vec2 refractOffset=-surfaceNormal*(.0105*bevelProfile);
+
+      vec2 screenPixel=origin+vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y);
+      vec2 baseUv=vec2(screenPixel.x/viewport.x,1.0-screenPixel.y/viewport.y);
+      vec2 refractedUv=clamp(baseUv+vec2(refractOffset.x*viewport.y/viewport.x,refractOffset.y),vec2(0.0),vec2(1.0));
+      vec3 background=texture(backdrop,baseUv).rgb;
+      vec3 refracted=texture(backdrop,refractedUv).rgb;
+      vec3 color=mix(background,refracted,inside);
+
+      float bodyAmount=inside*.055;
+      color=mix(color,color*vec3(.91,.965,1.02)+vec3(.012,.019,.027),bodyAmount);
+
+      vec2 reflectionP=(q-vec2(-.34,.48))*vec2(1.05,1.15);
+      float reflection=exp(-dot(reflectionP,reflectionP)*4.2);
+      color+=vec3(.62,.76,.88)*reflection*inside*.085;
+
+      float rim=1.0-smoothstep(aa,aa+.0028,abs(d));
+      float facingLight=max(0.0,dot(normalize(vec2(-.58,.82)),surfaceNormal));
+      float upperHighlight=pow(facingLight,7.0)*rim;
+      float lowerShade=pow(max(0.0,dot(normalize(vec2(.48,-.88)),surfaceNormal)),5.0)*rim;
+      color+=vec3(.82,.94,1.0)*upperHighlight*.34;
+      color-=vec3(.10,.15,.20)*lowerShade*.13;
+
+      float innerBevel=exp(-pow((d+.006)/.006,2.0))*inside;
+      color+=vec3(.30,.43,.53)*innerBevel*.075;
+      outColor=vec4(color,inside);
+    }`;
+
+  function compileGlassShader(gl, type, source) {
+    const shader=gl.createShader(type);
+    gl.shaderSource(shader,source);
+    gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) {
+      console.error("CometOS optical glass shader error:",gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  }
+
+  function installOpticalGlass(surface, watchTarget=surface) {
+    if(!surface||opticalSurfaces.has(surface)) return opticalSurfaces.get(surface);
+    const layer=document.createElement("canvas");
+    layer.className="comet-optical-glass";
+    layer.setAttribute("aria-hidden","true");
+    surface.insertBefore(layer,surface.firstChild);
+    const glGlass=layer.getContext("webgl2",{alpha:true,antialias:true,powerPreference:"low-power"});
+    if(!glGlass) {
+      console.warn("CometOS: WebGL 2 unavailable for optical glass; using translucent fallback.");
+      return null;
+    }
+    const vertexShader=compileGlassShader(glGlass,glGlass.VERTEX_SHADER,glassVertexSource);
+    const fragmentShader=compileGlassShader(glGlass,glGlass.FRAGMENT_SHADER,glassFragmentSource);
+    if(!vertexShader||!fragmentShader) return null;
+    const programGlass=glGlass.createProgram();
+    glGlass.attachShader(programGlass,vertexShader);
+    glGlass.attachShader(programGlass,fragmentShader);
+    glGlass.linkProgram(programGlass);
+    if(!glGlass.getProgramParameter(programGlass,glGlass.LINK_STATUS)) {
+      console.error("CometOS optical glass program error:",glGlass.getProgramInfoLog(programGlass));
+      return null;
+    }
+
+    const snapshotCanvas=document.createElement("canvas");
+    const snapshotContext=snapshotCanvas.getContext("2d");
+    const texture=glGlass.createTexture();
+    glGlass.bindTexture(glGlass.TEXTURE_2D,texture);
+    glGlass.texParameteri(glGlass.TEXTURE_2D,glGlass.TEXTURE_MIN_FILTER,glGlass.LINEAR);
+    glGlass.texParameteri(glGlass.TEXTURE_2D,glGlass.TEXTURE_MAG_FILTER,glGlass.LINEAR);
+    glGlass.texParameteri(glGlass.TEXTURE_2D,glGlass.TEXTURE_WRAP_S,glGlass.CLAMP_TO_EDGE);
+    glGlass.texParameteri(glGlass.TEXTURE_2D,glGlass.TEXTURE_WRAP_T,glGlass.CLAMP_TO_EDGE);
+    glGlass.pixelStorei(glGlass.UNPACK_FLIP_Y_WEBGL,true);
+    glGlass.enable(glGlass.BLEND);
+    glGlass.blendFunc(glGlass.SRC_ALPHA,glGlass.ONE_MINUS_SRC_ALPHA);
+    const locations={
+      backdrop:glGlass.getUniformLocation(programGlass,"backdrop"),
+      resolution:glGlass.getUniformLocation(programGlass,"resolution"),
+      origin:glGlass.getUniformLocation(programGlass,"origin"),
+      viewport:glGlass.getUniformLocation(programGlass,"viewport"),
+      cornerRadius:glGlass.getUniformLocation(programGlass,"cornerRadius")
     };
+    const draw=()=>{
+      if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return;
+      const rect=surface.getBoundingClientRect();
+      if(rect.width<2||rect.height<2) return;
+      const dpr=Math.min(window.devicePixelRatio||1,1.75);
+      const width=Math.max(1,Math.round(rect.width*dpr));
+      const height=Math.max(1,Math.round(rect.height*dpr));
+      if(layer.width!==width||layer.height!==height) {
+        layer.width=width;layer.height=height;
+      }
+      glGlass.viewport(0,0,width,height);
+      glGlass.clearColor(0,0,0,0);
+      glGlass.clear(glGlass.COLOR_BUFFER_BIT);
+      glGlass.useProgram(programGlass);
+      glGlass.activeTexture(glGlass.TEXTURE0);
+      glGlass.bindTexture(glGlass.TEXTURE_2D,texture);
+      if(snapshotCanvas.width!==wallpaperSource.width||snapshotCanvas.height!==wallpaperSource.height) {
+        snapshotCanvas.width=wallpaperSource.width;snapshotCanvas.height=wallpaperSource.height;
+      }
+      snapshotContext.drawImage(wallpaperSource,0,0,snapshotCanvas.width,snapshotCanvas.height);
+      glGlass.texImage2D(glGlass.TEXTURE_2D,0,glGlass.RGBA,glGlass.RGBA,glGlass.UNSIGNED_BYTE,snapshotCanvas);
+      glGlass.uniform1i(locations.backdrop,0);
+      glGlass.uniform2f(locations.resolution,width,height);
+      glGlass.uniform2f(locations.origin,rect.left*dpr,rect.top*dpr);
+      glGlass.uniform2f(locations.viewport,wallpaperSource.width,wallpaperSource.height);
+      glGlass.uniform1f(locations.cornerRadius,Math.min(24*dpr,width*.22,height*.22));
+      glGlass.drawArrays(glGlass.TRIANGLES,0,3);
+    };
+    opticalSurfaces.set(surface,draw);
+    const observer=new ResizeObserver(()=>requestAnimationFrame(draw));
+    observer.observe(surface);
+    const attrObserver=new MutationObserver(()=>requestAnimationFrame(draw));
+    attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
+    surface.addEventListener("animationend",()=>requestAnimationFrame(draw));
+    window.addEventListener("resize",()=>requestAnimationFrame(draw));
+    window.addEventListener("comet:wallpaper",()=>requestAnimationFrame(draw));
+    requestAnimationFrame(draw);
+    return draw;
+  }
+
+  const settingsBackdrop=document.getElementById("settingsBackdrop");
+  const settingsSurface=settingsBackdrop?.querySelector(".settings-modal");
+  if(controlPanel) installOpticalGlass(controlPanel);
+  if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
+  const appWindowBackdrop=document.getElementById("appWindowBackdrop");
+  const installAppWindows=()=>{
+    appWindowBackdrop?.querySelectorAll(".app-window").forEach(surface=>installOpticalGlass(surface,appWindowBackdrop));
+  };
+  if(appWindowBackdrop) {
+    installAppWindows();
+    const appObserver=new MutationObserver(()=>requestAnimationFrame(installAppWindows));
+    appObserver.observe(appWindowBackdrop,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});
+  }
     const glassStyle=document.createElement("style");
     glassStyle.textContent=`
       #controlCentre {
@@ -182,7 +302,7 @@
         overflow:hidden;
         background:
           linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.025) 38%,rgba(0,0,0,.055) 72%,rgba(255,255,255,.10)),
-          rgba(15,27,43,.16) !important;
+          rgba(15,27,43,.08) !important;
         border:1px solid rgba(248,252,255,.54) !important;
         box-shadow:
           0 24px 56px rgba(0,0,0,.32),
@@ -190,7 +310,12 @@
           inset 0 -1.5px 2px rgba(0,0,0,.27),
           inset 0 0 9px rgba(0,0,0,.16) !important;
         -webkit-backdrop-filter:blur(14px) saturate(1.55) contrast(1.08) brightness(1.06) !important;
-        backdrop-filter:url(#cometControlLens) blur(1.2px) saturate(1.48) contrast(1.06) brightness(1.04) !important;
+        backdrop-filter:blur(1.2px) saturate(1.18) contrast(1.04) brightness(1.02) !important;
+      }
+      #controlCentre > canvas.comet-optical-glass,
+      #appWindowBackdrop .app-window > canvas.comet-optical-glass,
+      #settingsBackdrop .settings-modal > canvas.comet-optical-glass {
+        position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;
       }
       #controlCentre::before,
       #controlCentre::after {
@@ -218,6 +343,9 @@
           inset -1px 0 0 rgba(175,215,255,.08);
       }
       #controlCentre > * {position:relative;z-index:1}
+      #controlCentre > canvas.comet-optical-glass,
+      #appWindowBackdrop .app-window > canvas.comet-optical-glass,
+      #settingsBackdrop .settings-modal > canvas.comet-optical-glass {position:absolute;z-index:0}
       #controlCentre .control-centre-heading strong {text-shadow:0 1px 8px rgba(0,0,0,.22)}
       #controlCentre .control-centre-heading span {color:rgba(245,249,255,.72)}
       #controlCentre .control-tile {
@@ -309,9 +437,9 @@
       #settingsBackdrop input[type="range"]:focus-visible {outline:2px solid rgba(231,246,255,.95);outline-offset:4px}
 
       #appWindowBackdrop {
-        background:rgba(4,10,22,.18) !important;
-        -webkit-backdrop-filter:blur(3px) saturate(112%) !important;
-        backdrop-filter:blur(3px) saturate(112%) !important;
+        background:rgba(4,10,22,.065) !important;
+        -webkit-backdrop-filter:blur(.5px) saturate(112%) !important;
+        backdrop-filter:blur(.5px) saturate(112%) !important;
       }
       #appWindowBackdrop .app-window {
         position:relative;
@@ -323,15 +451,15 @@
         color:#f4f8ff;
         background:
           linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.055) 44%,rgba(115,174,235,.12)),
-          rgba(12,25,43,.38) !important;
+          rgba(12,25,43,.07) !important;
         border:1px solid rgba(245,251,255,.38) !important;
         box-shadow:
           0 28px 78px rgba(0,0,0,.36),
           0 4px 16px rgba(0,0,0,.16),
           inset 0 1.3px 0 rgba(255,255,255,.74),
           inset 0 -1px 0 rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:blur(24px) saturate(175%) contrast(1.04) !important;
-        backdrop-filter:blur(24px) saturate(175%) contrast(1.04) !important;
+        -webkit-backdrop-filter:none !important;
+        backdrop-filter:none !important;
       }
       #appWindowBackdrop .app-window::before,
       #appWindowBackdrop .app-window::after {
@@ -360,7 +488,7 @@
       }
       #appWindowBackdrop .app-window-header h2 {font-size:13px;font-weight:650;text-shadow:0 1px 8px rgba(0,0,0,.22)}
       #appWindowBackdrop .app-window-content {
-        background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(7,18,32,.12)) !important;
+        background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(7,18,32,.025)) !important;
         scrollbar-color:rgba(225,240,255,.5) rgba(7,18,32,.22);
       }
       #appWindowBackdrop .app-window.is-maximized {
@@ -392,11 +520,11 @@
         isolation:isolate;
         overflow:hidden;
         color:#f5f9ff;
-        background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.045) 48%,rgba(120,180,235,.10)),rgba(12,25,43,.42) !important;
+        background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.045) 48%,rgba(120,180,235,.10)),rgba(12,25,43,.08) !important;
         border:1px solid rgba(245,251,255,.36) !important;
         box-shadow:0 28px 72px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(0,0,0,.18) !important;
-        -webkit-backdrop-filter:blur(22px) saturate(170%) contrast(1.04) !important;
-        backdrop-filter:blur(22px) saturate(170%) contrast(1.04) !important;
+        -webkit-backdrop-filter:none !important;
+        backdrop-filter:none !important;
       }
       #settingsBackdrop .settings-modal::before {
         content:"";
@@ -426,16 +554,6 @@
       syncRangeFill(input);
       input.addEventListener("input",()=>syncRangeFill(input));
     });
-
-    const refreshLens=()=>{
-      if(!controlPanel.hidden) updateDisplacementMap();
-      resizeAndDraw();
-    };
-    const panelObserver=new MutationObserver(()=>requestAnimationFrame(refreshLens));
-    panelObserver.observe(controlPanel,{attributes:true,attributeFilter:["hidden"]});
-    window.addEventListener("resize",()=>requestAnimationFrame(refreshLens));
-    controlPanel.addEventListener("animationend",()=>requestAnimationFrame(refreshLens));
-  }
 
   function resizeAndDraw() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
