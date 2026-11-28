@@ -182,15 +182,15 @@
         overflow:hidden;
         background:
           linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.025) 38%,rgba(0,0,0,.055) 72%,rgba(255,255,255,.10)),
-          rgba(15,27,43,.035) !important;
+          rgba(15,27,43,.16) !important;
         border:1px solid rgba(248,252,255,.54) !important;
         box-shadow:
           0 24px 56px rgba(0,0,0,.32),
           inset 0 1.25px 1px rgba(255,255,255,.88),
           inset 0 -1.5px 2px rgba(0,0,0,.27),
           inset 0 0 9px rgba(0,0,0,.16) !important;
-        -webkit-backdrop-filter:blur(.65px) saturate(1.18) contrast(1.04) brightness(1.02) !important;
-        backdrop-filter:url(#cometControlLens) blur(.35px) saturate(1.18) contrast(1.04) brightness(1.02) !important;
+        -webkit-backdrop-filter:blur(14px) saturate(1.55) contrast(1.08) brightness(1.06) !important;
+        backdrop-filter:url(#cometControlLens) blur(1.2px) saturate(1.48) contrast(1.06) brightness(1.04) !important;
       }
       #controlCentre::before,
       #controlCentre::after {
@@ -225,15 +225,15 @@
         overflow:hidden;
         background:
           linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.025) 52%,rgba(0,0,0,.045)),
-          rgba(22,37,55,.045) !important;
+          rgba(22,37,55,.18) !important;
         border:1px solid rgba(250,253,255,.47) !important;
         box-shadow:
           0 5px 14px rgba(0,0,0,.17),
           inset 0 1px 1px rgba(255,255,255,.78),
           inset 0 -1.5px 2px rgba(0,0,0,.24),
           inset 0 0 6px rgba(0,0,0,.10) !important;
-        -webkit-backdrop-filter:blur(1.2px) saturate(1.35);
-        backdrop-filter:blur(1.2px) saturate(1.35);
+        -webkit-backdrop-filter:blur(8px) saturate(1.4);
+        backdrop-filter:blur(8px) saturate(1.4);
         transition:transform .25s cubic-bezier(.22,1.2,.36,1),background .2s ease,border-color .2s ease;
       }
       #controlCentre .control-tile::before {
@@ -261,18 +261,171 @@
       #controlCentre .control-slider {
         background:
           linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 58%,rgba(0,0,0,.04)),
-          rgba(18,31,48,.045) !important;
+          rgba(18,31,48,.14) !important;
         border:1px solid rgba(246,251,255,.38);
         box-shadow:
           0 4px 11px rgba(0,0,0,.14),
           inset 0 1px 1px rgba(255,255,255,.70),
           inset 0 -1px 2px rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:blur(1px) saturate(1.35);
-        backdrop-filter:blur(1px) saturate(1.35);
+        -webkit-backdrop-filter:blur(7px) saturate(1.38);
+        backdrop-filter:blur(7px) saturate(1.38);
       }
       #controlCentre .control-slider input {accent-color:#e0f2ff}
+      #controlCentre input[type="range"],
+      #settingsBackdrop input[type="range"] {
+        -webkit-appearance:none;
+        appearance:none;
+        width:100%;
+        height:18px;
+        margin:8px 0 0;
+        border:0;
+        border-radius:999px;
+        background:linear-gradient(90deg,rgba(248,252,255,.96) var(--range-fill,50%),rgba(10,20,34,.62) var(--range-fill,50%));
+        background-size:100% 6px;
+        background-position:center;
+        background-repeat:no-repeat;
+        accent-color:#f1f8ff;
+        cursor:pointer;
+      }
+      #controlCentre input[type="range"]::-webkit-slider-runnable-track,
+      #settingsBackdrop input[type="range"]::-webkit-slider-runnable-track {
+        height:6px;border:0;border-radius:999px;background:transparent;
+      }
+      #controlCentre input[type="range"]::-webkit-slider-thumb,
+      #settingsBackdrop input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance:none;
+        width:16px;height:16px;margin-top:-5px;border:1px solid rgba(255,255,255,.8);border-radius:50%;
+        background:linear-gradient(145deg,#fff,#dcecff);
+        box-shadow:0 2px 7px rgba(0,0,0,.34),inset 0 1px 1px rgba(255,255,255,.95);
+      }
+      #controlCentre input[type="range"]::-moz-range-track,
+      #settingsBackdrop input[type="range"]::-moz-range-track {height:6px;border:0;border-radius:999px;background:transparent}
+      #controlCentre input[type="range"]::-moz-range-thumb,
+      #settingsBackdrop input[type="range"]::-moz-range-thumb {
+        width:14px;height:14px;border:1px solid rgba(255,255,255,.8);border-radius:50%;
+        background:linear-gradient(145deg,#fff,#dcecff);box-shadow:0 2px 7px rgba(0,0,0,.34);
+      }
+      #controlCentre input[type="range"]:focus-visible,
+      #settingsBackdrop input[type="range"]:focus-visible {outline:2px solid rgba(231,246,255,.95);outline-offset:4px}
+
+      #appWindowBackdrop {
+        background:rgba(4,10,22,.18) !important;
+        -webkit-backdrop-filter:blur(3px) saturate(112%) !important;
+        backdrop-filter:blur(3px) saturate(112%) !important;
+      }
+      #appWindowBackdrop .app-window {
+        position:relative;
+        isolation:isolate;
+        overflow:hidden;
+        width:min(620px,calc(100vw - 48px)) !important;
+        height:min(520px,calc(100vh - 48px)) !important;
+        max-height:calc(100vh - 48px) !important;
+        color:#f4f8ff;
+        background:
+          linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.055) 44%,rgba(115,174,235,.12)),
+          rgba(12,25,43,.38) !important;
+        border:1px solid rgba(245,251,255,.38) !important;
+        box-shadow:
+          0 28px 78px rgba(0,0,0,.36),
+          0 4px 16px rgba(0,0,0,.16),
+          inset 0 1.3px 0 rgba(255,255,255,.74),
+          inset 0 -1px 0 rgba(0,0,0,.20) !important;
+        -webkit-backdrop-filter:blur(24px) saturate(175%) contrast(1.04) !important;
+        backdrop-filter:blur(24px) saturate(175%) contrast(1.04) !important;
+      }
+      #appWindowBackdrop .app-window::before,
+      #appWindowBackdrop .app-window::after {
+        content:"";
+        position:absolute;
+        inset:0;
+        border-radius:inherit;
+        pointer-events:none;
+      }
+      #appWindowBackdrop .app-window::before {
+        z-index:0;
+        background:
+          radial-gradient(130% 80% at 12% -4%,rgba(255,255,255,.24),transparent 55%),
+          linear-gradient(112deg,rgba(255,255,255,.10),transparent 25% 72%,rgba(165,215,255,.07));
+      }
+      #appWindowBackdrop .app-window::after {
+        z-index:2;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.16);
+      }
+      #appWindowBackdrop .app-window > * {position:relative;z-index:1}
+      #appWindowBackdrop .app-window-header {
+        flex:0 0 54px;
+        height:54px;
+        background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035)) !important;
+        border-bottom:1px solid rgba(248,252,255,.22) !important;
+      }
+      #appWindowBackdrop .app-window-header h2 {font-size:13px;font-weight:650;text-shadow:0 1px 8px rgba(0,0,0,.22)}
+      #appWindowBackdrop .app-window-content {
+        background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(7,18,32,.12)) !important;
+        scrollbar-color:rgba(225,240,255,.5) rgba(7,18,32,.22);
+      }
+      #appWindowBackdrop .app-window.is-maximized {
+        width:100% !important;height:100% !important;max-height:none !important;
+      }
+      #appWindowBackdrop .notes-area,
+      #appWindowBackdrop .browser-form input {
+        color:#f7fbff;
+        background:rgba(8,20,36,.28) !important;
+        border:1px solid rgba(241,248,255,.24) !important;
+        box-shadow:inset 0 1px 2px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.12);
+        -webkit-backdrop-filter:blur(12px) saturate(150%);
+        backdrop-filter:blur(12px) saturate(150%);
+      }
+      #appWindowBackdrop .browser-form button,
+      #appWindowBackdrop input[type="file"]::file-selector-button {
+        padding:9px 14px;
+        border:1px solid rgba(246,251,255,.38);
+        border-radius:999px;
+        color:#f7fbff;
+        background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08)),rgba(28,64,104,.42);
+        box-shadow:0 5px 14px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.42);
+        cursor:pointer;
+      }
+      #appWindowBackdrop input[type="file"]::file-selector-button {margin-right:10px}
+      #appWindowBackdrop audio {color-scheme:dark;accent-color:#e0f2ff}
+      #settingsBackdrop .settings-modal {
+        position:relative;
+        isolation:isolate;
+        overflow:hidden;
+        color:#f5f9ff;
+        background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.045) 48%,rgba(120,180,235,.10)),rgba(12,25,43,.42) !important;
+        border:1px solid rgba(245,251,255,.36) !important;
+        box-shadow:0 28px 72px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(0,0,0,.18) !important;
+        -webkit-backdrop-filter:blur(22px) saturate(170%) contrast(1.04) !important;
+        backdrop-filter:blur(22px) saturate(170%) contrast(1.04) !important;
+      }
+      #settingsBackdrop .settings-modal::before {
+        content:"";
+        position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+        background:radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.22),transparent 58%),linear-gradient(110deg,rgba(255,255,255,.08),transparent 40% 75%,rgba(165,215,255,.06));
+      }
+      #settingsBackdrop .settings-modal > * {position:relative;z-index:1}
+      @media (max-width:620px) {
+        #appWindowBackdrop {padding:12px}
+        #appWindowBackdrop .app-window {width:calc(100vw - 24px) !important;height:calc(100vh - 24px) !important;max-height:calc(100vh - 24px) !important}
+        #appWindowBackdrop .app-window-content {padding:16px}
+        #appWindowBackdrop .app-window.is-maximized {width:100% !important;height:100% !important}
+      }
     `;
     document.head.appendChild(glassStyle);
+
+    const syncRangeFill=input=>{
+      const min=Number(input.min||0),max=Number(input.max||100),value=Number(input.value||min);
+      const fill=max>min?Math.max(0,Math.min(100,(value-min)/(max-min)*100)):0;
+      input.style.setProperty("--range-fill",fill+"%");
+    };
+    controlPanel.querySelectorAll('input[type="range"]').forEach(input=>{
+      syncRangeFill(input);
+      input.addEventListener("input",()=>syncRangeFill(input));
+    });
+    document.querySelectorAll('#settingsBackdrop input[type="range"]').forEach(input=>{
+      syncRangeFill(input);
+      input.addEventListener("input",()=>syncRangeFill(input));
+    });
 
     const refreshLens=()=>{
       if(!controlPanel.hidden) updateDisplacementMap();
