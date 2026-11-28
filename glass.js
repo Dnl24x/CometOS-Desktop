@@ -117,6 +117,7 @@
   const wallpaperSource = document.getElementById("wallpaperCanvas");
   const controlPanel = document.getElementById("controlCentre");
   const opticalSurfaces = new Map();
+  let glassPower = 0.64;
   const glassVertexSource = `#version 300 es
     out vec2 uv;
     void main() {
@@ -133,6 +134,7 @@
     uniform vec2 origin;
     uniform vec2 viewport;
     uniform float cornerRadius;
+    uniform float glassPower;
 
     float roundedBox(vec2 p,vec2 halfSize,float radius) {
       vec2 q=abs(p)-halfSize+radius;
@@ -161,7 +163,7 @@
       float bevelDepthPx=max(-d*resolution.y,0.0);
       float bevelProfile=smoothstep(0.0,4.0,bevelDepthPx)
         *(1.0-smoothstep(17.0,24.0,bevelDepthPx));
-      vec2 refractOffset=-surfaceNormal*(.0105*bevelProfile);
+      vec2 refractOffset=-surfaceNormal*(.0164*glassPower*bevelProfile);
 
       vec2 screenPixel=origin+vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y);
       vec2 baseUv=vec2(screenPixel.x/viewport.x,1.0-screenPixel.y/viewport.y);
@@ -240,7 +242,8 @@
       resolution:glGlass.getUniformLocation(programGlass,"resolution"),
       origin:glGlass.getUniformLocation(programGlass,"origin"),
       viewport:glGlass.getUniformLocation(programGlass,"viewport"),
-      cornerRadius:glGlass.getUniformLocation(programGlass,"cornerRadius")
+      cornerRadius:glGlass.getUniformLocation(programGlass,"cornerRadius"),
+      glassPower:glGlass.getUniformLocation(programGlass,"glassPower")
     };
     const draw=()=>{
       if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return;
@@ -268,12 +271,13 @@
       glGlass.uniform2f(locations.origin,rect.left*dpr,rect.top*dpr);
       glGlass.uniform2f(locations.viewport,wallpaperSource.width,wallpaperSource.height);
       glGlass.uniform1f(locations.cornerRadius,Math.min(24*dpr,width*.22,height*.22));
+      glGlass.uniform1f(locations.glassPower,glassPower);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     };
     opticalSurfaces.set(surface,draw);
     const observer=new ResizeObserver(()=>requestAnimationFrame(draw));
     observer.observe(surface);
-    const attrObserver=new MutationObserver(()=>requestAnimationFrame(draw));
+    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(draw)));
     attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
     surface.addEventListener("animationend",()=>requestAnimationFrame(draw));
     window.addEventListener("resize",()=>requestAnimationFrame(draw));
@@ -286,6 +290,7 @@
   const settingsSurface=settingsBackdrop?.querySelector(".settings-modal");
   if(controlPanel) installOpticalGlass(controlPanel);
   if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
+  document.querySelectorAll(".dock-app, .desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
   const appWindowBackdrop=document.getElementById("appWindowBackdrop");
   const installAppWindows=()=>{
     appWindowBackdrop?.querySelectorAll(".app-window").forEach(surface=>installOpticalGlass(surface,appWindowBackdrop));
@@ -295,7 +300,12 @@
     const appObserver=new MutationObserver(()=>requestAnimationFrame(installAppWindows));
     appObserver.observe(appWindowBackdrop,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});
   }
-    const glassStyle=document.createElement("style");
+  window.addEventListener("comet:glass-power",event=>{
+    const next=Number(event.detail);
+    glassPower=Number.isFinite(next)?Math.max(0,Math.min(1,next)):glassPower;
+    for(const draw of opticalSurfaces.values()) requestAnimationFrame(draw);
+  });
+  const glassStyle=document.createElement("style");
     glassStyle.textContent=`
       #controlCentre {
         isolation:isolate;
@@ -313,7 +323,10 @@
       }
       #controlCentre > canvas.comet-optical-glass,
       #appWindowBackdrop .app-window > canvas.comet-optical-glass,
-      #settingsBackdrop .settings-modal > canvas.comet-optical-glass {
+      #settingsBackdrop .settings-modal > canvas.comet-optical-glass,
+      .dock-app > canvas.comet-optical-glass,
+      .desktop-icon .folder-icon > canvas.comet-optical-glass,
+      .desktop-icon .bin-icon > canvas.comet-optical-glass {
         position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;
       }
       #controlCentre::before,
@@ -344,7 +357,13 @@
       #controlCentre > * {position:relative;z-index:1}
       #controlCentre > canvas.comet-optical-glass,
       #appWindowBackdrop .app-window > canvas.comet-optical-glass,
-      #settingsBackdrop .settings-modal > canvas.comet-optical-glass {position:absolute;z-index:0}
+      #settingsBackdrop .settings-modal > canvas.comet-optical-glass,
+      .dock-app > canvas.comet-optical-glass,
+      .desktop-icon .folder-icon > canvas.comet-optical-glass,
+      .desktop-icon .bin-icon > canvas.comet-optical-glass {position:absolute;z-index:0}
+      body.liquid-icons-off .dock-app > canvas.comet-optical-glass,
+      body.liquid-icons-off .desktop-icon .folder-icon > canvas.comet-optical-glass,
+      body.liquid-icons-off .desktop-icon .bin-icon > canvas.comet-optical-glass {display:none!important}
       #controlCentre .control-centre-heading strong {text-shadow:0 1px 8px rgba(0,0,0,.22)}
       #controlCentre .control-centre-heading span {color:rgba(245,249,255,.72)}
       #controlCentre .control-tile {

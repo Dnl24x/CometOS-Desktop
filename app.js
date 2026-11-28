@@ -698,17 +698,19 @@ iconGlassStyles.textContent = `
     z-index: 1;
   }
   body.liquid-icons-off .dock-app {
+    border-color: transparent !important;
+    background: transparent !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     box-shadow: none !important;
   }
   body.liquid-icons-off .desktop-icon .folder-icon,
   body.liquid-icons-off .desktop-icon .bin-icon {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 `;
 document.head.appendChild(iconGlassStyles);

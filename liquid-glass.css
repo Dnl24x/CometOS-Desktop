@@ -179,7 +179,18 @@ body {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.dock-app svg { width: 23px; height: 23px; stroke: #f4f9ff; }
+.dock-app svg { width: 25px; height: 25px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dock-app[data-open="Music"] { color:#f3c7ff; }
+.dock-app[data-open="Gallery"] { color:#b9e5ff; }
+.dock-app[data-open="Notes"] { color:#ffe5a8; }
+.dock-app[data-open="Browser"] { color:#b9f1e7; }
+.comet-mark svg,.wifi-symbol svg,.control-trigger svg,.settings-island svg,.tray-icon svg,.control-tile>span svg,.control-slider>span svg { width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+.comet-mark svg { width:18px;height:18px;fill:currentColor;stroke:none; }
+.wifi-symbol svg { width:18px;height:18px; }
+.settings-island svg { width:20px;height:20px; }
+.tray-icon svg { width:20px;height:20px; }
+.control-tile>span svg { width:22px;height:22px; }
+.control-slider>span svg { width:16px;height:16px;flex:0 0 16px; }
 .dock-app:hover { transform: translateY(-5px) scale(1.045); background: rgba(119,190,245,.22) !important; }
 .comet-search {
   height: 48px;
