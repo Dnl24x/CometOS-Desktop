@@ -371,9 +371,11 @@ const appWindow = $(".app-window");
 
 function openApp(name) {
   appTitle.textContent = name;
-  appWindow.classList.remove("is-closing", "is-minimizing", "is-maximized");
+  appWindow.classList.remove("is-closing", "is-minimizing", "is-maximized", "is-opening");
   appBackdrop.classList.remove("is-closing", "is-minimizing");
   appBackdrop.hidden = false;
+  requestAnimationFrame(() => appWindow.classList.add("is-opening"));
+  window.setTimeout(() => appWindow.classList.remove("is-opening"), 520);
 
   if (name === "Notes") {
     appContent.innerHTML = `<textarea class="notes-area" id="notesArea" placeholder="Write a note..."></textarea>`;
