@@ -373,26 +373,46 @@ let appOriginElement = null;
 let appIsMinimized = false;
 let appWindowBusy = false;
 
-function setWindowOrigin(sourceElement) {
-  if (!sourceElement) return;
+function getWindowFlight(sourceElement) {
+  if (!sourceElement) return { x: 0, y: 0, sx: .88, sy: .88 };
   const source = sourceElement.getBoundingClientRect();
-  const windowRect = appWindow.getBoundingClientRect();
-  const sourceWidth = Math.max(source.width, 1);
-  const sourceHeight = Math.max(source.height, 1);
-  appWindow.style.setProperty("--origin-x", `${source.left + source.width / 2 - (windowRect.left + windowRect.width / 2)}px`);
-  appWindow.style.setProperty("--origin-y", `${source.top + source.height / 2 - (windowRect.top + windowRect.height / 2)}px`);
-  appWindow.style.setProperty("--origin-scale-x", sourceWidth / Math.max(windowRect.width, 1));
-  appWindow.style.setProperty("--origin-scale-y", sourceHeight / Math.max(windowRect.height, 1));
+  const target = appWindow.getBoundingClientRect();
+  return {
+    x: source.left + source.width / 2 - (target.left + target.width / 2),
+    y: source.top + source.height / 2 - (target.top + target.height / 2),
+    sx: Math.max(.04, source.width / Math.max(target.width, 1)),
+    sy: Math.max(.04, source.height / Math.max(target.height, 1))
+  };
 }
 
 function playWindowArrival(sourceElement) {
   appBackdrop.hidden = false;
-  appWindow.classList.remove("is-closing", "is-minimizing", "is-opening", "is-origin-opening", "is-maximized");
   appBackdrop.classList.remove("is-closing", "is-minimizing", "is-maximized");
-  setWindowOrigin(sourceElement);
-  void appWindow.offsetWidth;
-  requestAnimationFrame(() => appWindow.classList.add("is-origin-opening"));
-  window.setTimeout(() => appWindow.classList.remove("is-origin-opening"), 640);
+  appWindow.classList.remove("is-closing", "is-minimizing", "is-opening", "is-origin-opening", "is-maximized");
+  appWindow.getAnimations().forEach(animation => animation.cancel());
+
+  // Measure only after the hidden backdrop is back in layout.
+  requestAnimationFrame(() => {
+    const flight = getWindowFlight(sourceElement);
+    appWindow.animate([
+      {
+        opacity: .18,
+        transform: `translate3d(${flight.x}px,${flight.y}px,0) scale(${flight.sx},${flight.sy})`,
+        borderRadius: "18px",
+        filter: "blur(3px)"
+      },
+      {
+        opacity: 1,
+        transform: "translate3d(0,0,0) scale(1)",
+        borderRadius: "24px",
+        filter: "blur(0)"
+      }
+    ], {
+      duration: 560,
+      easing: "cubic-bezier(.16,1,.3,1)",
+      fill: "both"
+    });
+  });
 }
 
 function restoreMinimizedApp() {
@@ -489,35 +509,58 @@ function dismissAppWindow(mode = "close") {
   if (appBackdrop.hidden || appWindowBusy) return;
   appWindowBusy = true;
   appWindow.classList.remove("is-maximized", "is-origin-opening", "is-opening", "is-closing", "is-minimizing");
-  appBackdrop.classList.remove("is-closing", "is-minimizing", "is-maximized");
+  appBackdrop.classList.remove("is-maximized", "is-closing", "is-minimizing");
+  appWindow.getAnimations().forEach(animation => animation.cancel());
 
   if (mode === "minimize") {
-    // Return to the exact icon that launched this app, rather than the middle of the dock.
-    void appWindow.offsetWidth;
-    setWindowOrigin(appOriginElement);
+    // Animate the live window back into the exact icon that launched it.
+    const flight = getWindowFlight(appOriginElement);
     appIsMinimized = true;
-    appWindow.classList.add("is-minimizing");
     appBackdrop.classList.add("is-minimizing");
+    const animation = appWindow.animate([
+      {
+        opacity: 1,
+        transform: "translate3d(0,0,0) scale(1)",
+        borderRadius: "24px",
+        filter: "blur(0)"
+      },
+      {
+        opacity: .12,
+        transform: `translate3d(${flight.x}px,${flight.y}px,0) scale(${flight.sx},${flight.sy})`,
+        borderRadius: "18px",
+        filter: "blur(2px)"
+      }
+    ], {
+      duration: 560,
+      easing: "cubic-bezier(.72,0,.84,.22)",
+      fill: "both"
+    });
+    animation.onfinish = () => {
+      appBackdrop.hidden = true;
+      appBackdrop.classList.remove("is-minimizing");
+      animation.cancel();
+      appWindowBusy = false;
+    };
   } else {
     appIsMinimized = false;
-    appWindow.classList.add("is-closing");
     appBackdrop.classList.add("is-closing");
-  }
-
-  window.setTimeout(() => {
-    appBackdrop.hidden = true;
-    appWindow.classList.remove("is-closing", "is-minimizing", "is-origin-opening");
-    appBackdrop.classList.remove("is-closing", "is-minimizing");
-    appWindowBusy = false;
-    if (mode === "close") {
+    const animation = appWindow.animate([
+      { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" },
+      { opacity: 0, transform: "translateY(10px) scale(.88)", filter: "blur(5px)" }
+    ], {
+      duration: 300,
+      easing: "cubic-bezier(.4,0,.8,.25)",
+      fill: "both"
+    });
+    animation.onfinish = () => {
+      appBackdrop.hidden = true;
+      appBackdrop.classList.remove("is-closing");
+      animation.cancel();
       activeAppName = null;
       appOriginElement = null;
-      appWindow.style.removeProperty("--origin-x");
-      appWindow.style.removeProperty("--origin-y");
-      appWindow.style.removeProperty("--origin-scale-x");
-      appWindow.style.removeProperty("--origin-scale-y");
-    }
-  }, mode === "minimize" ? 620 : 340);
+      appWindowBusy = false;
+    };
+  }
 }
 
 $(".window-lights").addEventListener("click", event => {
