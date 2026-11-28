@@ -348,6 +348,8 @@ $("#brightnessSlider").addEventListener("input", event => {
   document.documentElement.style.setProperty("--desktop-brightness", Number(event.target.value) / 100);
 });
 $("#soundSlider").addEventListener("input", event => {
+  const volume = Number(event.target.value) / 100;
+  document.querySelectorAll("audio, video").forEach(media => { media.volume = volume; });
   $("#soundSlider").style.setProperty("--sound-level", `${event.target.value}%`);
 });
 
