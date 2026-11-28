@@ -202,6 +202,17 @@
   <button class="sidebar-reopen-button" id="showWidgetsButton" type="button" aria-label="Show widgets" title="Show widgets">› <span>Widgets</span></button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div class="credits-screen" id="creditsScreen" aria-hidden="true">
+    <div class="credits-screen-inner" role="dialog" aria-modal="true" aria-labelledby="creditsScreenTitle">
+      <button class="credits-screen-close" id="closeCreditsScreen" type="button" aria-label="Close credits">×</button>
+      <span class="credits-screen-kicker">COMETOS</span>
+      <h1 id="creditsScreenTitle">Credits</h1>
+      <div class="credits-screen-rule"></div>
+      <div class="credits-screen-content" id="creditsPageContent"></div>
+      <div class="credits-screen-footer">Thank you for being part of CometOS.</div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="settingsBackdrop" hidden>
     <section class="settings-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="settings-header">
@@ -232,10 +243,7 @@
 
       <p class="settings-note">Your desktop widget positions are saved in this browser.</p>
       <div class="settings-credits">
-        <button class="credits-toggle" id="settingsCreditsToggle" type="button" aria-expanded="false" aria-controls="settingsCreditsPanel">✦ Credits <span aria-hidden="true">⌄</span></button>
-        <div class="credits-panel" id="settingsCreditsPanel" aria-hidden="true">
-          <div class="credits-content" id="settingsCreditsContent"></div>
-        </div>
+        <button class="credits-toggle" id="settingsCreditsToggle" type="button">✦ Credits <span aria-hidden="true">↗</span></button>
       </div>
     </section>
   </div>
