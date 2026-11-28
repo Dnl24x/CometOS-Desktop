@@ -1,10 +1,10 @@
 # CometOS Desktop
 
-CometOS is a web-based desktop environment with a custom interface, glass-inspired visuals, widgets, and a growing collection of desktop features. This repository contains the CometOS frontend and an experimental Tauri wrapper for running it as a Windows desktop application.
+CometOS Desktop is a web-based desktop environment with a custom interface, glass-inspired visuals, widgets, and a growing collection of desktop features. This repository contains the CometOS very early concept of what will be. 
 
 ## Overview
 
-CometOS is designed to feel like its own desktop environment while running as a web app. The project is actively being developed, so some apps and system controls are currently visual demos or simulations rather than full operating-system integrations.
+CometOS Desktop is designed to feel like its own desktop environment while running as a website. The project is actively being developed and is a prototype, so a lot of features will be missing and there are bugs to be found. 
 
 ## Features
 
@@ -15,62 +15,26 @@ CometOS is designed to feel like its own desktop environment while running as a 
 - First-run welcome and personalisation flow
 - Optional PIN/password lock screen
 - Animated startup sequence and CometOS credits
-- Experimental Tauri 2 wrapper for Windows
 
 ## Getting started
 
 ### Run the web version
 
-1. Download or clone this repository.
-2. Open the project folder.
-3. Open `index.html` in a modern browser.
+1. To run the prototype of what to expect for the future release go to: https://dnl24x.github.io/CometOS-Desktop/
 
-Some browser features may behave differently depending on how the page is opened. If something does not work from a local file, try serving the folder with a local development server.
-
-### Run the Windows desktop version (Tauri)
-
-The Tauri wrapper is an experimental desktop build. It opens CometOS in its own application window; it does not replace Windows Explorer or change your Windows shell.
-
-**Requirements**
-
-- Windows 10 or Windows 11
-- Node.js LTS (includes npm)
-- Rust stable, installed with rustup
-- Microsoft Edge WebView2 Runtime (normally included with Windows 11)
-- Microsoft C++ Build Tools with the Desktop development with C++ workload and a Windows SDK
-
-**Development build**
-
-Open PowerShell in the repository folder and run:
-
-```powershell
-npm install
-npm run dev
-```
-
-The first run may take a few minutes while Tauri compiles its Rust components.
-
-**Build an installer**
-
-```powershell
-npm run build
-```
-
-Installer files are generated under `src-tauri/target/release/bundle/` (NSIS and/or MSI).
-
-For more detail, see [TAURI-TEST.md](TAURI-TEST.md).
+Warning this only works for Desktop via why its even called Desktop in the first place.
 
 ## Project status
 
-CometOS is a work in progress. The Tauri version is currently a proof of concept, and native Windows integration is not complete.
+CometOS is a work in progress. 
 
 Examples of features that are currently simulated or use demo data include:
 
-- Wi-Fi and Bluetooth switches
-- Brightness control
+- Wi-Fi and Bluetooth switches ( are for decoration for now )
+- Brightness control (it does work but only does the desktop in dark mode)
 - Calendar and activity-widget data
-- Comet AI responses
-- Sleep and shutdown screens
+- Comet AI responses ( for decoration)
+- Sleep and shutdown screens ( fake just text on screen)
 
 These controls do not currently manage the equivalent Windows system features. The Files app and Browser experience also have limitations compared with full native applications.
 
@@ -100,4 +64,4 @@ The roadmap may change as development continues.
 
 ## License
 
-There is currently no license file in this repository. Please contact the project owner before redistributing or reusing the code.
+There is currently no license file in this repository. Please contact the project owner before redistributing or reusing the code ( Via Discord server) (It is prohibited to redistribute or reuse code except for the Team of CometOS).
