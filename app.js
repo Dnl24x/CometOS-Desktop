@@ -11,6 +11,7 @@ function playUISound(kind = "click") {
   if (!AudioContextClass) return;
   try {
     if (!uiAudioContext) uiAudioContext = new AudioContextClass();
+    if (kind === "startup" && uiAudioContext.state !== "running") return false;
     if (uiAudioContext.state === "suspended") uiAudioContext.resume().catch(() => {});
     const context = uiAudioContext;
     const now = context.currentTime;
@@ -86,15 +87,30 @@ function playUISound(kind = "click") {
       case "pop": tone("sine", 280, 620, 0.12, 0.72); break;
       case "toggle": tone("triangle", 480, 760, 0.075, 0.55); break;
       case "notification": tone("sine", 660, 820, 0.13, 0.55); tone("sine", 880, 1040, 0.16, 0.38, 0.12); break;
-      case "startup": tone("sine", 145, 420, 1.1, 0.34); tone("triangle", 290, 780, 0.92, 0.14, 0.12); tone("sine", 580, 1160, 0.72, 0.07, 0.2); tone("sine", 1500, 900, 0.36, 0.045, 0.62); cinematicStartupWhoosh(); break;
+      case "startup": tone("sine", 155, 330, 1.05, 0.18); tone("triangle", 310, 690, 0.74, 0.065, 0.1); cinematicStartupWhoosh(); break;
       default: tone("sine", 640, 470, 0.055, 0.38);
     }
-    window.setTimeout(() => master.disconnect(), 850);
+    window.setTimeout(() => master.disconnect(), kind === "startup" ? 1450 : 850);
+    return true;
   } catch (error) {
     console.warn("CometOS UI sound could not play.", error);
+    return false;
   }
 }
 
+function enableCometAudio() {
+  if (!uiSoundsEnabled || uiSoundVolume <= 0) return Promise.resolve(false);
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return Promise.resolve(false);
+  try {
+    if (!uiAudioContext) uiAudioContext = new AudioContextClass();
+    return uiAudioContext.resume().then(() => uiAudioContext.state === "running").catch(() => false);
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+window.playUISound = playUISound;
+window.enableCometAudio = enableCometAudio;
 
 const toast = $("#toast");
 let toastTimer;
