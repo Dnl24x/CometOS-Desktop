@@ -236,9 +236,11 @@ function recycleWidget(card) {
     recycledAt: Date.now()
   });
   card.classList.add("recycling-out");
-  setTimeout(() => card.remove(), 260);
   saveTrash();
-  saveWidgets();
+  setTimeout(() => {
+    card.remove();
+    saveWidgets();
+  }, 260);
   showToast("Moved to Recycling Bin.");
 }
 function openRecycleBin() {
