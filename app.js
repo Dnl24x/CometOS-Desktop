@@ -578,10 +578,30 @@ brandButton.addEventListener("click", event => {
       <small>System menu</small>
     </div>
     <button data-action="settings">⚙ Settings</button>
+    <button data-action="credits" aria-expanded="false" aria-controls="menuCreditsPanel">✦ Credits <span class="menu-chevron" aria-hidden="true">⌄</span></button>
+    <div class="credits-panel menu-credits-panel" id="menuCreditsPanel" aria-hidden="true"><div class="credits-content" id="menuCreditsContent"></div></div>
     <button data-action="sleep">☾ Sleep</button>
     <button data-action="restart">↻ Restart</button>
     <button data-action="shutdown" class="shutdown-option">⏻ Shut down</button>
   `;
+
+  const creditsMarkup = `
+    <p><strong>Whose idea this was:</strong> ʜᴇʟᴘᴇʀ|𝙳𝚁𝙰𝙶𝙾𝙽𝚂𝙲𝙾𝚁𝙴 <span>(Discord)</span></p>
+    <p><strong>Coder and maker:</strong> Dnl24x</p>
+    <p><strong>Owner of CometOS Launcher and CEO of Comet Tech:</strong> ᴏᴡɴᴇʀ | Jxvk <span>(Discord)</span></p>
+    <p><strong>Official Discord server:</strong> <a href="https://discord.gg/cometos" target="_blank" rel="noopener noreferrer">discord.gg/cometos ↗</a></p>
+    <p><strong>Official Website of CometOS:</strong> <a href="https://usecomet.dev/" target="_blank" rel="noopener noreferrer">usecomet.dev ↗</a></p>
+  `;
+  $("#menuCreditsContent", systemMenu).innerHTML = creditsMarkup;
+  $("#settingsCreditsContent").innerHTML = creditsMarkup;
+  const settingsCreditsToggle = $("#settingsCreditsToggle");
+  const settingsCreditsPanel = $("#settingsCreditsPanel");
+  settingsCreditsToggle.addEventListener("click", () => {
+    const expanded = settingsCreditsToggle.getAttribute("aria-expanded") !== "true";
+    settingsCreditsToggle.setAttribute("aria-expanded", String(expanded));
+    settingsCreditsPanel.classList.toggle("is-open", expanded);
+    settingsCreditsPanel.setAttribute("aria-hidden", String(!expanded));
+  });
 
   document.body.appendChild(systemMenu);
 
@@ -591,6 +611,16 @@ brandButton.addEventListener("click", event => {
 
     if (action === "settings") {
       $("#openSettings").click();
+    }
+
+    if (action === "credits") {
+      const toggle = $('[data-action="credits"]', systemMenu);
+      const panel = $("#menuCreditsPanel", systemMenu);
+      const expanded = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(expanded));
+      panel.classList.toggle("is-open", expanded);
+      panel.setAttribute("aria-hidden", String(!expanded));
+      return;
     }
 
     if (action === "sleep") {
