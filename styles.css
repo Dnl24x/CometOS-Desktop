@@ -1488,3 +1488,75 @@ body.credits-open { overflow: hidden; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+
+/* Compact animated Wi-Fi / Bluetooth status island */
+.network-status-island {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  max-width: 100px;
+  padding: 3px;
+  overflow: hidden;
+  transition:
+    max-width .36s cubic-bezier(.2,.8,.2,1),
+    padding .36s cubic-bezier(.2,.8,.2,1),
+    opacity .24s ease,
+    border-color .3s ease,
+    box-shadow .3s ease;
+}
+.network-status-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: 0;
+  border-radius: 50%;
+  color: rgba(255,255,255,.96);
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    flex-basis .32s cubic-bezier(.2,.8,.2,1),
+    width .32s cubic-bezier(.2,.8,.2,1),
+    padding .32s ease,
+    opacity .2s ease,
+    transform .32s cubic-bezier(.2,.8,.2,1),
+    background .2s ease;
+}
+.network-status-icon:hover { background: rgba(255,255,255,.16); }
+.network-status-icon svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 19px;
+}
+.network-status-icon.is-disabled {
+  flex-basis: 0;
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  transform: scale(.55);
+  pointer-events: none;
+}
+.network-status-island.is-empty {
+  max-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}

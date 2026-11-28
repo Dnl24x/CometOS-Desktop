@@ -299,36 +299,48 @@ showWidgetsButton.addEventListener("click", () => setWidgetsHidden(false));
 
 // Wi-Fi and Control Centre are local desktop UI toggles (not hardware controls).
 const wifiButton = $("#wifiButton");
+const bluetoothStatusButton = $("#bluetoothStatusButton");
+const networkStatusIsland = $("#networkStatusIsland");
 const controlWifiToggle = $("#controlWifiToggle");
 const controlCentreButton = $("#controlCentreButton");
 const controlCentre = $("#controlCentre");
 let wifiEnabled = localStorage.getItem("cometos.wifi") !== "off";
 let bluetoothEnabled = localStorage.getItem("cometos.bluetooth") !== "off";
+function renderNetworkStatus() {
+  wifiButton.classList.toggle("is-disabled", !wifiEnabled);
+  wifiButton.setAttribute("aria-pressed", String(wifiEnabled));
+  wifiButton.setAttribute("aria-label", wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on");
+  bluetoothStatusButton.classList.toggle("is-disabled", !bluetoothEnabled);
+  bluetoothStatusButton.setAttribute("aria-pressed", String(bluetoothEnabled));
+  bluetoothStatusButton.setAttribute("aria-label", bluetoothEnabled ? "Turn Bluetooth off" : "Turn Bluetooth on");
+  networkStatusIsland.classList.toggle("is-empty", !wifiEnabled && !bluetoothEnabled);
+}
 function renderWifi() {
-  [wifiButton, controlWifiToggle].forEach(button => {
-    button.classList.toggle("active", wifiEnabled);
-    button.setAttribute("aria-pressed", String(wifiEnabled));
-  });
-  $("#wifiStatus").textContent = wifiEnabled ? "Wi-Fi" : "Offline";
+  controlWifiToggle.classList.toggle("active", wifiEnabled);
+  controlWifiToggle.setAttribute("aria-pressed", String(wifiEnabled));
   $("#controlWifiLabel").textContent = wifiEnabled ? "Connected" : "Off";
+  renderNetworkStatus();
 }
 function renderBluetooth() {
   $("#bluetoothToggle").classList.toggle("active", bluetoothEnabled);
   $("#bluetoothToggle").setAttribute("aria-pressed", String(bluetoothEnabled));
   $("#bluetoothLabel").textContent = bluetoothEnabled ? "On" : "Off";
+  renderNetworkStatus();
 }
 function toggleWifi() {
   wifiEnabled = !wifiEnabled;
   localStorage.setItem("cometos.wifi", wifiEnabled ? "on" : "off");
   renderWifi();
 }
-wifiButton.addEventListener("click", toggleWifi);
-controlWifiToggle.addEventListener("click", toggleWifi);
-$("#bluetoothToggle").addEventListener("click", () => {
+function toggleBluetooth() {
   bluetoothEnabled = !bluetoothEnabled;
   localStorage.setItem("cometos.bluetooth", bluetoothEnabled ? "on" : "off");
   renderBluetooth();
-});
+}
+wifiButton.addEventListener("click", toggleWifi);
+bluetoothStatusButton.addEventListener("click", toggleBluetooth);
+controlWifiToggle.addEventListener("click", toggleWifi);
+$("#bluetoothToggle").addEventListener("click", toggleBluetooth);
 renderWifi();
 renderBluetooth();
 controlCentreButton.addEventListener("click", event => {
