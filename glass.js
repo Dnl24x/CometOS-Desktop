@@ -154,10 +154,13 @@
       }
       const image=mapContext.createImageData(width,height);
       const data=image.data;
-      const radius=Math.min(width,height)*.105;
+      const mapScale=width/Math.max(rect.width,1);
+      const radius=24*mapScale;
       const halfW=width*.5;
       const halfH=height*.5;
-      const bevelWidth=Math.max(10,Math.min(width,height)*.055);
+      const bevelStart=4*mapScale;
+      const bevelFadeStart=17*mapScale;
+      const bevelEnd=24*mapScale;
       for(let y=0;y<height;y++){
         for(let x=0;x<width;x++){
           const px=x+.5, py=y+.5;
@@ -168,7 +171,8 @@
           const inside=Math.min(Math.max(qx,qy),0);
           const signedDistance=outside+inside-radius;
           const edgeDepth=-signedDistance;
-          const strength=1-smoothstep(0,bevelWidth,edgeDepth);
+          const strength=smoothstep(0,bevelStart,edgeDepth)
+            *(1-smoothstep(bevelFadeStart,bevelEnd,edgeDepth));
           let nx=0, ny=0;
           if(qx>0&&qy>0){
             const length=Math.max(.001,Math.hypot(qx,qy));
@@ -180,7 +184,7 @@
             ny=Math.sign(py-halfH);
           }
           // Neutral grey through the centre; a smooth normal gradient only at the bevel.
-          const bend=strength*92;
+          const bend=strength*128;
           const i=(y*width+x)*4;
           data[i]=Math.max(0,Math.min(255,128+nx*bend));
           data[i+1]=Math.max(0,Math.min(255,128+ny*bend));
