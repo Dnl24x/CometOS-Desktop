@@ -569,6 +569,20 @@ function closeCreditsPage() {
   window.setTimeout(() => screen.classList.remove("is-closing"), 420);
 }
 
+const creditsMarkup = `
+  <p><strong>Whose idea this was:</strong> ʜᴇʟᴘᴇʀ|𝙳𝚁𝙰𝙶𝙾𝙽𝚂𝙲𝙾𝚁𝙴 <span>(Discord)</span></p>
+  <p><strong>Coder and maker:</strong> Dnl24x</p>
+  <p><strong>Owner of CometOS Launcher and CEO of Comet Tech:</strong> ᴏᴡɴᴇʀ | Jxvk <span>(Discord)</span></p>
+  <p><strong>Official Discord server:</strong> <a href="https://discord.gg/cometos" target="_blank" rel="noopener noreferrer">discord.gg/cometos ↗</a></p>
+  <p><strong>Official Website of CometOS:</strong> <a href="https://usecomet.dev/" target="_blank" rel="noopener noreferrer">usecomet.dev ↗</a></p>
+`;
+$("#creditsPageContent").innerHTML = creditsMarkup;
+$("#settingsCreditsToggle").addEventListener("click", openCreditsPage);
+$("#closeCreditsScreen").addEventListener("click", closeCreditsPage);
+$("#creditsScreen").addEventListener("click", event => {
+  if (event.target.id === "creditsScreen") closeCreditsPage();
+});
+
 function closeSystemMenu() {
   if (!systemMenu || systemMenuClosing) return;
   systemMenuClosing = true;
@@ -604,19 +618,7 @@ brandButton.addEventListener("click", event => {
     <button data-action="shutdown" class="shutdown-option">⏻ Shut down</button>
   `;
 
-  const creditsMarkup = `
-    <p><strong>Whose idea this was:</strong> ʜᴇʟᴘᴇʀ|𝙳𝚁𝙰𝙶𝙾𝙽𝚂𝙲𝙾𝚁𝙴 <span>(Discord)</span></p>
-    <p><strong>Coder and maker:</strong> Dnl24x</p>
-    <p><strong>Owner of CometOS Launcher and CEO of Comet Tech:</strong> ᴏᴡɴᴇʀ | Jxvk <span>(Discord)</span></p>
-    <p><strong>Official Discord server:</strong> <a href="https://discord.gg/cometos" target="_blank" rel="noopener noreferrer">discord.gg/cometos ↗</a></p>
-    <p><strong>Official Website of CometOS:</strong> <a href="https://usecomet.dev/" target="_blank" rel="noopener noreferrer">usecomet.dev ↗</a></p>
-  `;
-  $("#creditsPageContent").innerHTML = creditsMarkup;
-  $("#settingsCreditsToggle").addEventListener("click", openCreditsPage);
-  $("#closeCreditsScreen").addEventListener("click", closeCreditsPage);
-  $("#creditsScreen").addEventListener("click", event => {
-    if (event.target.id === "creditsScreen") closeCreditsPage();
-  });
+
 
   document.body.appendChild(systemMenu);
 
