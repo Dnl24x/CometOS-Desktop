@@ -127,7 +127,7 @@
       <defs>
         <filter id="cometControlLens" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
           <feImage id="cometControlDisplacement" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="edgeMap"/>
-          <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="24" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+          <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="26" xChannelSelector="R" yChannelSelector="G" result="bent"/>
           <feGaussianBlur in="bent" stdDeviation=".65" result="polished"/>
           <feColorMatrix in="polished" type="saturate" values="1.28"/>
         </filter>
@@ -154,26 +154,36 @@
       }
       const image=mapContext.createImageData(width,height);
       const data=image.data;
-      const aspect=width/height;
+      const radius=Math.min(width,height)*.105;
+      const halfW=width*.5;
+      const halfH=height*.5;
+      const bevelWidth=Math.max(10,Math.min(width,height)*.055);
       for(let y=0;y<height;y++){
-        const v=(y+.5)/height;
         for(let x=0;x<width;x++){
-          const u=(x+.5)/width;
-          const nx=(u-.5)*aspect;
-          const ny=v-.5;
-          const radius=Math.sqrt(nx*nx+ny*ny);
-          const cornerRadius=Math.min(.5,Math.min(rect.width,rect.height)*.11/Math.max(1,rect.height));
-          const maxRadius=Math.sqrt((aspect*.5-cornerRadius)*(aspect*.5-cornerRadius)+(.5-cornerRadius)*(.5-cornerRadius));
-          const edgeDistance=1-radius/Math.max(.001,maxRadius);
-          const rim=smoothstep(.18,.02,edgeDistance);
-          const lens=smoothstep(.72,.98,radius/Math.max(.001,maxRadius));
-          const strength=rim*lens;
-          const inv=1/Math.max(.0001,radius);
-          const dx=nx*inv;
-          const dy=ny*inv;
+          const px=x+.5, py=y+.5;
+          const qx=Math.abs(px-halfW)-(halfW-radius);
+          const qy=Math.abs(py-halfH)-(halfH-radius);
+          const outsideX=Math.max(qx,0), outsideY=Math.max(qy,0);
+          const outside=Math.hypot(outsideX,outsideY);
+          const inside=Math.min(Math.max(qx,qy),0);
+          const signedDistance=outside+inside-radius;
+          const edgeDepth=-signedDistance;
+          const strength=1-smoothstep(0,bevelWidth,edgeDepth);
+          let nx=0, ny=0;
+          if(qx>0&&qy>0){
+            const length=Math.max(.001,Math.hypot(qx,qy));
+            nx=Math.sign(px-halfW)*qx/length;
+            ny=Math.sign(py-halfH)*qy/length;
+          }else if(qx>qy){
+            nx=Math.sign(px-halfW);
+          }else{
+            ny=Math.sign(py-halfH);
+          }
+          // Neutral grey through the centre; a smooth normal gradient only at the bevel.
+          const bend=strength*92;
           const i=(y*width+x)*4;
-          data[i]=Math.max(0,Math.min(255,128+dx*strength*74));
-          data[i+1]=Math.max(0,Math.min(255,128+dy*strength*74));
+          data[i]=Math.max(0,Math.min(255,128+nx*bend));
+          data[i+1]=Math.max(0,Math.min(255,128+ny*bend));
           data[i+2]=128;
           data[i+3]=255;
         }
@@ -188,20 +198,16 @@
         isolation:isolate;
         overflow:hidden;
         background:
-          radial-gradient(130% 85% at 14% -4%,rgba(255,255,255,.19),transparent 54%),
-          linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.035) 43%,rgba(255,255,255,.075) 100%),
-          rgba(15,27,43,.105) !important;
-        border:1px solid rgba(248,252,255,.48) !important;
+          linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.025) 38%,rgba(0,0,0,.055) 72%,rgba(255,255,255,.10)),
+          rgba(15,27,43,.035) !important;
+        border:1px solid rgba(248,252,255,.54) !important;
         box-shadow:
-          0 28px 62px rgba(0,0,0,.39),
-          0 4px 12px rgba(0,0,0,.13),
-          inset 0 1.5px 1px rgba(255,255,255,.86),
-          inset 1.5px 0 2px rgba(255,255,255,.38),
-          inset -1px 0 2px rgba(180,216,255,.18),
-          inset 0 -2.5px 5px rgba(0,0,0,.31),
-          inset 0 0 22px rgba(255,255,255,.075) !important;
-        -webkit-backdrop-filter:blur(4px) saturate(1.72) contrast(1.08) brightness(1.06) !important;
-        backdrop-filter:url(#cometControlLens) blur(2.2px) saturate(1.72) contrast(1.08) brightness(1.06) !important;
+          0 24px 56px rgba(0,0,0,.32),
+          inset 0 1.25px 1px rgba(255,255,255,.88),
+          inset 0 -1.5px 2px rgba(0,0,0,.27),
+          inset 0 0 9px rgba(0,0,0,.16) !important;
+        -webkit-backdrop-filter:blur(1.8px) saturate(1.42) contrast(1.12) brightness(1.04) !important;
+        backdrop-filter:url(#cometControlLens) blur(1.5px) saturate(1.42) contrast(1.12) brightness(1.04) !important;
       }
       #controlCentre::before,
       #controlCentre::after {
@@ -221,12 +227,12 @@
       }
       #controlCentre::after {
         z-index:3;
-        border:1px solid rgba(242,249,255,.24);
+        border:0;
         box-shadow:
-          inset 0 1px 0 rgba(255,255,255,.54),
-          inset 0 -1px 0 rgba(0,0,0,.12),
-          inset 1px 0 0 rgba(255,255,255,.20),
-          inset -1px 0 0 rgba(175,215,255,.13);
+          inset 0 1px 0 rgba(255,255,255,.30),
+          inset 0 -1px 0 rgba(0,0,0,.18),
+          inset 1px 0 0 rgba(255,255,255,.10),
+          inset -1px 0 0 rgba(175,215,255,.08);
       }
       #controlCentre > * {position:relative;z-index:1}
       #controlCentre .control-centre-heading strong {text-shadow:0 1px 8px rgba(0,0,0,.22)}
@@ -235,17 +241,16 @@
         position:relative;
         overflow:hidden;
         background:
-          radial-gradient(120% 90% at 15% 0%,rgba(255,255,255,.30),transparent 58%),
-          linear-gradient(140deg,rgba(255,255,255,.20),rgba(255,255,255,.055) 56%,rgba(255,255,255,.14)),
-          rgba(22,37,55,.19) !important;
+          linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.025) 52%,rgba(0,0,0,.045)),
+          rgba(22,37,55,.045) !important;
         border:1px solid rgba(250,253,255,.47) !important;
         box-shadow:
-          0 8px 18px rgba(0,0,0,.22),
-          inset 0 1.5px 1px rgba(255,255,255,.82),
-          inset 0 -2px 3px rgba(0,0,0,.25),
-          inset 1px 0 1px rgba(255,255,255,.18) !important;
-        -webkit-backdrop-filter:blur(2px) saturate(1.55);
-        backdrop-filter:blur(2px) saturate(1.55);
+          0 5px 14px rgba(0,0,0,.17),
+          inset 0 1px 1px rgba(255,255,255,.78),
+          inset 0 -1.5px 2px rgba(0,0,0,.24),
+          inset 0 0 6px rgba(0,0,0,.10) !important;
+        -webkit-backdrop-filter:blur(1.2px) saturate(1.35);
+        backdrop-filter:blur(1.2px) saturate(1.35);
         transition:transform .25s cubic-bezier(.22,1.2,.36,1),background .2s ease,border-color .2s ease;
       }
       #controlCentre .control-tile::before {
@@ -272,15 +277,15 @@
       #controlCentre .control-tile:hover {transform:translateY(-1px) scale(1.012)}
       #controlCentre .control-slider {
         background:
-          linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.045) 58%,rgba(255,255,255,.11)),
-          rgba(18,31,48,.18) !important;
+          linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 58%,rgba(0,0,0,.04)),
+          rgba(18,31,48,.045) !important;
         border:1px solid rgba(246,251,255,.38);
         box-shadow:
-          0 6px 15px rgba(0,0,0,.17),
-          inset 0 1.5px 1px rgba(255,255,255,.72),
-          inset 0 -1.5px 3px rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:blur(1.5px) saturate(1.5);
-        backdrop-filter:blur(1.5px) saturate(1.5);
+          0 4px 11px rgba(0,0,0,.14),
+          inset 0 1px 1px rgba(255,255,255,.70),
+          inset 0 -1px 2px rgba(0,0,0,.20) !important;
+        -webkit-backdrop-filter:blur(1px) saturate(1.35);
+        backdrop-filter:blur(1px) saturate(1.35);
       }
       #controlCentre .control-slider input {accent-color:#e0f2ff}
     `;
