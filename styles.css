@@ -1762,8 +1762,8 @@ body.credits-open { overflow: hidden; }
     0 28px 80px rgba(0,0,0,.38),
     inset 0 1px 1px rgba(255,255,255,.56),
     inset 0 -1px 1px rgba(0,0,0,.18) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
 }
 .start-menu.is-open {
   opacity: 1;
