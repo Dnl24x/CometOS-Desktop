@@ -400,3 +400,119 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .topbar .top-island:focus-visible {
   outline: 0 !important;
 }
+
+
+/* CometOS motion pass — expressive spring motion, kept lightweight. */
+:root {
+  --comet-spring: cubic-bezier(.2,.85,.25,1);
+  --comet-pop: cubic-bezier(.18,1.35,.42,1);
+}
+
+/* Desktop arrives softly instead of appearing all at once. */
+.widget-sidebar {
+  animation: cometSidebarArrive .72s var(--comet-spring) both;
+}
+.topbar .top-cluster,
+.topbar .date-island {
+  animation: cometTopArrive .62s var(--comet-spring) both;
+}
+.topbar .top-right-cluster { animation-delay: .08s; }
+.date-island { animation-delay: .04s; }
+.desktop-icons .desktop-icon {
+  animation: cometIconArrive .58s var(--comet-pop) both;
+}
+.desktop-icons .desktop-icon:nth-child(2) { animation-delay: .09s; }
+
+@keyframes cometSidebarArrive {
+  from { opacity:0; transform:translateX(-24px) scale(.985); filter:blur(7px); }
+  to { opacity:1; transform:translateX(0) scale(1); filter:blur(0); }
+}
+@keyframes cometTopArrive {
+  from { opacity:0; transform:translateY(-12px) scale(.96); filter:blur(5px); }
+  to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+}
+@keyframes cometIconArrive {
+  0% { opacity:0; transform:translateY(16px) scale(.78); filter:blur(5px); }
+  72% { opacity:1; transform:translateY(-3px) scale(1.035); filter:blur(0); }
+  100% { opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* Widget cards pop into place and react with a soft magnetic lift. */
+.placed-widget {
+  animation: cometWidgetPop .48s var(--comet-pop) both;
+  transform-origin: center;
+  transition: transform .28s var(--comet-spring), box-shadow .28s ease, border-color .28s ease;
+}
+.placed-widget:hover {
+  transform:translateY(-4px) scale(1.018);
+  box-shadow:0 18px 38px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.42);
+}
+@keyframes cometWidgetPop {
+  from { opacity:0; transform:translateY(13px) scale(.91); filter:blur(4px); }
+  to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+}
+
+/* Dock icons have a springy lift and a tactile press. */
+.dock-app {
+  transform-origin:50% 100%;
+  transition:transform .34s var(--comet-pop), box-shadow .28s ease, background .28s ease;
+  will-change:transform;
+}
+.dock-app:hover {
+  transform:translateY(-9px) scale(1.12);
+  box-shadow:0 14px 28px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.7);
+}
+.dock-app:active {
+  transform:translateY(-1px) scale(.91);
+  transition-duration:.12s;
+}
+.desktop-icon {
+  transition:transform .28s var(--comet-pop),background .22s ease,border-color .22s ease;
+}
+.desktop-icon:hover { transform:translateY(-3px) scale(1.045); }
+.desktop-icon:active { transform:scale(.94); }
+
+/* Buttons and quick-control tiles feel physical. */
+.topbar button, .control-tile, .sidebar-hide-button, .sidebar-reopen-button {
+  transition:transform .26s var(--comet-pop),background .22s ease,border-color .22s ease,box-shadow .26s ease;
+}
+.topbar button:active, .control-tile:active, .sidebar-hide-button:active {
+  transform:scale(.94);
+}
+.control-tile:hover { transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,.16); }
+
+/* Window backdrop and app window enter with a soft focus bloom. */
+.app-window-backdrop:not([hidden]) {
+  animation:cometBackdropIn .24s ease both;
+}
+.app-window {
+  animation:cometWindowIn .48s var(--comet-pop) both;
+  transform-origin:50% 65%;
+}
+@keyframes cometBackdropIn {
+  from { opacity:0; backdrop-filter:blur(0); }
+  to { opacity:1; backdrop-filter:blur(5px); }
+}
+@keyframes cometWindowIn {
+  0% { opacity:0; transform:translateY(22px) scale(.94); filter:blur(9px); }
+  68% { opacity:1; transform:translateY(-2px) scale(1.012); filter:blur(0); }
+  100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+}
+
+/* Toasts slide in with a small spring instead of a plain fade. */
+.toast {
+  transition:opacity .28s ease,transform .42s var(--comet-spring),filter .28s ease;
+  filter:blur(4px);
+}
+.toast.visible { filter:blur(0); }
+
+/* Honour the user's Reduce Motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  .widget-sidebar,.topbar .top-cluster,.topbar .date-island,.desktop-icons .desktop-icon,
+  .placed-widget,.app-window,.app-window-backdrop {
+    animation:none !important;
+  }
+  .dock-app,.desktop-icon,.topbar button,.control-tile,.sidebar-hide-button,.sidebar-reopen-button {
+    transition:none !important;
+  }
+}
