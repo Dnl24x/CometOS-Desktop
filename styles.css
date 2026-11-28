@@ -1508,6 +1508,9 @@ body.credits-open { overflow: hidden; }
     box-shadow .3s ease;
 }
 .network-status-icon {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
   display: grid;
   place-items: center;
   flex: 0 0 34px;
