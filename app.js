@@ -368,14 +368,52 @@ const appBackdrop = $("#appWindowBackdrop");
 const appTitle = $("#appWindowTitle");
 const appContent = $("#appWindowContent");
 const appWindow = $(".app-window");
+let activeAppName = null;
+let appOriginElement = null;
+let appIsMinimized = false;
+let appWindowBusy = false;
 
-function openApp(name) {
-  appTitle.textContent = name;
-  appWindow.classList.remove("is-closing", "is-minimizing", "is-maximized", "is-opening");
-  appBackdrop.classList.remove("is-closing", "is-minimizing");
+function setWindowOrigin(sourceElement) {
+  if (!sourceElement) return;
+  const source = sourceElement.getBoundingClientRect();
+  const windowRect = appWindow.getBoundingClientRect();
+  const sourceWidth = Math.max(source.width, 1);
+  const sourceHeight = Math.max(source.height, 1);
+  appWindow.style.setProperty("--origin-x", `${source.left + source.width / 2 - (windowRect.left + windowRect.width / 2)}px`);
+  appWindow.style.setProperty("--origin-y", `${source.top + source.height / 2 - (windowRect.top + windowRect.height / 2)}px`);
+  appWindow.style.setProperty("--origin-scale-x", sourceWidth / Math.max(windowRect.width, 1));
+  appWindow.style.setProperty("--origin-scale-y", sourceHeight / Math.max(windowRect.height, 1));
+}
+
+function playWindowArrival(sourceElement) {
   appBackdrop.hidden = false;
-  requestAnimationFrame(() => appWindow.classList.add("is-opening"));
-  window.setTimeout(() => appWindow.classList.remove("is-opening"), 320);
+  appWindow.classList.remove("is-closing", "is-minimizing", "is-opening", "is-origin-opening", "is-maximized");
+  appBackdrop.classList.remove("is-closing", "is-minimizing");
+  setWindowOrigin(sourceElement);
+  void appWindow.offsetWidth;
+  requestAnimationFrame(() => appWindow.classList.add("is-origin-opening"));
+  window.setTimeout(() => appWindow.classList.remove("is-origin-opening"), 640);
+}
+
+function restoreMinimizedApp() {
+  if (!appIsMinimized || !activeAppName) return;
+  appIsMinimized = false;
+  playWindowArrival(appOriginElement);
+}
+
+function openApp(name, sourceElement) {
+  if (appWindowBusy) return;
+  if (appIsMinimized && activeAppName === name) {
+    restoreMinimizedApp();
+    return;
+  }
+  if (!appBackdrop.hidden && activeAppName === name) return;
+
+  activeAppName = name;
+  appOriginElement = sourceElement || null;
+  appIsMinimized = false;
+  appTitle.textContent = name;
+  playWindowArrival(appOriginElement);
 
   if (name === "Notes") {
     appContent.innerHTML = `<textarea class="notes-area" id="notesArea" placeholder="Write a note..."></textarea>`;
@@ -443,39 +481,43 @@ function openApp(name) {
   }
 }
 
-$$("[data-open]").forEach(button => {
-  button.addEventListener("click", () => openApp(button.dataset.open));
+$("[data-open]").forEach(button => {
+  button.addEventListener("click", () => openApp(button.dataset.open, button));
 });
 
-let appWindowBusy = false;
 function dismissAppWindow(mode = "close") {
   if (appBackdrop.hidden || appWindowBusy) return;
   appWindowBusy = true;
-  appWindow.classList.remove("is-maximized", "is-opening", "is-closing", "is-minimizing");
+  appWindow.classList.remove("is-maximized", "is-origin-opening", "is-opening", "is-closing", "is-minimizing");
   appBackdrop.classList.remove("is-closing", "is-minimizing");
 
   if (mode === "minimize") {
-    const windowRect = appWindow.getBoundingClientRect();
-    const dockRect = $(".dock-area").getBoundingClientRect();
-    const dx = dockRect.left + dockRect.width / 2 - (windowRect.left + windowRect.width / 2);
-    const dy = dockRect.top + dockRect.height / 2 - (windowRect.top + windowRect.height / 2);
-    appWindow.style.setProperty("--minimize-x", `${dx}px`);
-    appWindow.style.setProperty("--minimize-y", `${dy}px`);
+    // Return to the exact icon that launched this app, rather than the middle of the dock.
+    void appWindow.offsetWidth;
+    setWindowOrigin(appOriginElement);
+    appIsMinimized = true;
     appWindow.classList.add("is-minimizing");
     appBackdrop.classList.add("is-minimizing");
   } else {
+    appIsMinimized = false;
     appWindow.classList.add("is-closing");
     appBackdrop.classList.add("is-closing");
   }
 
   window.setTimeout(() => {
     appBackdrop.hidden = true;
-    appWindow.classList.remove("is-closing", "is-minimizing");
+    appWindow.classList.remove("is-closing", "is-minimizing", "is-origin-opening");
     appBackdrop.classList.remove("is-closing", "is-minimizing");
-    appWindow.style.removeProperty("--minimize-x");
-    appWindow.style.removeProperty("--minimize-y");
     appWindowBusy = false;
-  }, mode === "minimize" ? 390 : 280);
+    if (mode === "close") {
+      activeAppName = null;
+      appOriginElement = null;
+      appWindow.style.removeProperty("--origin-x");
+      appWindow.style.removeProperty("--origin-y");
+      appWindow.style.removeProperty("--origin-scale-x");
+      appWindow.style.removeProperty("--origin-scale-y");
+    }
+  }, mode === "minimize" ? 620 : 340);
 }
 
 $(".window-lights").addEventListener("click", event => {
@@ -484,7 +526,11 @@ $(".window-lights").addEventListener("click", event => {
   const action = control.dataset.windowAction;
   if (action === "close") dismissAppWindow("close");
   if (action === "minimize") dismissAppWindow("minimize");
-  if (action === "maximize") appWindow.classList.toggle("is-maximized");
+  if (action === "maximize") {
+    const maximized = appWindow.classList.toggle("is-maximized");
+    control.title = maximized ? "Restore window" : "Full screen";
+    control.setAttribute("aria-label", maximized ? "Restore window" : "Toggle full screen");
+  }
 });
 
 appBackdrop.addEventListener("click", event => {
