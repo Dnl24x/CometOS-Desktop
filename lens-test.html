@@ -15,7 +15,7 @@
 <body>
 <div class="label">CometOS · Optical glass test</div>
 <canvas id="lens"></canvas>
-<div class="hint">Sharp lines and geometry reveal edge-only refraction.</div>
+<div class="hint">Sharp lines and geometry reveal surface refraction, tint and reflections.</div>
 <script>
 (() => {
   const canvas=document.getElementById("lens");
@@ -67,25 +67,40 @@
     vec2 aspectP=(gl_FragCoord.xy-resolution*.5)/resolution.y;
     float d=roundedBox(aspectP,vec2(.34,.235),.075);
 
-    // A soft coverage transition avoids a hard discontinuity where a line enters or exits the lens.
-    float inside=1.0-smoothstep(-.008,.008,d);
+    // Keep the silhouette crisp: anti-alias only the one-pixel coverage boundary.
+    float aa=max(fwidth(d),.0005);
+    float inside=1.0-smoothstep(-aa,aa,d);
     vec2 gradient=vec2(dFdx(d),dFdy(d));
     vec2 normal=normalize(gradient+vec2(1e-6));
 
-    // Refraction is strongest near the perimeter and fades smoothly toward the clear centre.
-    float edgeRefraction=exp(-pow(d/.065,2.0));
-    vec2 offset=normal*edgeRefraction*.014;
+    // A convex thickness profile bends the image across the whole lens, not just its rim.
+    float depth=sqrt(max(0.0,1.0-pow(clamp(-d/.235,0.0,1.0),2.0)));
+    float edgeProfile=1.0-smoothstep(-.19,-.015,d);
+    vec2 offset=normal*(.0045+.0105*edgeProfile)*depth;
     vec2 refractedUv=clamp(uv+offset,vec2(0.0),vec2(1.0));
+    vec2 redUv=clamp(refractedUv+normal*.0012*edgeProfile,vec2(0.0),vec2(1.0));
+    vec2 blueUv=clamp(refractedUv-normal*.0012*edgeProfile,vec2(0.0),vec2(1.0));
 
     vec3 background=scene(uv);
     vec3 refracted=scene(refractedUv);
-    vec3 color=mix(background,refracted,inside);
+    vec3 dispersed=vec3(scene(redUv).r,refracted.g,scene(blueUv).b);
+    vec3 color=mix(background,dispersed,inside);
 
-    float rim=exp(-pow(d/.0035,2.0));
-    float bevelShade=exp(-pow((d+.014)/.009,2.0))*inside;
-    float highlight=pow(max(0.0,dot(normalize(vec2(-.55,.84)),normal)),18.0)*rim;
-    color+=vec3(.82,.93,1.0)*highlight*.38;
-    color-=vec3(.025,.04,.055)*bevelShade*.22;
+    // Subtle body tint and broad reflected light make the surface readable without blur.
+    vec2 lensP=aspectP/vec2(.34,.235);
+    float surface=1.0-smoothstep(.0,.95,length(lensP));
+    float reflectionA=exp(-pow((lensP.x*.72+lensP.y*.42+.22)/.105,2.0));
+    float reflectionB=exp(-pow((lensP.x*.62-lensP.y*.78-.48)/.075,2.0));
+    color=mix(color,color*vec3(.91,.97,1.045)+vec3(.012,.025,.035),inside*surface*.28);
+    color+=vec3(.48,.68,.82)*reflectionA*inside*.16;
+    color+=vec3(.72,.84,.94)*reflectionB*inside*.075;
+
+    // A narrow, sharp Fresnel rim; no Gaussian edge blur.
+    float rim=1.0-smoothstep(aa,aa+.0022,abs(d));
+    float bevelShade=exp(-pow((d+.012)/.012,2.0))*inside;
+    float highlight=pow(max(0.0,dot(normalize(vec2(-.55,.84)),normal)),12.0)*rim;
+    color+=vec3(.82,.93,1.0)*highlight*.28;
+    color-=vec3(.025,.04,.055)*bevelShade*.16;
     outColor=vec4(color,1.0);
   }`;
   function shader(type,source){
