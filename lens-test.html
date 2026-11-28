@@ -6,10 +6,10 @@
 <title>CometOS — Clear Lens Experiment</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#f4f8ff;font-family:Inter,system-ui,sans-serif}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17334a;color:#f4f8ff;font-family:Inter,system-ui,sans-serif}
   canvas{display:block;width:100%;height:100%}
-  .label{position:fixed;left:24px;top:22px;z-index:2;color:rgba(240,248,255,.78);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-  .hint{position:fixed;left:24px;bottom:22px;z-index:2;color:rgba(240,248,255,.55);font-size:12px}
+  .label{position:fixed;left:24px;top:22px;z-index:2;color:rgba(240,248,255,.88);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .hint{position:fixed;left:24px;bottom:22px;z-index:2;color:rgba(240,248,255,.72);font-size:12px}
 </style>
 </head>
 <body>
@@ -38,47 +38,54 @@
     return length(max(q,0.0))+min(max(q.x,q.y),0.0)-radius;
   }
   vec3 scene(vec2 p){
-    vec3 base=mix(vec3(.018,.035,.065),vec3(.055,.19,.27),smoothstep(0.0,1.0,p.y));
+    vec3 top=vec3(.20,.43,.58);
+    vec3 bottom=vec3(.055,.23,.34);
+    vec3 base=mix(bottom,top,smoothstep(0.0,1.0,p.y));
+    float glow=exp(-distance(p,vec2(.18,.78))*2.0);
+    base+=vec3(.10,.13,.12)*glow;
+
     float gridX=abs(fract(p.x*12.0)-.5);
     float gridY=abs(fract(p.y*8.0)-.5);
     float grid=min(gridX,gridY);
-    float gridLine=1.0-smoothstep(.008,.018,grid);
-    base+=vec3(.035,.075,.095)*gridLine;
+    float gridLine=1.0-smoothstep(.006,.014,grid);
+    base+=vec3(.075,.12,.14)*gridLine;
 
     float diagonal=p.x*.82+p.y*.42;
     float aa=max(fwidth(diagonal)*1.2,.0007);
-    float whiteLine=1.0-smoothstep(.006-aa,.006+aa,abs(diagonal-.54));
+    float whiteLine=1.0-smoothstep(.005-aa,.005+aa,abs(diagonal-.54));
     float cyanLine=1.0-smoothstep(.003-aa,.003+aa,abs(diagonal-.69));
-    base=mix(base,vec3(.96,.99,1.0),whiteLine);
-    base=mix(base,vec3(.12,.82,1.0),cyanLine);
+    base=mix(base,vec3(1.0,1.0,.98),whiteLine);
+    base=mix(base,vec3(.10,.88,1.0),cyanLine);
 
     float vertical=1.0-smoothstep(.0015,.0035,abs(p.x-.78));
     float horizontal=1.0-smoothstep(.0015,.0035,abs(p.y-.28));
-    base=mix(base,vec3(.95,.55,.24),vertical*.8);
-    base=mix(base,vec3(.72,.82,.96),horizontal*.65);
+    base=mix(base,vec3(1.0,.59,.28),vertical*.9);
+    base=mix(base,vec3(.88,.94,1.0),horizontal*.8);
     return base;
   }
   void main(){
     vec2 aspectP=(gl_FragCoord.xy-resolution*.5)/resolution.y;
-    vec2 halfSize=vec2(.34,.235);
-    float d=roundedBox(aspectP,halfSize,.075);
-    float inside=1.0-smoothstep(-.0015,.0015,d);
+    float d=roundedBox(aspectP,vec2(.34,.235),.075);
 
+    // A soft coverage transition avoids a hard discontinuity where a line enters or exits the lens.
+    float inside=1.0-smoothstep(-.008,.008,d);
     vec2 gradient=vec2(dFdx(d),dFdy(d));
     vec2 normal=normalize(gradient+vec2(1e-6));
-    float edgeRefraction=exp(-pow(d/.052,2.0));
-    vec2 offset=normal*edgeRefraction*.018;
+
+    // Refraction is strongest near the perimeter and fades smoothly toward the clear centre.
+    float edgeRefraction=exp(-pow(d/.065,2.0));
+    vec2 offset=normal*edgeRefraction*.014;
     vec2 refractedUv=clamp(uv+offset,vec2(0.0),vec2(1.0));
 
     vec3 background=scene(uv);
     vec3 refracted=scene(refractedUv);
     vec3 color=mix(background,refracted,inside);
 
-    float rim=exp(-pow(d/.0028,2.0));
-    float bevelShade=exp(-pow((d+.012)/.006,2.0))*inside;
+    float rim=exp(-pow(d/.0035,2.0));
+    float bevelShade=exp(-pow((d+.014)/.009,2.0))*inside;
     float highlight=pow(max(0.0,dot(normalize(vec2(-.55,.84)),normal)),18.0)*rim;
-    color+=vec3(.78,.9,1.0)*highlight*.48;
-    color-=vec3(.025,.04,.055)*bevelShade*.32;
+    color+=vec3(.82,.93,1.0)*highlight*.38;
+    color-=vec3(.025,.04,.055)*bevelShade*.22;
     outColor=vec4(color,1.0);
   }`;
   function shader(type,source){
