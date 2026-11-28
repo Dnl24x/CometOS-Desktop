@@ -301,16 +301,15 @@
         isolation:isolate;
         overflow:hidden;
         background:
-          linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.025) 38%,rgba(0,0,0,.055) 72%,rgba(255,255,255,.10)),
-          rgba(15,27,43,.08) !important;
-        border:1px solid rgba(248,252,255,.54) !important;
+          linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 48%,rgba(255,255,255,.035)),
+          rgba(255,255,255,.035) !important;
+        border:1px solid rgba(248,252,255,.42) !important;
         box-shadow:
           0 24px 56px rgba(0,0,0,.32),
-          inset 0 1.25px 1px rgba(255,255,255,.88),
-          inset 0 -1.5px 2px rgba(0,0,0,.27),
-          inset 0 0 9px rgba(0,0,0,.16) !important;
-        -webkit-backdrop-filter:blur(14px) saturate(1.55) contrast(1.08) brightness(1.06) !important;
-        backdrop-filter:blur(1.2px) saturate(1.18) contrast(1.04) brightness(1.02) !important;
+          inset 0 1px 1px rgba(255,255,255,.58),
+          inset 0 -1px 1px rgba(0,0,0,.16) !important;
+        -webkit-backdrop-filter:blur(1px) saturate(1.12) !important;
+        backdrop-filter:blur(1px) saturate(1.12) !important;
       }
       #controlCentre > canvas.comet-optical-glass,
       #appWindowBackdrop .app-window > canvas.comet-optical-glass,
@@ -328,9 +327,9 @@
       #controlCentre::before {
         z-index:0;
         background:
-          radial-gradient(125% 78% at 12% -2%,rgba(255,255,255,.30),transparent 55%),
-          linear-gradient(112deg,rgba(255,255,255,.12),transparent 24% 72%,rgba(175,220,255,.10));
-        opacity:.9;
+          radial-gradient(125% 78% at 12% -2%,rgba(255,255,255,.11),transparent 55%),
+          linear-gradient(112deg,rgba(255,255,255,.035),transparent 24% 72%,rgba(175,220,255,.03));
+        opacity:.72;
         mix-blend-mode:screen;
       }
       #controlCentre::after {
@@ -352,16 +351,15 @@
         position:relative;
         overflow:hidden;
         background:
-          linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.025) 52%,rgba(0,0,0,.045)),
-          rgba(22,37,55,.18) !important;
+          linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.018) 58%,rgba(0,0,0,.025)),
+          rgba(255,255,255,.055) !important;
         border:1px solid rgba(250,253,255,.47) !important;
         box-shadow:
           0 5px 14px rgba(0,0,0,.17),
-          inset 0 1px 1px rgba(255,255,255,.78),
-          inset 0 -1.5px 2px rgba(0,0,0,.24),
-          inset 0 0 6px rgba(0,0,0,.10) !important;
-        -webkit-backdrop-filter:blur(8px) saturate(1.4);
-        backdrop-filter:blur(8px) saturate(1.4);
+          inset 0 1px 1px rgba(255,255,255,.52),
+          inset 0 -1px 1px rgba(0,0,0,.14) !important;
+        -webkit-backdrop-filter:none;
+        backdrop-filter:none;
         transition:transform .25s cubic-bezier(.22,1.2,.36,1),background .2s ease,border-color .2s ease;
       }
       #controlCentre .control-tile::before {
@@ -375,9 +373,9 @@
       #controlCentre .control-tile > * {position:relative;z-index:1}
       #controlCentre .control-tile.active {
         background:
-          radial-gradient(120% 90% at 15% 0%,rgba(255,255,255,.34),transparent 58%),
-          linear-gradient(140deg,rgba(119,190,255,.34),rgba(70,139,205,.18) 56%,rgba(255,255,255,.13)),
-          rgba(17,54,88,.20) !important;
+          radial-gradient(120% 90% at 15% 0%,rgba(255,255,255,.20),transparent 58%),
+          linear-gradient(140deg,rgba(119,190,255,.20),rgba(70,139,205,.10) 56%,rgba(255,255,255,.07)),
+          rgba(255,255,255,.04) !important;
         border-color:rgba(232,246,255,.62) !important;
         box-shadow:
           0 8px 19px rgba(0,0,0,.20),
@@ -395,8 +393,8 @@
           0 4px 11px rgba(0,0,0,.14),
           inset 0 1px 1px rgba(255,255,255,.70),
           inset 0 -1px 2px rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:blur(7px) saturate(1.38);
-        backdrop-filter:blur(7px) saturate(1.38);
+        -webkit-backdrop-filter:none;
+        backdrop-filter:none;
       }
       #controlCentre .control-slider input {accent-color:#e0f2ff}
       #controlCentre input[type="range"],
@@ -450,8 +448,8 @@
         max-height:calc(100vh - 48px) !important;
         color:#f4f8ff;
         background:
-          linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.055) 44%,rgba(115,174,235,.12)),
-          rgba(12,25,43,.07) !important;
+          linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 52%,rgba(115,174,235,.035)),
+          rgba(255,255,255,.035) !important;
         border:1px solid rgba(245,251,255,.38) !important;
         box-shadow:
           0 28px 78px rgba(0,0,0,.36),
@@ -483,12 +481,12 @@
       #appWindowBackdrop .app-window-header {
         flex:0 0 54px;
         height:54px;
-        background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035)) !important;
+        background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.018)) !important;
         border-bottom:1px solid rgba(248,252,255,.22) !important;
       }
       #appWindowBackdrop .app-window-header h2 {font-size:13px;font-weight:650;text-shadow:0 1px 8px rgba(0,0,0,.22)}
       #appWindowBackdrop .app-window-content {
-        background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(7,18,32,.025)) !important;
+        background:transparent !important;
         scrollbar-color:rgba(225,240,255,.5) rgba(7,18,32,.22);
       }
       #appWindowBackdrop .app-window.is-maximized {
@@ -520,7 +518,7 @@
         isolation:isolate;
         overflow:hidden;
         color:#f5f9ff;
-        background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.045) 48%,rgba(120,180,235,.10)),rgba(12,25,43,.08) !important;
+        background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 55%,rgba(120,180,235,.035)),rgba(255,255,255,.035) !important;
         border:1px solid rgba(245,251,255,.36) !important;
         box-shadow:0 28px 72px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(0,0,0,.18) !important;
         -webkit-backdrop-filter:none !important;
