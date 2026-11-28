@@ -257,7 +257,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 }
 .edit-top-action:hover { background:rgba(255,255,255,.18); }
 .control-trigger { border:1px solid rgba(255,255,255,.28); cursor:pointer; font-size:12px; font-weight:650; gap:8px; }
-.wifi-symbol { font-size:17px; transform:rotate(90deg); }
+.wifi-symbol { font-size:17px; transform:none; }
 .settings-island { width:44px; justify-content:center; cursor:pointer; font-size:16px; }
 .top-island::after { content:none !important; }
 .topbar::before,.topbar::after,.top-cluster::before,.top-cluster::after { content:none !important; }
