@@ -290,6 +290,8 @@
   const settingsSurface=settingsBackdrop?.querySelector(".settings-modal");
   if(controlPanel) installOpticalGlass(controlPanel);
   if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
+  const dockSurface=document.querySelector(".dock");
+  if(dockSurface) installOpticalGlass(dockSurface);
   document.querySelectorAll(".dock-app, .desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
   const appWindowBackdrop=document.getElementById("appWindowBackdrop");
   const installAppWindows=()=>{
@@ -549,6 +551,8 @@
         background:radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.22),transparent 58%),linear-gradient(110deg,rgba(255,255,255,.08),transparent 40% 75%,rgba(165,215,255,.06));
       }
       #settingsBackdrop .settings-modal > * {position:relative;z-index:1}
+      #settingsBackdrop .settings-modal > canvas.comet-optical-glass {position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
+      .dock > canvas.comet-optical-glass {position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
       @media (max-width:620px) {
         #appWindowBackdrop {padding:12px}
         #appWindowBackdrop .app-window {width:calc(100vw - 24px) !important;height:calc(100vh - 24px) !important;max-height:calc(100vh - 24px) !important}

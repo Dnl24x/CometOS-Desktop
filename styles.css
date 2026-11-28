@@ -1416,3 +1416,75 @@ body.credits-open { overflow: hidden; }
     transition-duration: .01ms;
   }
 }
+
+
+/* Unified Liquid Glass dock surface */
+.dock {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(247,252,255,.46);
+  background:
+    radial-gradient(115% 145% at 12% -18%, rgba(255,255,255,.22), transparent 54%),
+    linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.025) 58%, rgba(130,195,255,.07)),
+    rgba(13,25,42,.22);
+  box-shadow:
+    0 22px 52px rgba(0,0,0,.30),
+    inset 0 1.4px 0 rgba(255,255,255,.62),
+    inset 0 -1px 0 rgba(0,0,0,.20),
+    inset 1px 0 0 rgba(255,255,255,.16);
+  -webkit-backdrop-filter: blur(2px) saturate(1.2);
+  backdrop-filter: blur(2px) saturate(1.2);
+}
+.dock > canvas.comet-optical-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dock > :not(canvas) {
+  position: relative;
+  z-index: 1;
+}
+.dock-app {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(248,252,255,.42);
+  border-radius: 17px;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.20), rgba(255,255,255,.045) 60%, rgba(126,190,255,.10)),
+    rgba(255,255,255,.045);
+  box-shadow:
+    0 7px 17px rgba(0,0,0,.19),
+    inset 0 1px 1px rgba(255,255,255,.58),
+    inset 0 -1px 1px rgba(0,0,0,.16);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+.dock-app:hover {
+  border-color: rgba(255,255,255,.72);
+  box-shadow: 0 11px 23px rgba(0,0,0,.24), inset 0 1px 1px rgba(255,255,255,.76);
+}
+.settings-island svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wifi-symbol svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
