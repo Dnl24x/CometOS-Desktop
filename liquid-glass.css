@@ -963,3 +963,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   .comet-system-menu.is-closing { animation-duration: .01ms !important; }
   .app-window,.app-window-backdrop { transition-duration: .01ms !important; }
 }
+
+/* Keep the opening flourish separate so later close/minimize transitions can take over transform. */
+.app-window { animation: none !important; }
+.app-window.is-opening {
+  animation: cometWindowIn .48s var(--comet-pop) both !important;
+}
