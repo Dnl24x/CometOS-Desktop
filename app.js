@@ -549,6 +549,26 @@ const brandButton = $("#brandButton");
 
 let systemMenu = null;
 let systemMenuClosing = false;
+
+function openCreditsPage() {
+  const screen = $("#creditsScreen");
+  screen.classList.remove("is-closing");
+  screen.classList.add("is-open");
+  screen.setAttribute("aria-hidden", "false");
+  document.body.classList.add("credits-open");
+  $("#closeCreditsScreen").focus();
+}
+
+function closeCreditsPage() {
+  const screen = $("#creditsScreen");
+  if (!screen.classList.contains("is-open")) return;
+  screen.classList.remove("is-open");
+  screen.classList.add("is-closing");
+  screen.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("credits-open");
+  window.setTimeout(() => screen.classList.remove("is-closing"), 420);
+}
+
 function closeSystemMenu() {
   if (!systemMenu || systemMenuClosing) return;
   systemMenuClosing = true;
@@ -578,8 +598,7 @@ brandButton.addEventListener("click", event => {
       <small>System menu</small>
     </div>
     <button data-action="settings">⚙ Settings</button>
-    <button data-action="credits" aria-expanded="false" aria-controls="menuCreditsPanel">✦ Credits <span class="menu-chevron" aria-hidden="true">⌄</span></button>
-    <div class="credits-panel menu-credits-panel" id="menuCreditsPanel" aria-hidden="true"><div class="credits-content" id="menuCreditsContent"></div></div>
+    <button data-action="credits">✦ Credits <span class="menu-chevron" aria-hidden="true">↗</span></button>
     <button data-action="sleep">☾ Sleep</button>
     <button data-action="restart">↻ Restart</button>
     <button data-action="shutdown" class="shutdown-option">⏻ Shut down</button>
@@ -592,15 +611,11 @@ brandButton.addEventListener("click", event => {
     <p><strong>Official Discord server:</strong> <a href="https://discord.gg/cometos" target="_blank" rel="noopener noreferrer">discord.gg/cometos ↗</a></p>
     <p><strong>Official Website of CometOS:</strong> <a href="https://usecomet.dev/" target="_blank" rel="noopener noreferrer">usecomet.dev ↗</a></p>
   `;
-  $("#menuCreditsContent", systemMenu).innerHTML = creditsMarkup;
-  $("#settingsCreditsContent").innerHTML = creditsMarkup;
-  const settingsCreditsToggle = $("#settingsCreditsToggle");
-  const settingsCreditsPanel = $("#settingsCreditsPanel");
-  settingsCreditsToggle.addEventListener("click", () => {
-    const expanded = settingsCreditsToggle.getAttribute("aria-expanded") !== "true";
-    settingsCreditsToggle.setAttribute("aria-expanded", String(expanded));
-    settingsCreditsPanel.classList.toggle("is-open", expanded);
-    settingsCreditsPanel.setAttribute("aria-hidden", String(!expanded));
+  $("#creditsPageContent").innerHTML = creditsMarkup;
+  $("#settingsCreditsToggle").addEventListener("click", openCreditsPage);
+  $("#closeCreditsScreen").addEventListener("click", closeCreditsPage);
+  $("#creditsScreen").addEventListener("click", event => {
+    if (event.target.id === "creditsScreen") closeCreditsPage();
   });
 
   document.body.appendChild(systemMenu);
@@ -614,12 +629,8 @@ brandButton.addEventListener("click", event => {
     }
 
     if (action === "credits") {
-      const toggle = $('[data-action="credits"]', systemMenu);
-      const panel = $("#menuCreditsPanel", systemMenu);
-      const expanded = toggle.getAttribute("aria-expanded") !== "true";
-      toggle.setAttribute("aria-expanded", String(expanded));
-      panel.classList.toggle("is-open", expanded);
-      panel.setAttribute("aria-hidden", String(!expanded));
+      closeSystemMenu();
+      openCreditsPage();
       return;
     }
 
@@ -648,6 +659,7 @@ document.addEventListener("click", event => {
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
+    closeCreditsPage();
     dismissAppWindow("close");
     $("#settingsBackdrop").hidden = true;
     closeSystemMenu();
