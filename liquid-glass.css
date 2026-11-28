@@ -516,3 +516,141 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
     transition:none !important;
   }
 }
+
+
+/* CometOS motion pass II — fluid layout morphs and consistent micro-interactions. */
+:root { --comet-layout-spring:cubic-bezier(.22,.78,.22,1); }
+
+/* Widgets sidebar: animate the entire grid reflow, not just the panel opacity. */
+.desktop-shell {
+  transition:grid-template-columns .68s var(--comet-layout-spring),gap .68s var(--comet-layout-spring);
+}
+.widget-sidebar {
+  transform-origin:left center;
+  transition:width .58s var(--comet-layout-spring),padding .58s var(--comet-layout-spring),
+    margin .58s var(--comet-layout-spring),opacity .34s ease,transform .68s var(--comet-layout-spring),
+    filter .48s ease,box-shadow .48s ease;
+  will-change:width,transform,opacity;
+}
+.widgets-hidden .widget-sidebar {
+  opacity:0;
+  transform:translateX(-34px) scale(.94);
+  filter:blur(10px);
+}
+.sidebar-reopen-button {
+  transition:opacity .3s ease,transform .58s var(--comet-pop),box-shadow .35s ease;
+}
+.widgets-hidden .sidebar-reopen-button:hover { transform:translate(3px,-50%) scale(1.045); }
+
+/* Ask Comet collapse morphs the whole dock into a compact centred capsule. */
+.dock-area {
+  transform:translateX(-50%);
+  transform-origin:center bottom;
+  transition:width .62s var(--comet-layout-spring),transform .62s var(--comet-layout-spring),
+    filter .4s ease;
+}
+.dock {
+  transition:min-height .55s var(--comet-layout-spring),padding .55s var(--comet-layout-spring),
+    gap .55s var(--comet-layout-spring),border-radius .55s var(--comet-layout-spring),
+    transform .55s var(--comet-layout-spring),box-shadow .55s ease;
+}
+.dock-apps,.dock-divider,.dock-bin {
+  transition:opacity .24s ease,transform .48s var(--comet-layout-spring),
+    width .48s var(--comet-layout-spring),margin .48s var(--comet-layout-spring);
+}
+.dock-area:has(.comet-search.comet-collapsed) {
+  width:94px;
+  filter:drop-shadow(0 12px 22px rgba(0,0,0,.2));
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock {
+  min-height:64px;
+  padding:8px;
+  gap:0;
+  justify-content:center;
+  border-radius:999px;
+  transform:scale(.96);
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-apps,
+.dock-area:has(.comet-search.comet-collapsed) .dock-divider,
+.dock-area:has(.comet-search.comet-collapsed) .dock-bin {
+  opacity:0;
+  transform:scale(.55) translateY(8px);
+  width:0;
+  flex:0 0 0;
+  margin:0;
+  padding:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.dock-area:has(.comet-search.comet-collapsed) .comet-search {
+  margin:0;
+}
+.comet-search {
+  transform-origin:right center;
+  transition:flex .58s var(--comet-layout-spring),width .58s var(--comet-layout-spring),
+    min-width .58s var(--comet-layout-spring),height .58s var(--comet-layout-spring),
+    padding .58s var(--comet-layout-spring),border-radius .58s var(--comet-layout-spring),
+    box-shadow .4s ease,background .4s ease;
+}
+.comet-search.comet-collapsed {
+  animation:cometPillCollapse .58s var(--comet-pop) both;
+}
+@keyframes cometPillCollapse {
+  0% { border-radius:22px; }
+  55% { border-radius:999px; transform:scale(1.08); }
+  100% { border-radius:999px; transform:scale(1); }
+}
+.comet-search.comet-collapsed .comet-collapse-button {
+  animation:cometStarSettle .48s .08s var(--comet-pop) both;
+}
+@keyframes cometStarSettle {
+  from { opacity:0;transform:rotate(-90deg) scale(.35); }
+  to { opacity:1;transform:rotate(0) scale(1); }
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock {
+  animation:cometDockCompact .62s var(--comet-layout-spring) both;
+}
+@keyframes cometDockCompact {
+  from { border-radius:26px; }
+  to { border-radius:999px; }
+}
+
+/* Settings, control centre, system menu and app surfaces share one motion language. */
+.settings-modal,.comet-system-menu,.control-centre {
+  transform-origin:top right;
+  animation:cometSurfaceIn .48s var(--comet-pop) both;
+}
+@keyframes cometSurfaceIn {
+  0% { opacity:0;transform:translateY(-10px) scale(.94);filter:blur(8px); }
+  70% { opacity:1;transform:translateY(1px) scale(1.008);filter:blur(0); }
+  100% { opacity:1;transform:translateY(0) scale(1);filter:blur(0); }
+}
+.tray-card,.glass-card {
+  transition:transform .38s var(--comet-layout-spring),opacity .28s ease,
+    box-shadow .35s ease,border-color .3s ease;
+}
+.tray-card:hover,.glass-card:hover {
+  transform:translateY(-4px) scale(1.012);
+}
+button:not(.dock-app):not(.top-island):not(.comet-collapse-button) {
+  transition:transform .24s var(--comet-pop),background-color .22s ease,
+    border-color .22s ease,box-shadow .28s ease,color .2s ease;
+}
+button:active { transform:scale(.965); }
+input,textarea,select {
+  transition:border-color .25s ease,box-shadow .25s ease,background-color .25s ease;
+}
+input:focus-visible,textarea:focus-visible,select:focus-visible {
+  box-shadow:0 0 0 3px rgba(153,208,255,.18);
+}
+
+/* Avoid expensive blur animations and preserve the system motion preference. */
+@media (prefers-reduced-motion:reduce) {
+  .desktop-shell,.widget-sidebar,.sidebar-reopen-button,.dock-area,.dock,.dock-apps,
+  .dock-divider,.dock-bin,.comet-search,.comet-search.comet-collapsed .comet-collapse-button,
+  .settings-modal,.comet-system-menu,.control-centre,.tray-card,.glass-card,button,input,textarea,select {
+    animation:none !important;
+    transition:none !important;
+    filter:none !important;
+  }
+}
