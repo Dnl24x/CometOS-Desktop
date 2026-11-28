@@ -1,0 +1,12 @@
+[package]
+name = "cometos"
+version = "0.1.0"
+description = "CometOS desktop environment"
+authors = ["Dnl24x"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
