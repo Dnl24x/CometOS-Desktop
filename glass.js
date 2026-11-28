@@ -154,18 +154,18 @@
 
         float lensStrength = refraction * edgeStrength;
 
+        // Stronger edge lensing: the wallpaper visibly bends through the glass.
         vec2 bendPixels = radial
           * lensStrength
-          * (2.0 + 4.0 * edgeStrength);
+          * (7.0 + 25.0 * edgeStrength);
 
-        // Very subtle moving optical variation
+        // A slow optical ripple keeps reflections from looking like a static CSS sheen.
         float ripple = sin(
           panelPosition.x * .018
           + panelPosition.y * .012
-          + clockTime * .35
+          + clockTime * .42
         );
-
-        bendPixels *= 1.0 + ripple * .08;
+        bendPixels *= 1.0 + ripple * .11;
 
         vec2 refractedPoint = clamp(
           p + bendPixels / resolution,
@@ -173,40 +173,39 @@
           vec2(.999)
         );
 
+        // Slight spectral separation at the lens edge, like real coated glass.
+        vec2 chromaticOffset = radial * (1.35 * lensStrength) / resolution;
         vec3 refracted = wallpaper(refractedPoint);
+        refracted.r = wallpaper(clamp(refractedPoint + chromaticOffset, vec2(.001), vec2(.999))).r;
+        refracted.b = wallpaper(clamp(refractedPoint - chromaticOffset, vec2(.001), vec2(.999))).b;
 
-        // Thin luminous edge reflection
-        float rim = exp(
-          -abs(distanceToEdge) / 1.8
-        );
+        // Fresnel rim: a crisp bright edge with a softer inner reflection.
+        float rim = exp(-abs(distanceToEdge) / 1.35);
+        float innerRim = exp(-insideDistance / 8.0) * edgeStrength;
 
-        // Broad, subtle reflection across the glass
         vec2 local = panelPosition / max(panelSize, vec2(1.0));
-
         float reflectionLine = local.x * .72 + local.y * .28;
-
         float reflection = pow(
-          max(
-            0.0,
-            1.0 - abs(reflectionLine - .23) * 3.0
-          ),
-          9.0
+          max(0.0, 1.0 - abs(reflectionLine - .23) * 3.6),
+          13.0
         );
 
-        // Gentle top-edge illumination
-        float topLight = smoothstep(
-          .72,
-          .98,
-          local.y
+        // A restrained moving highlight travels across each curved surface.
+        float glintPosition = fract(clockTime * .035);
+        float glint = pow(
+          max(0.0, 1.0 - abs(reflectionLine - glintPosition) * 24.0),
+          12.0
         );
+
+        float topLight = smoothstep(.68, .99, local.y);
 
         vec3 lensColor = refracted;
+        lensColor += vec3(.30, .39, .52) * rim;
+        lensColor += vec3(.10, .16, .24) * innerRim;
+        lensColor += vec3(.11, .16, .22) * reflection;
+        lensColor += vec3(.16, .22, .30) * glint;
+        lensColor += vec3(.045, .07, .10) * topLight;
 
-        lensColor += vec3(.085) * rim;
-        lensColor += vec3(.035) * reflection;
-        lensColor += vec3(.022) * topLight;
-
-        // Keep the optical effect subtle
         color = mix(color, lensColor, coverage);
       }
 
@@ -256,8 +255,54 @@
     midnight: gl.getUniformLocation(program, "midnight")
   };
 
-  let refraction = .72;
+  let refraction = .92;
   let midnight = 0;
+
+
+  const liquidSurfaceStyle = document.createElement("style");
+  liquidSurfaceStyle.textContent = `
+    html body:not(.liquid-icons-off) .liquid-surface {
+      background: transparent !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      border-color: rgba(226,242,255,.32) !important;
+      box-shadow:
+        0 12px 32px rgba(0,0,0,.20),
+        inset 0 1px 0 rgba(255,255,255,.52),
+        inset 0 -1px 0 rgba(0,0,0,.12),
+        inset 1px 0 0 rgba(255,255,255,.16) !important;
+    }
+    html body:not(.liquid-icons-off) .liquid-surface::before {
+      content: none !important;
+      display: none !important;
+    }
+    html body:not(.liquid-icons-off) .dock-app.liquid-surface,
+    html body:not(.liquid-icons-off) .folder-icon.liquid-surface,
+    html body:not(.liquid-icons-off) .bin-icon.liquid-surface {
+      background: transparent !important;
+      border: 1px solid rgba(235,246,255,.42) !important;
+      box-shadow:
+        0 8px 22px rgba(0,0,0,.22),
+        inset 0 1px 0 rgba(255,255,255,.62),
+        inset 0 -1px 0 rgba(0,0,0,.16) !important;
+    }
+    html body:not(.liquid-icons-off) .dock-app.liquid-surface::before {
+      content: none !important;
+      display: none !important;
+    }
+  `;
+  document.head.appendChild(liquidSurfaceStyle);
+
+  const settingObserver = new MutationObserver(() => {
+    const toggle = document.getElementById("liquidIconsToggle");
+    if (!toggle) return;
+    const heading = toggle.closest(".setting-row")?.querySelector("strong");
+    const description = toggle.closest(".setting-row")?.querySelector("small");
+    if (heading) heading.textContent = "Liquid Glass";
+    if (description) description.textContent = "Real-time refractive glass across icons, widgets and controls";
+    settingObserver.disconnect();
+  });
+  settingObserver.observe(document.documentElement, { childList: true, subtree: true });
 
   const startTime = performance.now();
 
@@ -288,9 +333,45 @@
 
     gl.useProgram(program);
 
-    const rects = [
-      ...document.querySelectorAll(".liquid-surface")
-    ]
+    const glassSelectors = [
+      ".top-island",
+      ".dock",
+      ".dock-app",
+      ".desktop-icon .folder-icon",
+      ".desktop-icon .bin-icon",
+      ".widget-sidebar",
+      ".clock-widget",
+      ".analog-clock",
+      ".tray-card",
+      ".placed-widget",
+      ".comet-search",
+      ".control-centre",
+      ".control-tile",
+      ".sidebar-hide-button",
+      ".sidebar-reopen-button",
+      ".comet-collapse-button",
+      ".settings-modal",
+      ".app-window",
+      ".comet-system-menu",
+      ".day-label",
+      ".toast"
+    ];
+
+    // Register static and dynamically-created UI surfaces for the WebGL lens pass.
+    const surfaces = [];
+    const seen = new Set();
+    glassSelectors.forEach(selector => {
+      document.querySelectorAll(selector).forEach(element => {
+        if (!seen.has(element)) {
+          seen.add(element);
+          element.classList.add("liquid-surface");
+          surfaces.push(element);
+        }
+      });
+    });
+
+    const glassEnabled = !document.body.classList.contains("liquid-icons-off");
+    const rects = glassEnabled ? surfaces
       .map(element => element.getBoundingClientRect())
       .filter(box =>
         box.width > 2 &&
@@ -306,7 +387,7 @@
         1 - box.bottom / innerHeight,
         box.width / innerWidth,
         box.height / innerHeight
-      ]);
+      ]) : [];
 
     const packed = new Float32Array(32 * 4);
 
