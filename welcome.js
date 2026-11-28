@@ -19,8 +19,8 @@
 
   const boot = document.createElement("div");
   boot.className = "comet-boot-screen";
-  boot.setAttribute("aria-label", "CometOS startup");
-  boot.innerHTML = '<div class="boot-brand"><span class="boot-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 4 6.1 21.9L60 32l-21.9 6.1L32 60l-6.1-21.9L4 32l21.9-6.1L32 4Z" fill="currentColor"/><path d="m50 5 2.2 6.8L59 14l-6.8 2.2L50 23l-2.2-6.8L41 14l6.8-2.2L50 5Z" fill="currentColor" opacity=".72"/></svg></span><span class="boot-wordmark">CometOS</span></div><div class="boot-credit"><span>Created by</span><strong>Dnl24x</strong></div>';
+  boot.setAttribute("aria-label", "CometOS Desktop startup");
+  boot.innerHTML = '<div class="boot-brand"><span class="boot-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 4 6.1 21.9L60 32l-21.9 6.1L32 60l-6.1-21.9L4 32l21.9-6.1L32 4Z" fill="currentColor"/><path d="m50 5 2.2 6.8L59 14l-6.8 2.2L50 23l-2.2-6.8L41 14l6.8-2.2L50 5Z" fill="currentColor" opacity=".72"/></svg></span><span class="boot-wordmark">CometOS Desktop</span></div><div class="boot-credit"><span>Created by</span><strong>Dnl24x</strong></div>';
   document.body.appendChild(boot);
 
   function bytesToBase64(bytes) { return btoa(Array.from(bytes, b => String.fromCharCode(b)).join("")); }
