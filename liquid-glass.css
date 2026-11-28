@@ -654,3 +654,74 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
     filter:none !important;
   }
 }
+
+/* Dock collapse correction: keep every app visible and shrink the capsule around all items. */
+.dock-area:has(.comet-search.comet-collapsed) {
+  width: max-content !important;
+  max-width: calc(100% - 24px);
+  filter: drop-shadow(0 12px 22px rgba(0,0,0,.2));
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock {
+  width: max-content;
+  max-width: 100%;
+  min-height: 64px;
+  padding: 8px 11px;
+  gap: 9px;
+  justify-content: center;
+  border-radius: 999px;
+  transform: scale(.96);
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-apps {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-apps .dock-app,
+.dock-area:has(.comet-search.comet-collapsed) .dock-divider,
+.dock-area:has(.comet-search.comet-collapsed) .dock-bin {
+  flex: 0 0 auto !important;
+  width: revert;
+  margin: 0 !important;
+  padding: revert;
+  opacity: 1 !important;
+  overflow: visible !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-divider {
+  width: 1px !important;
+  padding: 0 !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-bin {
+  width: 48px !important;
+  height: 48px;
+  padding: 3px !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .comet-search {
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  margin: 0 !important;
+}
+@media (max-width: 620px) {
+  .dock-area:has(.comet-search.comet-collapsed) {
+    width: max-content !important;
+    max-width: calc(100% - 16px);
+  }
+  .dock-area:has(.comet-search.comet-collapsed) .dock-bin {
+    width: 38px !important;
+  }
+  .dock-area:has(.comet-search.comet-collapsed) .comet-search {
+    flex-basis: 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+  }
+}
