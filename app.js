@@ -69,6 +69,22 @@ function playUISound(kind = "click") {
 }
 
 
+// Unlock audio directly from a real user gesture before playing the boot sound.
+window.unlockUISounds = function(kind = "click") {
+  if (!uiSoundsEnabled || uiSoundVolume <= 0) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    if (!uiAudioContext) uiAudioContext = new AudioContextClass();
+    const resume = uiAudioContext.state === "suspended" ? uiAudioContext.resume() : Promise.resolve();
+    resume.then(() => playUISound(kind)).catch(error => {
+      console.warn("CometOS audio could not be unlocked.", error);
+    });
+  } catch (error) {
+    console.warn("CometOS audio could not be unlocked.", error);
+  }
+};
+
 const toast = $("#toast");
 let toastTimer;
 
