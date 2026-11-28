@@ -351,3 +351,42 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 
 .control-trigger.active { border-color:rgba(190,226,255,.42);background:linear-gradient(145deg,rgba(120,190,255,.24),rgba(255,255,255,.07)); }
 .control-trigger:not(.active) { opacity:.72; }
+
+
+/* Topbar cleanup: remove inherited duplicate panel rims and ghost pseudo layers. */
+.topbar .top-island,
+.topbar .top-island.glass-panel,
+.topbar .top-island.liquid-surface {
+  outline: none !important;
+  outline-offset: 0 !important;
+  filter: none !important;
+  background-clip: padding-box !important;
+  box-shadow:
+    0 8px 22px rgba(0,0,0,.16),
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(0,0,0,.10) !important;
+}
+.topbar .top-island::after,
+.topbar .top-island.glass-panel::after {
+  content: none !important;
+  display: none !important;
+}
+.topbar .top-island::before,
+.topbar .top-island.glass-panel::before {
+  inset: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+.topbar .top-island:focus,
+.topbar .top-island:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+.topbar .top-island:focus-visible {
+  box-shadow:
+    0 0 0 2px rgba(170,218,255,.55),
+    0 8px 22px rgba(0,0,0,.16),
+    inset 0 1px 0 rgba(255,255,255,.42) !important;
+}
