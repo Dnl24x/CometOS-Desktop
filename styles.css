@@ -1478,7 +1478,7 @@ body.credits-open { overflow: hidden; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.wifi-symbol svg {
+.wifi-symbol {
   display: block;
   width: 19px;
   height: 19px;
