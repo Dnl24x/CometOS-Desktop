@@ -1,10 +1,79 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+ // CometOS UI sounds: lightweight synthesized effects, no external audio files.
+let uiAudioContext = null;
+let uiSoundsEnabled = localStorage.getItem("cometos.ui-sounds") !== "off";
+let uiSoundVolume = Math.max(0, Math.min(1, Number(localStorage.getItem("cometos.ui-sound-volume") ?? 42) / 100));
+
+function playUISound(kind = "click") {
+  if (!uiSoundsEnabled || uiSoundVolume <= 0) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    if (!uiAudioContext) uiAudioContext = new AudioContextClass();
+    if (uiAudioContext.state === "suspended") uiAudioContext.resume().catch(() => {});
+    const context = uiAudioContext;
+    const now = context.currentTime;
+    const master = context.createGain();
+    master.gain.setValueAtTime(uiSoundVolume * 0.16, now);
+    master.connect(context.destination);
+    const tone = (wave, from, to, duration, peak, delay = 0) => {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      const start = now + delay;
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(from, start);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, to), start + duration);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + Math.min(0.025, duration * 0.25));
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(envelope);
+      envelope.connect(master);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.015);
+    };
+    const whoosh = (duration, peak) => {
+      const length = Math.max(1, Math.floor(context.sampleRate * duration));
+      const buffer = context.createBuffer(1, length, context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+      const source = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      const envelope = context.createGain();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1500, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+      envelope.gain.setValueAtTime(0.0001, now);
+      envelope.gain.linearRampToValueAtTime(peak, now + duration * 0.35);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      source.buffer = buffer;
+      source.connect(filter);
+      filter.connect(envelope);
+      envelope.connect(master);
+      source.start(now);
+      source.stop(now + duration);
+    };
+    switch (kind) {
+      case "open": tone("sine", 360, 760, 0.2, 0.8); whoosh(0.2, 0.32); break;
+      case "close": tone("sine", 720, 340, 0.17, 0.65); whoosh(0.16, 0.2); break;
+      case "pop": tone("sine", 280, 620, 0.12, 0.72); break;
+      case "toggle": tone("triangle", 480, 760, 0.075, 0.55); break;
+      case "notification": tone("sine", 660, 820, 0.13, 0.55); tone("sine", 880, 1040, 0.16, 0.38, 0.12); break;
+      case "startup": tone("sine", 260, 520, 0.48, 0.6); tone("sine", 520, 780, 0.42, 0.42, 0.24); whoosh(0.55, 0.22); break;
+      default: tone("sine", 640, 470, 0.055, 0.38);
+    }
+    window.setTimeout(() => master.disconnect(), 850);
+  } catch (error) {
+    console.warn("CometOS UI sound could not play.", error);
+  }
+}
+
 
 const toast = $("#toast");
 let toastTimer;
 
 function showToast(message) {
+  playUISound("notification");
   toast.textContent = message;
   toast.classList.add("visible");
   clearTimeout(toastTimer);
@@ -228,6 +297,7 @@ function saveTrash() {
 }
 function recycleWidget(card) {
   if (!card) return;
+  playUISound("close");
   recycledWidgets.push({
     id: card.dataset.id,
     kind: card.dataset.kind,
@@ -290,6 +360,7 @@ $("#recycleBin").addEventListener("drop", event => {
 const hideWidgetsButton = $("#hideWidgetsButton");
 const showWidgetsButton = $("#showWidgetsButton");
 function setWidgetsHidden(hidden) {
+  playUISound(hidden ? "close" : "open");
   document.body.classList.toggle("widgets-hidden", hidden);
   hideWidgetsButton.setAttribute("aria-expanded", String(!hidden));
   showWidgetsButton.setAttribute("aria-hidden", String(!hidden));
@@ -328,11 +399,13 @@ function renderBluetooth() {
   renderNetworkStatus();
 }
 function toggleWifi() {
+  playUISound("toggle");
   wifiEnabled = !wifiEnabled;
   localStorage.setItem("cometos.wifi", wifiEnabled ? "on" : "off");
   renderWifi();
 }
 function toggleBluetooth() {
+  playUISound("toggle");
   bluetoothEnabled = !bluetoothEnabled;
   localStorage.setItem("cometos.bluetooth", bluetoothEnabled ? "on" : "off");
   renderBluetooth();
@@ -346,6 +419,7 @@ renderBluetooth();
 controlCentreButton.addEventListener("click", event => {
   event.stopPropagation();
   const opening = controlCentre.hidden;
+  playUISound(opening ? "open" : "close");
   controlCentre.hidden = !opening;
   controlCentreButton.setAttribute("aria-expanded", String(opening));
 });
@@ -368,6 +442,7 @@ $("#soundSlider").addEventListener("input", event => {
 // Edit now only controls the visual editing state
 editButton.addEventListener("click", () => {
   const editing = document.body.classList.toggle("editing");
+  playUISound(editing ? "toggle" : "click");
 
   editButton.setAttribute("aria-pressed", String(editing));
   editButton.textContent = editing ? "Done" : "Edit";
@@ -402,6 +477,7 @@ function setWindowOrigin(sourceElement) {
 }
 
 function playWindowArrival(sourceElement) {
+  playUISound("pop");
   appWindow.classList.remove("is-closing", "is-minimizing", "is-opening", "is-origin-opening", "is-maximized");
   appBackdrop.classList.remove("is-closing", "is-minimizing", "is-maximized");
   appBackdrop.hidden = false;
@@ -511,6 +587,7 @@ let startMenuClosing = false;
 
 function closeStartMenu() {
   if (!startMenuPanel || startMenuClosing) return;
+  playUISound("close");
   startMenuClosing = true;
   const closingPanel = startMenuPanel;
   startMenuPanel = null;
@@ -529,6 +606,7 @@ function closeStartMenu() {
 
 function openStartMenu() {
   if (startMenuPanel || startMenuClosing) return;
+  playUISound("open");
   startMenuPanel = document.createElement("section");
   startMenuPanel.className = "start-menu glass-panel";
   startMenuPanel.setAttribute("aria-label", "Start Menu");
@@ -631,6 +709,7 @@ function dismissAppWindow(mode = "close") {
   void appWindow.offsetWidth;
 
   if (mode === "minimize") {
+    playUISound("close");
     setWindowOrigin(appOriginElement);
     void appWindow.offsetWidth;
     appIsMinimized = true;
@@ -643,6 +722,7 @@ function dismissAppWindow(mode = "close") {
       appWindowBusy = false;
     }, 620);
   } else {
+    playUISound("close");
     appIsMinimized = false;
     appWindow.classList.add("is-closing");
     window.setTimeout(() => {
@@ -663,6 +743,7 @@ $(".window-lights").addEventListener("click", event => {
   if (action === "minimize") dismissAppWindow("minimize");
   if (action === "maximize") {
     const maximized = appWindow.classList.toggle("is-maximized");
+    playUISound(maximized ? "open" : "close");
     appBackdrop.classList.toggle("is-maximized", maximized);
     control.title = maximized ? "Restore window" : "Full screen";
     control.setAttribute("aria-label", maximized ? "Restore window" : "Toggle full screen");
@@ -680,6 +761,7 @@ let systemMenu = null;
 let systemMenuClosing = false;
 
 function openCreditsPage() {
+  playUISound("open");
   const screen = $("#creditsScreen");
   screen.classList.remove("is-closing");
   screen.classList.add("is-open");
@@ -691,6 +773,7 @@ function openCreditsPage() {
 function closeCreditsPage() {
   const screen = $("#creditsScreen");
   if (!screen.classList.contains("is-open")) return;
+  playUISound("close");
   screen.classList.remove("is-open");
   screen.classList.add("is-closing");
   screen.setAttribute("aria-hidden", "true");
@@ -717,6 +800,7 @@ function closeSystemMenu() {
   systemMenuClosing = true;
   const closingMenu = systemMenu;
   systemMenu = null;
+  playUISound("close");
   closingMenu.classList.add("is-closing");
   window.setTimeout(() => {
     closingMenu.remove();
@@ -732,6 +816,7 @@ brandButton.addEventListener("click", event => {
     return;
   }
 
+  playUISound("open");
   systemMenu = document.createElement("div");
   systemMenu.className = "comet-system-menu glass-panel";
 
@@ -792,6 +877,7 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeCreditsPage();
     dismissAppWindow("close");
+    if (!$("#settingsBackdrop").hidden) playUISound("close");
     $("#settingsBackdrop").hidden = true;
     closeSystemMenu();
   }
@@ -898,18 +984,48 @@ function setLiquidIcons(enabled) {
   document.body.classList.toggle("liquid-icons-off", !enabled);
 }
 setLiquidIcons(true);
+const soundEffectsSetting = document.createElement("label");
+soundEffectsSetting.className = "setting-row sound-effects-setting";
+soundEffectsSetting.innerHTML = '<span><strong>UI sound effects</strong><small>Soft sounds for CometOS animations</small></span><span class="sound-effects-controls"><input id="soundEffectsToggle" type="checkbox" aria-label="Enable UI sound effects"><input id="soundEffectsVolume" type="range" min="0" max="100" value="42" aria-label="UI sound volume"></span>';
+iconGlassSetting.insertAdjacentElement("afterend", soundEffectsSetting);
+const soundEffectsToggle = $("#soundEffectsToggle");
+const soundEffectsVolume = $("#soundEffectsVolume");
+soundEffectsToggle.checked = uiSoundsEnabled;
+soundEffectsVolume.value = Math.round(uiSoundVolume * 100);
+function setUISoundsEnabled(enabled) {
+  uiSoundsEnabled = enabled;
+  localStorage.setItem("cometos.ui-sounds", enabled ? "on" : "off");
+}
+soundEffectsToggle.addEventListener("change", event => {
+  setUISoundsEnabled(event.target.checked);
+  if (event.target.checked) playUISound("toggle");
+});
+soundEffectsVolume.addEventListener("input", event => {
+  uiSoundVolume = Number(event.target.value) / 100;
+  localStorage.setItem("cometos.ui-sound-volume", String(event.target.value));
+  if (uiSoundsEnabled && uiSoundVolume > 0) playUISound("click");
+});
+const soundEffectsStyle = document.createElement("style");
+soundEffectsStyle.textContent = '.sound-effects-controls{display:flex;align-items:center;gap:10px}.sound-effects-controls input[type="checkbox"]{width:17px;height:17px;accent-color:#d9efff}.sound-effects-controls input[type="range"]{width:88px;accent-color:white}';
+document.head.appendChild(soundEffectsStyle);
+
 
 $("#openSettings").addEventListener("click", () => {
+  playUISound("open");
   settingsBackdrop.hidden = false;
   $("#closeSettings").focus();
 });
 
 $("#closeSettings").addEventListener("click", () => {
+  playUISound("close");
   settingsBackdrop.hidden = true;
 });
 
 settingsBackdrop.addEventListener("click", event => {
-  if (event.target === settingsBackdrop) settingsBackdrop.hidden = true;
+  if (event.target === settingsBackdrop) {
+    playUISound("close");
+    settingsBackdrop.hidden = true;
+  }
 });
 
 $("#glassSlider").addEventListener("input", event => {
@@ -940,7 +1056,11 @@ function setCometCollapsed(collapsed) {
   collapseCometButton.textContent = collapsed ? "✦" : "−";
   if (!collapsed) setTimeout(() => cometInput.focus(), 280);
 }
-collapseCometButton.addEventListener("click", () => setCometCollapsed(!cometForm.classList.contains("comet-collapsed")));
+collapseCometButton.addEventListener("click", () => {
+  const collapsed = !cometForm.classList.contains("comet-collapsed");
+  playUISound(collapsed ? "close" : "open");
+  setCometCollapsed(collapsed);
+});
 cometForm.addEventListener("submit", event => {
   event.preventDefault();
   const prompt = cometInput.value.trim();
