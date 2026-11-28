@@ -72,17 +72,29 @@
 
     vec3 wallpaper(vec2 p) {
       float wave = waveField(p);
-      float bands = smoothstep(-.12, .12, wave);
+      float bands = smoothstep(-.18, .22, wave);
+      float glowA = exp(-distance(p, vec2(.20,.78)) * 3.2);
+      float glowB = exp(-distance(p, vec2(.78,.28)) * 3.0);
+      float glowC = exp(-distance(p, vec2(.54,.52)) * 4.2);
 
-      float shade = mix(.20, .82, bands);
-      shade += .10 * sin(p.x * 3.5 + p.y * 2.0);
-      shade = clamp(shade, .12, .92);
+      vec3 deep = vec3(.012,.030,.065);
+      vec3 ocean = vec3(.025,.105,.19);
+      vec3 teal = vec3(.035,.34,.39);
+      vec3 blue = vec3(.12,.27,.58);
+      vec3 violet = vec3(.24,.16,.43);
 
-      if (midnight == 1) {
-        shade = shade * .42 + .025;
-      }
+      vec3 color = mix(deep, ocean, smoothstep(.0,1.0,p.y));
+      color = mix(color, blue, bands * .56);
+      color = mix(color, teal, smoothstep(.35,.92,wave) * .48);
+      color += vec3(.025,.24,.30) * glowA;
+      color += vec3(.16,.12,.38) * glowB;
+      color += vec3(.08,.16,.31) * glowC;
 
-      return vec3(shade);
+      float fineLight = pow(max(0.0, sin(p.x * 8.0 + p.y * 5.0 + wave * 2.0)), 14.0);
+      color += vec3(.16,.30,.42) * fineLight * .20;
+
+      if (midnight == 1) color *= .48;
+      return clamp(color, 0.0, 1.0);
     }
 
     // Rounded rectangle distance field, measured in pixels
@@ -277,7 +289,7 @@
     gl.useProgram(program);
 
     const rects = [
-      ...document.querySelectorAll(".glass-panel, .glass-card")
+      ...document.querySelectorAll(".liquid-surface")
     ]
       .map(element => element.getBoundingClientRect())
       .filter(box =>
