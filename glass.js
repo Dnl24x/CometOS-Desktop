@@ -182,7 +182,7 @@
         );
 
         // Gentle top-edge illumination
-        float topLight = 1.0 - smoothstep(
+        float topLight = smoothstep(
           .72,
           .98,
           local.y
