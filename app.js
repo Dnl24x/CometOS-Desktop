@@ -15,7 +15,7 @@ function playUISound(kind = "click") {
     const context = uiAudioContext;
     const now = context.currentTime;
     const master = context.createGain();
-    master.gain.setValueAtTime(uiSoundVolume * 0.16, now);
+    master.gain.setValueAtTime(uiSoundVolume * 0.32, now);
     master.connect(context.destination);
     const tone = (wave, from, to, duration, peak, delay = 0) => {
       const oscillator = context.createOscillator();
@@ -481,6 +481,8 @@ function playWindowArrival(sourceElement) {
   appWindow.classList.remove("is-closing", "is-minimizing", "is-opening", "is-origin-opening", "is-maximized");
   appBackdrop.classList.remove("is-closing", "is-minimizing", "is-maximized");
   appBackdrop.hidden = false;
+  void appBackdrop.offsetWidth;
+  window.dispatchEvent(new Event("comet:glass-refresh"));
 
   // Reflow after showing the backdrop and restoring the normal window size.
   void appWindow.offsetWidth;

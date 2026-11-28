@@ -118,6 +118,11 @@
   const controlPanel = document.getElementById("controlCentre");
   const opticalSurfaces = new Map();
   const opticalInstallations = new WeakSet();
+  window.addEventListener("comet:glass-refresh", () => {
+    for (const [surface, draw] of opticalSurfaces) {
+      if (surface.closest("#appWindowBackdrop") && surface.getBoundingClientRect().width > 1) draw();
+    }
+  });
   let glassPower = 0.64;
   const glassVertexSource = `#version 300 es
     out vec2 uv;
