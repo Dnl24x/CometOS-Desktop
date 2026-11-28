@@ -1329,6 +1329,9 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   from { opacity: 0; transform: translateY(42px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.credits-screen.is-open .credits-screen-inner {
+  animation: creditsContentRise .7s cubic-bezier(.2,.8,.2,1) both;
+}
 .credits-screen-close {
   position: fixed;
   top: 24px;
