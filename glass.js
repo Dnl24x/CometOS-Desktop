@@ -112,140 +112,192 @@
 
   let midnight = 0;
 
-  // Control Centre prototype 3: clear, live-backdrop glass.
-  // The browser's backdrop compositor supplies the real pixels behind the panel;
-  // the moving reflection and nested edge optics are layered above that material.
-  const glassStyle = document.createElement("style");
-  glassStyle.textContent = `
-    #controlCentre {
-      position: fixed;
-      isolation: isolate;
-      overflow: hidden;
-      background:
-        radial-gradient(125% 100% at var(--glass-x,18%) var(--glass-y,0%), rgba(255,255,255,.13), transparent 48%),
-        linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.012) 42%, rgba(125,190,255,.045)),
-        rgba(12,24,40,.105) !important;
-      border: 1px solid rgba(235,246,255,.36) !important;
-      box-shadow:
-        0 26px 80px rgba(0,0,0,.34),
-        0 2px 8px rgba(0,0,0,.12),
-        inset 0 1px 0 rgba(255,255,255,.62),
-        inset 0 -1px 0 rgba(0,0,0,.16),
-        inset 1px 0 0 rgba(255,255,255,.22),
-        inset -1px 0 0 rgba(180,218,255,.12) !important;
-      -webkit-backdrop-filter: blur(3px) saturate(1.85) brightness(1.12) contrast(1.035) !important;
-      backdrop-filter: blur(3px) saturate(1.85) brightness(1.12) contrast(1.035) !important;
-      transition: border-color .28s ease, box-shadow .28s ease;
-    }
-    #controlCentre::before,
-    #controlCentre::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-    }
-    #controlCentre::before {
-      z-index: 0;
-      background:
-        radial-gradient(115% 75% at var(--glass-x,18%) var(--glass-y,0%), rgba(255,255,255,.20), transparent 54%),
-        linear-gradient(118deg, rgba(255,255,255,.12), transparent 25% 68%, rgba(151,205,255,.075)),
-        linear-gradient(180deg, rgba(255,255,255,.095), transparent 23% 78%, rgba(0,0,0,.075));
-      opacity: .88;
-      mix-blend-mode: screen;
-    }
-    #controlCentre::after {
-      z-index: 2;
-      border: 1px solid rgba(240,248,255,.24);
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.42),
-        inset 0 -1px 0 rgba(0,0,0,.10),
-        inset 1px 0 0 rgba(255,255,255,.13),
-        inset -1px 0 0 rgba(178,218,255,.10);
-      background:
-        linear-gradient(105deg, rgba(255,255,255,.13), transparent 17% 83%, rgba(185,220,255,.09)),
-        linear-gradient(180deg, rgba(255,255,255,.08), transparent 12%);
-    }
-    #controlCentre > * {
-      position: relative;
-      z-index: 1;
-    }
-    #controlCentre .control-centre-heading strong {
-      text-shadow: 0 1px 10px rgba(0,0,0,.22);
-      letter-spacing: -.025em;
-    }
-    #controlCentre .control-centre-heading span {
-      color: rgba(238,246,255,.68);
-    }
-    #controlCentre .control-tile {
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(130% 100% at 18% 0%, rgba(255,255,255,.18), transparent 58%),
-        linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.018)),
-        rgba(15,29,47,.12) !important;
-      border: 1px solid rgba(239,247,255,.27) !important;
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.42),
-        inset 0 -1px 0 rgba(0,0,0,.13),
-        0 5px 16px rgba(0,0,0,.10) !important;
-      -webkit-backdrop-filter: blur(1.5px) saturate(1.65);
-      backdrop-filter: blur(1.5px) saturate(1.65);
-    }
-    #controlCentre .control-tile.active {
-      background:
-        radial-gradient(120% 100% at 18% 0%, rgba(255,255,255,.24), transparent 60%),
-        linear-gradient(145deg, rgba(120,190,255,.29), rgba(57,125,197,.13)),
-        rgba(21,57,91,.12) !important;
-      border-color: rgba(218,240,255,.48) !important;
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.52),
-        inset 0 -1px 0 rgba(0,0,0,.12),
-        0 5px 17px rgba(0,0,0,.11) !important;
-    }
-    #controlCentre .control-tile:hover {
-      border-color: rgba(245,250,255,.48) !important;
-      background-color: rgba(255,255,255,.10) !important;
-    }
-    #controlCentre .control-slider {
-      background:
-        linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.018)),
-        rgba(9,22,38,.12) !important;
-      border: 1px solid rgba(236,246,255,.22);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(0,0,0,.10);
-      -webkit-backdrop-filter: blur(1px) saturate(1.5);
-      backdrop-filter: blur(1px) saturate(1.5);
-    }
-    #controlCentre .control-slider input {
-      accent-color: #d8efff;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #controlCentre { transition: none; }
-    }
-  `;
-  document.head.appendChild(glassStyle);
-
+  // Control Centre prototype 4: edge-weighted clear lens + layered glass.
+  // Chromium can apply SVG url() filters to backdrop-filter; other engines use
+  // the translucent blur fallback below.
   const controlPanel = document.getElementById("controlCentre");
   if (controlPanel) {
-    const setGlassLight = event => {
-      const rect = controlPanel.getBoundingClientRect();
-      const x = Math.max(0,Math.min(100,((event.clientX-rect.left)/rect.width)*100));
-      const y = Math.max(0,Math.min(100,((event.clientY-rect.top)/rect.height)*100));
-      controlPanel.style.setProperty("--glass-x",x.toFixed(1)+"%");
-      controlPanel.style.setProperty("--glass-y",y.toFixed(1)+"%");
+    const svgNS = "http://www.w3.org/2000/svg";
+    const glassSvg = document.createElementNS(svgNS,"svg");
+    glassSvg.setAttribute("aria-hidden","true");
+    glassSvg.setAttribute("width","0");
+    glassSvg.setAttribute("height","0");
+    glassSvg.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;overflow:hidden";
+    glassSvg.innerHTML = `
+      <defs>
+        <filter id="cometControlLens" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+          <feImage id="cometControlDisplacement" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="edgeMap"/>
+          <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="24" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+          <feGaussianBlur in="bent" stdDeviation=".65" result="polished"/>
+          <feColorMatrix in="polished" type="saturate" values="1.28"/>
+        </filter>
+      </defs>
+    `;
+    document.body.appendChild(glassSvg);
+
+    const displacementImage = glassSvg.querySelector("#cometControlDisplacement");
+    const mapCanvas = document.createElement("canvas");
+    const mapContext = mapCanvas.getContext("2d",{willReadFrequently:true});
+
+    const smoothstep = (a,b,x) => {
+      const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
+      return t*t*(3-2*t);
     };
-    controlPanel.addEventListener("pointermove",setGlassLight,{passive:true});
-    controlPanel.addEventListener("pointerleave",()=>{
-      controlPanel.style.setProperty("--glass-x","18%");
-      controlPanel.style.setProperty("--glass-y","0%");
-    });
+
+    const updateDisplacementMap = () => {
+      const rect=controlPanel.getBoundingClientRect();
+      const width=Math.max(96,Math.min(640,Math.round(rect.width*1.5)));
+      const height=Math.max(128,Math.min(900,Math.round(rect.height*1.5)));
+      if(mapCanvas.width!==width||mapCanvas.height!==height){
+        mapCanvas.width=width;
+        mapCanvas.height=height;
+      }
+      const image=mapContext.createImageData(width,height);
+      const data=image.data;
+      const aspect=width/height;
+      for(let y=0;y<height;y++){
+        const v=(y+.5)/height;
+        for(let x=0;x<width;x++){
+          const u=(x+.5)/width;
+          const nx=(u-.5)*aspect;
+          const ny=v-.5;
+          const radius=Math.sqrt(nx*nx+ny*ny);
+          const cornerRadius=Math.min(.5,Math.min(rect.width,rect.height)*.11/Math.max(1,rect.height));
+          const maxRadius=Math.sqrt((aspect*.5-cornerRadius)*(aspect*.5-cornerRadius)+(.5-cornerRadius)*(.5-cornerRadius));
+          const edgeDistance=1-radius/Math.max(.001,maxRadius);
+          const rim=smoothstep(.18,.02,edgeDistance);
+          const lens=smoothstep(.72,.98,radius/Math.max(.001,maxRadius));
+          const strength=rim*lens;
+          const inv=1/Math.max(.0001,radius);
+          const dx=nx*inv;
+          const dy=ny*inv;
+          const i=(y*width+x)*4;
+          data[i]=Math.max(0,Math.min(255,128+dx*strength*74));
+          data[i+1]=Math.max(0,Math.min(255,128+dy*strength*74));
+          data[i+2]=128;
+          data[i+3]=255;
+        }
+      }
+      mapContext.putImageData(image,0,0);
+      displacementImage.setAttribute("href",mapCanvas.toDataURL("image/png"));
+    };
+
+    const glassStyle=document.createElement("style");
+    glassStyle.textContent=`
+      #controlCentre {
+        isolation:isolate;
+        overflow:hidden;
+        background:
+          radial-gradient(130% 85% at 14% -4%,rgba(255,255,255,.19),transparent 54%),
+          linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.035) 43%,rgba(255,255,255,.075) 100%),
+          rgba(15,27,43,.105) !important;
+        border:1px solid rgba(248,252,255,.48) !important;
+        box-shadow:
+          0 28px 62px rgba(0,0,0,.39),
+          0 4px 12px rgba(0,0,0,.13),
+          inset 0 1.5px 1px rgba(255,255,255,.86),
+          inset 1.5px 0 2px rgba(255,255,255,.38),
+          inset -1px 0 2px rgba(180,216,255,.18),
+          inset 0 -2.5px 5px rgba(0,0,0,.31),
+          inset 0 0 22px rgba(255,255,255,.075) !important;
+        -webkit-backdrop-filter:blur(4px) saturate(1.72) contrast(1.08) brightness(1.06) !important;
+        backdrop-filter:url(#cometControlLens) blur(2.2px) saturate(1.72) contrast(1.08) brightness(1.06) !important;
+      }
+      #controlCentre::before,
+      #controlCentre::after {
+        content:"";
+        position:absolute;
+        inset:0;
+        border-radius:inherit;
+        pointer-events:none;
+      }
+      #controlCentre::before {
+        z-index:0;
+        background:
+          radial-gradient(125% 78% at 12% -2%,rgba(255,255,255,.30),transparent 55%),
+          linear-gradient(112deg,rgba(255,255,255,.12),transparent 24% 72%,rgba(175,220,255,.10));
+        opacity:.9;
+        mix-blend-mode:screen;
+      }
+      #controlCentre::after {
+        z-index:3;
+        border:1px solid rgba(242,249,255,.24);
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,.54),
+          inset 0 -1px 0 rgba(0,0,0,.12),
+          inset 1px 0 0 rgba(255,255,255,.20),
+          inset -1px 0 0 rgba(175,215,255,.13);
+      }
+      #controlCentre > * {position:relative;z-index:1}
+      #controlCentre .control-centre-heading strong {text-shadow:0 1px 8px rgba(0,0,0,.22)}
+      #controlCentre .control-centre-heading span {color:rgba(245,249,255,.72)}
+      #controlCentre .control-tile {
+        position:relative;
+        overflow:hidden;
+        background:
+          radial-gradient(120% 90% at 15% 0%,rgba(255,255,255,.30),transparent 58%),
+          linear-gradient(140deg,rgba(255,255,255,.20),rgba(255,255,255,.055) 56%,rgba(255,255,255,.14)),
+          rgba(22,37,55,.19) !important;
+        border:1px solid rgba(250,253,255,.47) !important;
+        box-shadow:
+          0 8px 18px rgba(0,0,0,.22),
+          inset 0 1.5px 1px rgba(255,255,255,.82),
+          inset 0 -2px 3px rgba(0,0,0,.25),
+          inset 1px 0 1px rgba(255,255,255,.18) !important;
+        -webkit-backdrop-filter:blur(2px) saturate(1.55);
+        backdrop-filter:blur(2px) saturate(1.55);
+        transition:transform .25s cubic-bezier(.22,1.2,.36,1),background .2s ease,border-color .2s ease;
+      }
+      #controlCentre .control-tile::before {
+        content:"";
+        position:absolute;
+        inset:1px;
+        border-radius:inherit;
+        pointer-events:none;
+        background:linear-gradient(155deg,rgba(255,255,255,.20),transparent 38% 78%,rgba(255,255,255,.07));
+      }
+      #controlCentre .control-tile > * {position:relative;z-index:1}
+      #controlCentre .control-tile.active {
+        background:
+          radial-gradient(120% 90% at 15% 0%,rgba(255,255,255,.34),transparent 58%),
+          linear-gradient(140deg,rgba(119,190,255,.34),rgba(70,139,205,.18) 56%,rgba(255,255,255,.13)),
+          rgba(17,54,88,.20) !important;
+        border-color:rgba(232,246,255,.62) !important;
+        box-shadow:
+          0 8px 19px rgba(0,0,0,.20),
+          inset 0 1.5px 1px rgba(255,255,255,.90),
+          inset 0 -2px 3px rgba(0,0,0,.22),
+          0 0 14px rgba(125,193,255,.10) !important;
+      }
+      #controlCentre .control-tile:hover {transform:translateY(-1px) scale(1.012)}
+      #controlCentre .control-slider {
+        background:
+          linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.045) 58%,rgba(255,255,255,.11)),
+          rgba(18,31,48,.18) !important;
+        border:1px solid rgba(246,251,255,.38);
+        box-shadow:
+          0 6px 15px rgba(0,0,0,.17),
+          inset 0 1.5px 1px rgba(255,255,255,.72),
+          inset 0 -1.5px 3px rgba(0,0,0,.20) !important;
+        -webkit-backdrop-filter:blur(1.5px) saturate(1.5);
+        backdrop-filter:blur(1.5px) saturate(1.5);
+      }
+      #controlCentre .control-slider input {accent-color:#e0f2ff}
+    `;
+    document.head.appendChild(glassStyle);
+
+    const refreshLens=()=>{
+      if(!controlPanel.hidden) updateDisplacementMap();
+    };
     const panelObserver=new MutationObserver(records=>{
       if(records.some(record=>record.attributeName==="hidden")&&!controlPanel.hidden){
-        controlPanel.style.setProperty("--glass-x","18%");
-        controlPanel.style.setProperty("--glass-y","0%");
+        requestAnimationFrame(refreshLens);
       }
     });
     panelObserver.observe(controlPanel,{attributes:true,attributeFilter:["hidden"]});
+    window.addEventListener("resize",()=>requestAnimationFrame(refreshLens));
+    controlPanel.addEventListener("transitionend",()=>requestAnimationFrame(refreshLens));
+    refreshLens();
   }
 
   function resizeAndDraw() {
