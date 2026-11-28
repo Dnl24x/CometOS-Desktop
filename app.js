@@ -517,10 +517,14 @@ function closeStartMenu() {
   startMenuButton.setAttribute("aria-expanded", "false");
   closingPanel.classList.remove("is-open");
   closingPanel.classList.add("is-closing");
-  window.setTimeout(() => {
+  const finishClosing = () => {
     closingPanel.remove();
     startMenuClosing = false;
-  }, 180);
+  };
+  closingPanel.addEventListener("transitionend", event => {
+    if (event.target === closingPanel && event.propertyName === "transform") finishClosing();
+  }, { once: true });
+  window.setTimeout(finishClosing, 420);
 }
 
 function openStartMenu() {
@@ -568,6 +572,8 @@ function openStartMenu() {
     </div>
   `;
   document.body.appendChild(startMenuPanel);
+  // Commit the hidden starting styles before applying the open state.
+  void startMenuPanel.offsetWidth;
   startMenuButton.setAttribute("aria-expanded", "true");
   startMenuPanel.addEventListener("click", event => {
     const item = event.target.closest("[data-start-app], [data-start-action]");
