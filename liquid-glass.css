@@ -969,3 +969,83 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
 .app-window.is-opening {
   animation: cometWindowIn .48s var(--comet-pop) both !important;
 }
+
+
+/* Traffic lights: generous hit targets, crisp dots, and consistent window motion. */
+.window-lights {
+  gap: 3px !important;
+  min-height: 34px;
+  margin-left: -7px;
+}
+.window-lights .window-control {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  flex: 0 0 28px !important;
+  display: grid !important;
+  place-items: center;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: background-color .16s ease, transform .2s cubic-bezier(.2,.85,.25,1) !important;
+}
+.window-lights .window-control::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.16), 0 0 0 1px rgba(255,255,255,.12);
+  transition: transform .18s cubic-bezier(.2,.85,.25,1), filter .18s ease;
+}
+.window-lights .window-close::before { background: #ff6058; }
+.window-lights .window-minimize::before { background: #ffbd2e; }
+.window-lights .window-maximize::before { background: #28c840; }
+.window-lights .window-control:hover::before {
+  transform: scale(1.12);
+  filter: brightness(1.08);
+}
+.window-lights .window-control:active {
+  transform: scale(.92) !important;
+  background: rgba(255,255,255,.10) !important;
+}
+.window-lights .window-control:focus-visible {
+  outline: 2px solid rgba(210,235,255,.8) !important;
+  outline-offset: -1px;
+}
+.app-window {
+  transition:
+    transform .56s cubic-bezier(.2,.85,.25,1),
+    opacity .56s ease,
+    filter .48s ease,
+    border-radius .56s cubic-bezier(.2,.85,.25,1),
+    width .42s cubic-bezier(.2,.85,.25,1),
+    height .42s cubic-bezier(.2,.85,.25,1) !important;
+}
+.app-window.is-closing {
+  opacity: 0;
+  transform: translateY(12px) scale(.94);
+  filter: blur(4px);
+}
+.app-window.is-minimizing {
+  opacity: 0;
+  transform: translate3d(var(--minimize-x, 0px), var(--minimize-y, 0px), 0) scale(.08);
+  filter: blur(2px);
+}
+@media (max-width: 620px) {
+  .window-lights .window-control {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    flex-basis: 32px !important;
+  }
+  .window-lights .window-control::before {
+    width: 15px;
+    height: 15px;
+  }
+}
