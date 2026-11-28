@@ -20,21 +20,12 @@
   const boot = document.createElement("div");
   boot.className = "comet-boot-screen";
   boot.setAttribute("aria-label", "CometOS Desktop startup");
-  boot.innerHTML = '<div class="boot-brand"><span class="boot-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 4 6.1 21.9L60 32l-21.9 6.1L32 60l-6.1-21.9L4 32l21.9-6.1L32 4Z" fill="currentColor"/><path d="m50 5 2.2 6.8L59 14l-6.8 2.2L50 23l-2.2-6.8L41 14l6.8-2.2L50 5Z" fill="currentColor" opacity=".72"/></svg></span><span class="boot-wordmark">CometOS Desktop</span></div><div class="boot-credit"><span>Created by</span><strong>Dnl24x</strong></div><div class="boot-start-hint">Click or press any key to begin</div>';
+  boot.innerHTML = '<div class="boot-brand"><span class="boot-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 4 6.1 21.9L60 32l-21.9 6.1L32 60l-6.1-21.9L4 32l21.9-6.1L32 4Z" fill="currentColor"/><path d="m50 5 2.2 6.8L59 14l-6.8 2.2L50 23l-2.2-6.8L41 14l6.8-2.2L50 5Z" fill="currentColor" opacity=".72"/></svg></span><span class="boot-wordmark">CometOS Desktop</span></div><div class="boot-credit"><span>Created by</span><strong>Dnl24x</strong></div>';
   document.body.appendChild(boot);
 
-  let startupStarted = false;
-  function beginStartup() {
-    if (startupStarted) return;
-    startupStarted = true;
-    document.removeEventListener("pointerdown", beginStartup);
-    document.removeEventListener("keydown", beginStartup);
-    boot.classList.add("boot-started");
-    window.unlockUISounds?.("startup");
-    runStartup();
-  }
-  document.addEventListener("pointerdown", beginStartup);
-  document.addEventListener("keydown", beginStartup);
+  // Boot immediately. Audio is best-effort and never gates the animation.
+  window.playUISound?.("startup");
+  runStartup();
 
   function bytesToBase64(bytes) { return btoa(Array.from(bytes, b => String.fromCharCode(b)).join("")); }
   function base64ToBytes(value) { return Uint8Array.from(atob(value), c => c.charCodeAt(0)); }

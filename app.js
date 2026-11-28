@@ -15,7 +15,7 @@ function playUISound(kind = "click") {
     const context = uiAudioContext;
     const now = context.currentTime;
     const master = context.createGain();
-    master.gain.setValueAtTime(uiSoundVolume * 0.32, now);
+    master.gain.setValueAtTime(uiSoundVolume * (kind === "startup" ? 0.55 : 0.32), now);
     master.connect(context.destination);
     const tone = (wave, from, to, duration, peak, delay = 0) => {
       const oscillator = context.createOscillator();
@@ -53,13 +53,40 @@ function playUISound(kind = "click") {
       source.start(now);
       source.stop(now + duration);
     };
+    const cinematicStartupWhoosh = () => {
+      const duration = 1.34;
+      const length = Math.floor(context.sampleRate * duration);
+      const buffer = context.createBuffer(1, length, context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+      const source = context.createBufferSource();
+      const highpass = context.createBiquadFilter();
+      const lowpass = context.createBiquadFilter();
+      const envelope = context.createGain();
+      source.buffer = buffer;
+      highpass.type = "highpass";
+      highpass.frequency.setValueAtTime(180, now);
+      highpass.frequency.exponentialRampToValueAtTime(1550, now + 0.78);
+      lowpass.type = "lowpass";
+      lowpass.frequency.setValueAtTime(6800, now);
+      lowpass.frequency.exponentialRampToValueAtTime(2400, now + duration);
+      envelope.gain.setValueAtTime(0.0001, now);
+      envelope.gain.linearRampToValueAtTime(0.58, now + 0.52);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      source.connect(highpass);
+      highpass.connect(lowpass);
+      lowpass.connect(envelope);
+      envelope.connect(master);
+      source.start(now);
+      source.stop(now + duration);
+    };
     switch (kind) {
       case "open": tone("sine", 360, 760, 0.2, 0.8); whoosh(0.2, 0.32); break;
       case "close": tone("sine", 720, 340, 0.17, 0.65); whoosh(0.16, 0.2); break;
       case "pop": tone("sine", 280, 620, 0.12, 0.72); break;
       case "toggle": tone("triangle", 480, 760, 0.075, 0.55); break;
       case "notification": tone("sine", 660, 820, 0.13, 0.55); tone("sine", 880, 1040, 0.16, 0.38, 0.12); break;
-      case "startup": tone("sine", 260, 520, 0.48, 0.6); tone("sine", 520, 780, 0.42, 0.42, 0.24); whoosh(0.55, 0.22); break;
+      case "startup": tone("sine", 145, 420, 1.1, 0.34); tone("triangle", 290, 780, 0.92, 0.14, 0.12); tone("sine", 580, 1160, 0.72, 0.07, 0.2); tone("sine", 1500, 900, 0.36, 0.045, 0.62); cinematicStartupWhoosh(); break;
       default: tone("sine", 640, 470, 0.055, 0.38);
     }
     window.setTimeout(() => master.disconnect(), 850);
@@ -68,22 +95,6 @@ function playUISound(kind = "click") {
   }
 }
 
-
-// Unlock audio directly from a real user gesture before playing the boot sound.
-window.unlockUISounds = function(kind = "click") {
-  if (!uiSoundsEnabled || uiSoundVolume <= 0) return;
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-  try {
-    if (!uiAudioContext) uiAudioContext = new AudioContextClass();
-    const resume = uiAudioContext.state === "suspended" ? uiAudioContext.resume() : Promise.resolve();
-    resume.then(() => playUISound(kind)).catch(error => {
-      console.warn("CometOS audio could not be unlocked.", error);
-    });
-  } catch (error) {
-    console.warn("CometOS audio could not be unlocked.", error);
-  }
-};
 
 const toast = $("#toast");
 let toastTimer;
