@@ -831,3 +831,135 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   transition: opacity .38s ease, transform .62s var(--comet-pop),
     box-shadow .35s ease !important;
 }
+
+
+/* CometOS polish: soften the extra hairline rims that made every surface look double-outlined. */
+.glass-panel,
+.glass-card,
+.tray-card,
+.placed-widget,
+.dock-app,
+.desktop-icon {
+  outline: 0 !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.glass-panel {
+  border-color: rgba(225,239,255,.16);
+  box-shadow:
+    0 15px 38px rgba(0,0,0,.20),
+    inset 0 1px 0 rgba(255,255,255,.20),
+    inset 0 -1px 0 rgba(0,0,0,.07) !important;
+}
+.glass-card,
+.tray-card,
+.placed-widget {
+  border-color: rgba(225,239,255,.10) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+
+/* The widget reopen tab is a slim vertical rail, not a horizontal pill. */
+.sidebar-reopen-button {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 42px;
+  min-height: 132px;
+  padding: 13px 9px !important;
+  border-radius: 0 17px 17px 0 !important;
+  letter-spacing: .04em;
+}
+.sidebar-reopen-button > span {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+.widgets-hidden .sidebar-reopen-button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* System menu closes with the same soft spring used when it opens. */
+.comet-system-menu {
+  transform-origin: top left;
+}
+.comet-system-menu.is-closing {
+  animation: cometMenuOut .22s cubic-bezier(.4,0,1,1) both !important;
+  pointer-events: none;
+}
+@keyframes cometMenuOut {
+  to { opacity: 0; transform: translateY(-9px) scale(.94); filter: blur(5px); }
+}
+
+/* macOS-style traffic lights and window lifecycle motion. */
+.app-window-header {
+  grid-template-columns: 1fr auto 1fr;
+}
+.window-lights {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.window-lights .window-control {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 0 0 1px rgba(255,255,255,.10);
+  cursor: pointer;
+  transition: filter .18s ease, transform .2s cubic-bezier(.18,1.35,.42,1) !important;
+}
+.window-close { background: #ff6058; }
+.window-minimize { background: #ffbd2e; }
+.window-maximize { background: #28c840; }
+.window-lights:hover .window-control { filter: brightness(1.08) saturate(1.12); }
+.window-lights .window-control:active { transform: scale(.86); }
+.window-header-spacer { justify-self: end; width: 28px; }
+.app-window {
+  transform-origin: center center;
+  transition:
+    transform .56s cubic-bezier(.2,.85,.25,1),
+    opacity .34s ease,
+    filter .4s ease,
+    border-radius .4s ease,
+    width .42s cubic-bezier(.2,.85,.25,1),
+    height .42s cubic-bezier(.2,.85,.25,1) !important;
+}
+.app-window.is-closing {
+  opacity: 0;
+  transform: translateY(18px) scale(.91);
+  filter: blur(8px);
+}
+.app-window.is-minimizing {
+  opacity: 0;
+  transform: translate3d(var(--minimize-x, 0px), var(--minimize-y, 0px), 0) scale(.075);
+  filter: blur(3px);
+  border-radius: 28px;
+}
+.app-window.is-maximized {
+  position: fixed;
+  inset: 22px;
+  width: auto;
+  min-height: 0;
+  max-height: none;
+  z-index: 2;
+  border-radius: 24px;
+}
+.app-window.is-maximized .app-window-content {
+  max-height: calc(100vh - 92px);
+}
+.app-window-backdrop.is-closing,
+.app-window-backdrop.is-minimizing {
+  opacity: 0;
+  transition: opacity .32s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .comet-system-menu.is-closing { animation-duration: .01ms !important; }
+  .app-window,.app-window-backdrop { transition-duration: .01ms !important; }
+}
