@@ -302,6 +302,13 @@
     const appObserver=new MutationObserver(()=>requestAnimationFrame(installAppWindows));
     appObserver.observe(appWindowBackdrop,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});
   }
+
+  const installStartMenuSurface=()=>{
+    document.querySelectorAll(".start-menu.liquid-surface").forEach(surface=>installOpticalGlass(surface));
+  };
+  const startMenuObserver=new MutationObserver(()=>requestAnimationFrame(installStartMenuSurface));
+  startMenuObserver.observe(document.body,{childList:true,subtree:true});
+  installStartMenuSurface();
   window.addEventListener("comet:glass-power",event=>{
     const next=Number(event.detail);
     glassPower=Number.isFinite(next)?Math.max(0,Math.min(1,next)):glassPower;
@@ -553,6 +560,11 @@
       #settingsBackdrop .settings-modal > * {position:relative;z-index:1}
       #settingsBackdrop .settings-modal > canvas.comet-optical-glass {position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
       .dock > canvas.comet-optical-glass {position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
+      .start-menu > canvas.comet-optical-glass {position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
+      .start-menu {isolation:isolate;overflow:hidden}
+      .start-menu::after {content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.18),inset 1px 0 0 rgba(255,255,255,.10),inset -1px 0 0 rgba(175,215,255,.08)}
+      .start-menu > * {position:relative;z-index:1}
+
       @media (max-width:620px) {
         #appWindowBackdrop {padding:12px}
         #appWindowBackdrop .app-window {width:calc(100vw - 24px) !important;height:calc(100vh - 24px) !important;max-height:calc(100vh - 24px) !important}

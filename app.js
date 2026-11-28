@@ -526,7 +526,7 @@ function closeStartMenu() {
 function openStartMenu() {
   if (startMenuPanel || startMenuClosing) return;
   startMenuPanel = document.createElement("section");
-  startMenuPanel.className = "start-menu glass-panel";
+  startMenuPanel.className = "start-menu glass-panel liquid-surface";
   startMenuPanel.setAttribute("aria-label", "Start Menu");
   startMenuPanel.innerHTML = `
     <div class="start-menu-heading">

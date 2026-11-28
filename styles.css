@@ -1733,3 +1733,110 @@ body.credits-open { overflow: hidden; }
   }
   .start-menu-app { min-height: 82px; }
 }
+
+
+/* Launchpad-style Start Menu: centered, spacious, and clear of the dock. */
+.start-menu {
+  position: fixed;
+  top: 46%;
+  left: 50%;
+  bottom: auto;
+  z-index: 7;
+  width: min(1080px, calc(100vw - 80px));
+  height: min(700px, calc(100vh - 170px));
+  min-height: 430px;
+  padding: clamp(26px, 4vw, 54px);
+  border-radius: 30px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -47%) scale(.965);
+  transform-origin: center center;
+  transition: opacity .24s ease, transform .34s cubic-bezier(.2,.85,.25,1), visibility .24s ease;
+  overflow: hidden;
+  color: #f7faff;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 48%,rgba(255,255,255,.035)),
+    rgba(255,255,255,.035) !important;
+  border: 1px solid rgba(248,252,255,.42) !important;
+  box-shadow:
+    0 28px 80px rgba(0,0,0,.38),
+    inset 0 1px 1px rgba(255,255,255,.56),
+    inset 0 -1px 1px rgba(0,0,0,.18) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.start-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1);
+}
+.start-menu.is-closing {
+  opacity: 0;
+  visibility: visible;
+  transform: translate(-50%, -48%) scale(.98);
+  pointer-events: none;
+}
+.start-menu-heading { margin-bottom: 24px; }
+.start-menu-heading h2 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -.045em; }
+.start-menu-search {
+  max-width: 520px;
+  height: 48px;
+  margin: 0 auto;
+  border-color: rgba(255,255,255,.28);
+  background: rgba(255,255,255,.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+}
+.start-menu-section-title {
+  max-width: 780px;
+  margin: 30px auto 18px;
+  font-size: 13px;
+}
+.start-menu-apps {
+  max-width: 780px;
+  margin: 0 auto;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: clamp(10px, 2vw, 20px);
+}
+.start-menu-app {
+  min-height: 128px;
+  gap: 13px;
+  border-radius: 19px;
+  background: rgba(255,255,255,.045);
+  font-size: 12px;
+}
+.start-menu-app-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  font-size: 27px;
+}
+.start-menu-empty { margin: 30px 0; }
+.start-menu-footer {
+  position: absolute !important;
+  left: clamp(26px, 4vw, 54px);
+  right: clamp(26px, 4vw, 54px);
+  bottom: 22px;
+  margin-top: 0;
+}
+@media (max-width: 900px) {
+  .start-menu-apps { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 560px; }
+  .start-menu-app { min-height: 104px; }
+  .start-menu-app-icon { width: 48px; height: 48px; }
+}
+@media (max-width: 620px) {
+  .start-menu {
+    top: 44%;
+    width: calc(100vw - 24px);
+    height: min(650px, calc(100vh - 130px));
+    min-height: 390px;
+    padding: 20px 16px 64px;
+    border-radius: 24px;
+  }
+  .start-menu-heading { margin-bottom: 18px; }
+  .start-menu-heading h2 { font-size: 25px; }
+  .start-menu-section-title { margin: 22px auto 12px; }
+  .start-menu-apps { gap: 7px; }
+  .start-menu-app { min-height: 88px; gap: 8px; font-size: 10px; }
+  .start-menu-app-icon { width: 42px; height: 42px; border-radius: 13px; font-size: 21px; }
+  .start-menu-footer { left: 16px; right: 16px; bottom: 16px; }
+}
