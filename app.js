@@ -295,7 +295,7 @@ function openApp(name) {
       <form class="browser-form" id="browserForm">
         <h3>Open a website</h3>
         <p>Enter a web address to open it in a new tab.</p>
-        <input id="websiteAddress" type="url" placeholder="https://example.com" required>
+        <input id="websiteAddress" type="text" inputmode="url" autocomplete="url" placeholder="example.com" required>
         <button type="submit">Open website ↗</button>
       </form>`;
     $("#browserForm").addEventListener("submit", event => {
@@ -441,3 +441,35 @@ $("#cometForm").addEventListener("submit", event => {
   showToast(`Comet AI demo: “${prompt}”`);
   input.value = "";
 });
+
+// Persist appearance settings between visits
+const appearanceStorageKey = "cometos.appearance.v1";
+function saveAppearance() {
+  const appearance = {
+    glass: $("#glassSlider").value,
+    reduceMotion: $("#motionToggle").checked,
+    wallpaper: $("#wallpaperSelect").value
+  };
+  try { localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance)); }
+  catch (error) { console.warn("CometOS could not save appearance settings.", error); }
+}
+try {
+  const savedAppearance = JSON.parse(localStorage.getItem(appearanceStorageKey) || "null");
+  if (savedAppearance) {
+    if (Number.isFinite(Number(savedAppearance.glass))) {
+      $("#glassSlider").value = String(Math.max(0, Math.min(100, Number(savedAppearance.glass))));
+      $("#glassSlider").dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    $("#motionToggle").checked = Boolean(savedAppearance.reduceMotion);
+    $("#motionToggle").dispatchEvent(new Event("change", { bubbles: true }));
+    if (["silver", "midnight"].includes(savedAppearance.wallpaper)) {
+      $("#wallpaperSelect").value = savedAppearance.wallpaper;
+      $("#wallpaperSelect").dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+} catch (error) {
+  console.warn("CometOS appearance settings could not be restored.", error);
+}
+$("#glassSlider").addEventListener("input", saveAppearance);
+$("#motionToggle").addEventListener("change", saveAppearance);
+$("#wallpaperSelect").addEventListener("change", saveAppearance);
