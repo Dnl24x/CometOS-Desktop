@@ -367,9 +367,12 @@ editButton.addEventListener("click", () => {
 const appBackdrop = $("#appWindowBackdrop");
 const appTitle = $("#appWindowTitle");
 const appContent = $("#appWindowContent");
+const appWindow = $(".app-window");
 
 function openApp(name) {
   appTitle.textContent = name;
+  appWindow.classList.remove("is-closing", "is-minimizing", "is-maximized");
+  appBackdrop.classList.remove("is-closing", "is-minimizing");
   appBackdrop.hidden = false;
 
   if (name === "Notes") {
@@ -442,25 +445,72 @@ $$("[data-open]").forEach(button => {
   button.addEventListener("click", () => openApp(button.dataset.open));
 });
 
-$("#closeAppWindow").addEventListener("click", () => {
-  appBackdrop.hidden = true;
+let appWindowBusy = false;
+function dismissAppWindow(mode = "close") {
+  if (appBackdrop.hidden || appWindowBusy) return;
+  appWindowBusy = true;
+  appWindow.classList.remove("is-maximized", "is-closing", "is-minimizing");
+  appBackdrop.classList.remove("is-closing", "is-minimizing");
+
+  if (mode === "minimize") {
+    const windowRect = appWindow.getBoundingClientRect();
+    const dockRect = $(".dock-area").getBoundingClientRect();
+    const dx = dockRect.left + dockRect.width / 2 - (windowRect.left + windowRect.width / 2);
+    const dy = dockRect.top + dockRect.height / 2 - (windowRect.top + windowRect.height / 2);
+    appWindow.style.setProperty("--minimize-x", `${dx}px`);
+    appWindow.style.setProperty("--minimize-y", `${dy}px`);
+    appWindow.classList.add("is-minimizing");
+    appBackdrop.classList.add("is-minimizing");
+  } else {
+    appWindow.classList.add("is-closing");
+    appBackdrop.classList.add("is-closing");
+  }
+
+  window.setTimeout(() => {
+    appBackdrop.hidden = true;
+    appWindow.classList.remove("is-closing", "is-minimizing");
+    appBackdrop.classList.remove("is-closing", "is-minimizing");
+    appWindow.style.removeProperty("--minimize-x");
+    appWindow.style.removeProperty("--minimize-y");
+    appWindowBusy = false;
+  }, mode === "minimize" ? 560 : 300);
+}
+
+$(".window-lights").addEventListener("click", event => {
+  const control = event.target.closest("[data-window-action]");
+  if (!control) return;
+  const action = control.dataset.windowAction;
+  if (action === "close") dismissAppWindow("close");
+  if (action === "minimize") dismissAppWindow("minimize");
+  if (action === "maximize") appWindow.classList.toggle("is-maximized");
 });
 
 appBackdrop.addEventListener("click", event => {
-  if (event.target === appBackdrop) appBackdrop.hidden = true;
+  if (event.target === appBackdrop) dismissAppWindow("close");
 });
 
 // CometOS system menu
 const brandButton = $("#brandButton");
 
 let systemMenu = null;
+let systemMenuClosing = false;
+function closeSystemMenu() {
+  if (!systemMenu || systemMenuClosing) return;
+  systemMenuClosing = true;
+  const closingMenu = systemMenu;
+  systemMenu = null;
+  closingMenu.classList.add("is-closing");
+  window.setTimeout(() => {
+    closingMenu.remove();
+    systemMenuClosing = false;
+  }, 220);
+}
 
 brandButton.addEventListener("click", event => {
   event.stopPropagation();
 
   if (systemMenu) {
-    systemMenu.remove();
-    systemMenu = null;
+    closeSystemMenu();
     return;
   }
 
@@ -503,22 +553,19 @@ brandButton.addEventListener("click", event => {
       document.body.classList.add("shutdown-screen");
     }
 
-    systemMenu.remove();
-    systemMenu = null;
+    closeSystemMenu();
   });
 });
 
 document.addEventListener("click", event => {
-  if (systemMenu && !systemMenu.contains(event.target)) {
-    systemMenu.remove();
-    systemMenu = null;
-  }
+  if (systemMenu && !systemMenu.contains(event.target)) closeSystemMenu();
 });
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
-    appBackdrop.hidden = true;
+    dismissAppWindow("close");
     $("#settingsBackdrop").hidden = true;
+    closeSystemMenu();
   }
 });
 
