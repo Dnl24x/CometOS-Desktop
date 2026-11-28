@@ -1,49 +1,53 @@
-/* CometOS Liquid Glass refresh */
+/* CometOS — refined Liquid Glass material system
+   Keep the wallpaper visible. Glass comes from light, depth and refraction,
+   not from covering every surface in white. */
+
 :root {
-  --glass-blur: 24px;
-  --glass-saturation: 190%;
-  --glass-rim: rgba(255,255,255,.42);
-  --glass-shadow: rgba(4,10,24,.28);
-  --glass-tint: 205,220,245;
-  --glass-power: .72;
-  --glass-surface: rgba(225,238,255,.105);
-  --glass-edge: rgba(255,255,255,.58);
-  --glass-glow: rgba(190,220,255,.22);
+  --glass-blur: 14px;
+  --glass-saturation: 165%;
+  --glass-rim: rgba(255,255,255,.24);
+  --glass-shadow: rgba(0,0,0,.22);
+  --glass-tint: 210,225,245;
+  --glass-power: .64;
+  --glass-surface: rgba(18,24,36,.075);
+  --glass-edge: rgba(255,255,255,.38);
+  --glass-glow: rgba(190,215,255,.12);
 }
 
 body {
-  background: #151b2b;
   letter-spacing: -.012em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 #wallpaperCanvas {
-  filter: saturate(1.12) contrast(1.04);
+  filter: saturate(1.08) contrast(1.035);
 }
 
 .vignette {
   background:
-    radial-gradient(ellipse at 50% 42%, transparent 22%, rgba(4,8,18,.18) 100%),
-    linear-gradient(180deg, rgba(255,255,255,.055), transparent 24%, rgba(2,7,18,.12));
+    radial-gradient(ellipse at 50% 42%, transparent 32%, rgba(4,8,18,.16) 100%),
+    linear-gradient(180deg, rgba(255,255,255,.018), transparent 28%, rgba(2,7,18,.075));
 }
 
+/* Large floating surfaces: clear, slightly smoked glass. */
 .glass-panel:not(.dock) {
   isolation: isolate;
   background:
-    radial-gradient(140% 120% at 8% -4%, rgba(255,255,255,.28), transparent 48%),
-    radial-gradient(100% 90% at 100% 100%, rgba(150,190,255,.09), transparent 58%),
-    linear-gradient(145deg, rgba(255,255,255,.115), rgba(255,255,255,.025) 48%, rgba(205,225,255,.065)),
-    rgba(var(--glass-tint),.055);
-  border: 1px solid var(--glass-rim);
+    linear-gradient(145deg,
+      rgba(255,255,255,.085) 0%,
+      rgba(255,255,255,.018) 42%,
+      rgba(185,205,235,.035) 100%),
+    rgba(16,22,34,.075);
+  border: 1px solid rgba(255,255,255,.24);
   box-shadow:
-    0 24px 64px rgba(0,0,0,.24),
-    0 4px 14px rgba(0,0,0,.12),
-    inset 0 1.5px 1px rgba(255,255,255,.68),
-    inset 1px 0 1px rgba(255,255,255,.20),
-    inset 0 -1px 1px rgba(0,0,0,.16);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation)) contrast(1.06);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation)) contrast(1.06);
+    0 18px 48px rgba(0,0,0,.18),
+    0 2px 8px rgba(0,0,0,.08),
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 1px 0 0 rgba(255,255,255,.10),
+    inset 0 -1px 0 rgba(0,0,0,.10);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation)) contrast(1.08);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation)) contrast(1.08);
 }
 
 .glass-panel:not(.dock)::before {
@@ -54,64 +58,80 @@ body {
   border-radius: inherit;
   pointer-events: none;
   background:
-    linear-gradient(118deg, rgba(255,255,255,.20), transparent 25%, transparent 68%, rgba(190,215,255,.08)),
-    linear-gradient(180deg, rgba(255,255,255,.12), transparent 22%);
-  opacity: .8;
+    linear-gradient(112deg,
+      rgba(255,255,255,.13),
+      transparent 19%,
+      transparent 72%,
+      rgba(190,215,255,.045)),
+    linear-gradient(180deg, rgba(255,255,255,.075), transparent 18%);
+  opacity: .72;
 }
 
+/* Small surfaces should read as thinner glass than the large panels. */
 .glass-card,
 .clock-widget,
 .tray-card,
 .placed-widget,
 .comet-search,
 .dock-app {
-  border-color: rgba(255,255,255,.34);
+  border: 1px solid rgba(255,255,255,.22);
   background:
-    radial-gradient(130% 120% at 10% 0%, rgba(255,255,255,.23), transparent 52%),
-    linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.025) 60%, rgba(190,215,255,.06)),
-    rgba(210,225,245,.035);
+    linear-gradient(145deg,
+      rgba(255,255,255,.075),
+      rgba(255,255,255,.012) 58%,
+      rgba(190,215,255,.035)),
+    rgba(18,24,36,.045);
   box-shadow:
-    0 10px 26px rgba(0,0,0,.14),
-    inset 0 1px 1px rgba(255,255,255,.58),
-    inset 0 -1px 1px rgba(255,255,255,.08);
-  -webkit-backdrop-filter: blur(18px) saturate(185%);
-  backdrop-filter: blur(18px) saturate(185%);
+    0 8px 22px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.34),
+    inset 0 -1px 0 rgba(0,0,0,.08);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
 }
 
 .topbar { gap: 16px; }
 .top-island {
   min-height: 44px;
-  border-color: rgba(255,255,255,.43);
+  border: 1px solid rgba(255,255,255,.30);
   background:
-    radial-gradient(120% 160% at 15% 0%, rgba(255,255,255,.30), transparent 60%),
-    linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.035));
-  box-shadow: 0 10px 30px rgba(0,0,0,.17), inset 0 1px 1px rgba(255,255,255,.68), inset 0 -1px rgba(255,255,255,.09);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
-  backdrop-filter: blur(20px) saturate(190%);
+    linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.018)),
+    rgba(12,18,29,.12);
+  box-shadow:
+    0 8px 24px rgba(0,0,0,.16),
+    inset 0 1px 0 rgba(255,255,255,.48),
+    inset 0 -1px 0 rgba(0,0,0,.08);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
 }
-.brand-island { border-color: rgba(255,255,255,.48); }
-.comet-mark { filter: drop-shadow(0 0 8px rgba(210,235,255,.85)); }
+.brand-island { border-color: rgba(255,255,255,.34); }
+.comet-mark { filter: drop-shadow(0 0 6px rgba(210,235,255,.55)); }
 
 .widget-sidebar {
   border-radius: 28px;
   background:
-    radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.19), transparent 68%),
-    linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.025)),
-    rgba(190,210,240,.045);
+    linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.012)),
+    rgba(13,19,30,.075);
 }
+
 .sidebar-heading h2 { letter-spacing: -.055em; }
+
 .clock-widget {
   border-radius: 23px;
   background:
-    radial-gradient(circle at 32% 12%, rgba(255,255,255,.22), transparent 58%),
-    linear-gradient(145deg, rgba(255,255,255,.085), rgba(255,255,255,.018));
+    radial-gradient(circle at 32% 12%, rgba(255,255,255,.12), transparent 58%),
+    linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.008)),
+    rgba(14,20,31,.055);
 }
+
 .analog-clock {
-  border-color: rgba(255,255,255,.72);
+  border-color: rgba(255,255,255,.54);
   background:
-    radial-gradient(circle at 32% 22%, rgba(255,255,255,.40), transparent 56%),
-    linear-gradient(145deg, rgba(255,255,255,.18), rgba(20,30,50,.16));
-  box-shadow: 0 12px 28px rgba(0,0,0,.22), inset 0 1px 2px rgba(255,255,255,.9), inset 0 -4px 10px rgba(0,0,0,.2);
+    radial-gradient(circle at 32% 22%, rgba(255,255,255,.18), transparent 56%),
+    linear-gradient(145deg, rgba(255,255,255,.075), rgba(12,18,28,.20));
+  box-shadow:
+    0 10px 24px rgba(0,0,0,.18),
+    inset 0 1px 2px rgba(255,255,255,.62),
+    inset 0 -4px 10px rgba(0,0,0,.18);
 }
 
 .tray-card {
@@ -121,27 +141,31 @@ body {
 }
 .tray-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255,255,255,.62);
-  box-shadow: 0 13px 28px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.68);
+  border-color: rgba(255,255,255,.44);
+  box-shadow: 0 12px 26px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.48);
 }
 .editing .tray-card { animation: none; }
 
 .workspace {
-  border: 1px solid rgba(255,255,255,.22);
-  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
-  box-shadow: inset 0 1px rgba(255,255,255,.16), 0 20px 55px rgba(0,0,0,.12);
+  border: 1px solid rgba(255,255,255,.17);
+  background: linear-gradient(145deg, rgba(255,255,255,.018), rgba(255,255,255,.004));
+  box-shadow: inset 0 1px rgba(255,255,255,.11), 0 20px 55px rgba(0,0,0,.10);
 }
+
 .welcome-block h1 {
-  color: rgba(255,255,255,.94);
-  text-shadow: 0 4px 34px rgba(255,255,255,.28), 0 12px 40px rgba(0,0,0,.2);
+  color: rgba(255,255,255,.96);
+  text-shadow: 0 4px 30px rgba(255,255,255,.16), 0 12px 38px rgba(0,0,0,.20);
   letter-spacing: -.085em;
 }
-.welcome-kicker { color: rgba(255,255,255,.78); }
+.welcome-kicker { color: rgba(255,255,255,.76); }
 .welcome-subtitle { color: rgba(255,255,255,.86); }
+
 .day-label {
-  border-color: rgba(255,255,255,.46);
-  background: linear-gradient(145deg, rgba(255,255,255,.20), rgba(255,255,255,.045));
-  box-shadow: 0 8px 24px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.72);
+  border-color: rgba(255,255,255,.30);
+  background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.012)), rgba(15,20,30,.07);
+  box-shadow: 0 7px 20px rgba(0,0,0,.12), inset 0 1px rgba(255,255,255,.42);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
 }
 
 .desktop-icon {
@@ -150,50 +174,80 @@ body {
 }
 .desktop-icon:hover {
   transform: translateY(-2px);
-  border-color: rgba(255,255,255,.36);
-  background: rgba(255,255,255,.14);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  border-color: rgba(255,255,255,.28);
+  background: rgba(18,24,36,.12);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
+/* Dock: one continuous, thin glass lens rather than a white slab. */
 .dock-area { width: min(790px, calc(100% - 52px)) !important; bottom: 28px !important; }
+.dock {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 .dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
   background:
-    radial-gradient(ellipse at 18% 0%, rgba(255,255,255,.37), transparent 58%),
-    radial-gradient(ellipse at 85% 100%, rgba(145,190,255,.16), transparent 62%),
-    linear-gradient(145deg, rgba(255,255,255,.20), rgba(255,255,255,.055) 48%, rgba(215,230,255,.105));
-  border-color: rgba(255,255,255,.48);
-  -webkit-backdrop-filter: blur(30px) saturate(210%) contrast(1.08);
-  backdrop-filter: blur(30px) saturate(210%) contrast(1.08);
-  box-shadow: 0 24px 60px rgba(0,0,0,.28), 0 4px 14px rgba(0,0,0,.12), inset 0 1.5px 1px rgba(255,255,255,.78), inset 0 -1px rgba(255,255,255,.15);
+    linear-gradient(145deg,
+      rgba(255,255,255,.12),
+      rgba(255,255,255,.025) 42%,
+      rgba(175,205,255,.055)),
+    rgba(12,18,30,.12);
+  border: 1px solid rgba(255,255,255,.30);
+  -webkit-backdrop-filter: blur(22px) saturate(175%) contrast(1.08);
+  backdrop-filter: blur(22px) saturate(175%) contrast(1.08);
+  box-shadow:
+    0 20px 48px rgba(0,0,0,.22),
+    0 3px 10px rgba(0,0,0,.10),
+    inset 0 1.5px 0 rgba(255,255,255,.52),
+    inset 0 -1px 0 rgba(0,0,0,.10);
 }
 .dock::after {
-  background: linear-gradient(112deg, transparent 8%, rgba(255,255,255,.17) 26%, transparent 44%, transparent 72%, rgba(255,255,255,.08));
-  opacity: .9;
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 10%, rgba(255,255,255,.10) 26%, transparent 43%, transparent 76%, rgba(255,255,255,.035));
+  opacity: .8;
 }
+.dock > * { position: relative; z-index: 3; }
 .dock-app {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  border-color: rgba(255,255,255,.46);
+  border-color: rgba(255,255,255,.32);
   background:
-    radial-gradient(circle at 30% 12%, rgba(255,255,255,.42), transparent 58%),
-    linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.055));
-  box-shadow: 0 9px 20px rgba(0,0,0,.19), inset 0 1px 1px rgba(255,255,255,.78), inset 0 -1px rgba(0,0,0,.12);
+    radial-gradient(circle at 30% 8%, rgba(255,255,255,.16), transparent 58%),
+    linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.012)),
+    rgba(15,21,32,.08);
+  box-shadow: 0 8px 18px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.52), inset 0 -1px rgba(0,0,0,.10);
 }
-.dock-app svg { filter: drop-shadow(0 1px 5px rgba(255,255,255,.22)); }
-.dock-app:hover { transform: translateY(-8px) scale(1.1); }
+.dock-app svg { filter: drop-shadow(0 1px 4px rgba(255,255,255,.16)); }
+.dock-app:hover { transform: translateY(-7px) scale(1.08); }
 
 .comet-search {
   height: 46px;
   border-radius: 999px;
   background:
-    radial-gradient(120% 140% at 10% 0%, rgba(255,255,255,.25), transparent 55%),
-    linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.035));
+    linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.015)),
+    rgba(13,20,32,.09);
 }
 .comet-search:focus-within {
-  border-color: rgba(255,255,255,.68);
-  box-shadow: 0 0 0 3px rgba(190,220,255,.10), inset 0 1px rgba(255,255,255,.7);
+  border-color: rgba(255,255,255,.48);
+  box-shadow: 0 0 0 3px rgba(190,220,255,.08), inset 0 1px rgba(255,255,255,.48);
 }
 
 .settings-modal,
@@ -201,48 +255,45 @@ body {
 .comet-system-menu {
   border-radius: 26px;
   background:
-    radial-gradient(120% 100% at 10% 0%, rgba(255,255,255,.23), transparent 60%),
-    linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.035)),
-    rgba(28,38,58,.58);
+    linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.018)),
+    rgba(15,22,35,.78);
+  box-shadow: 0 30px 84px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.42);
 }
-.app-window { box-shadow: 0 32px 90px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.64); }
-.app-window-header { background: rgba(255,255,255,.065); }
+.app-window-header { background: rgba(255,255,255,.035); }
 .app-window-header > button:hover,
-.close-settings:hover { background: rgba(255,255,255,.25); }
-.setting-row { border-color: rgba(255,255,255,.18); }
+.close-settings:hover { background: rgba(255,255,255,.16); }
+.setting-row { border-color: rgba(255,255,255,.15); }
 .setting-row input[type="checkbox"] { accent-color: #dcecff; }
-.setting-row input[type="range"] { accent-color: #f2f7ff; }
-.setting-row select { background: rgba(20,28,43,.82); }
-.comet-system-menu { box-shadow: 0 22px 58px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.65); }
+.setting-row input[type="range"] { accent-color: #dcecff; }
+.setting-row select { background: rgba(12,18,29,.88); }
 .comet-system-menu button { transition: background .18s ease, transform .18s ease; }
-.comet-system-menu button:hover { background: rgba(255,255,255,.17); transform: translateX(2px); }
+.comet-system-menu button:hover { background: rgba(255,255,255,.12); transform: translateX(2px); }
 
 .toast {
-  border-color: rgba(255,255,255,.48);
-  background: rgba(30,40,58,.68);
-  box-shadow: 0 16px 42px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.42);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
+  border-color: rgba(255,255,255,.30);
+  background: rgba(16,23,36,.72);
+  box-shadow: 0 16px 42px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.34);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
 }
 
 button, select, input { -webkit-tap-highlight-color: transparent; }
 button { transition-timing-function: cubic-bezier(.2,.8,.2,1); }
-button:active { filter: brightness(1.08); }
+button:active { filter: brightness(1.06); }
 button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 2px solid rgba(225,240,255,.95);
+  outline: 2px solid rgba(225,240,255,.92);
   outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgba(180,215,255,.12);
+  box-shadow: 0 0 0 5px rgba(180,215,255,.10);
 }
 
 body.midnight {
   --glass-tint: 95,115,155;
-  --glass-surface: rgba(20,30,52,.26);
+  --glass-surface: rgba(20,30,52,.24);
 }
 body.midnight .glass-panel:not(.dock) {
   background:
-    radial-gradient(140% 120% at 8% -4%, rgba(205,225,255,.18), transparent 48%),
-    linear-gradient(145deg, rgba(130,155,205,.12), rgba(25,35,58,.16) 55%, rgba(110,140,200,.09)),
-    rgba(14,22,40,.22);
+    linear-gradient(145deg, rgba(190,215,255,.085), rgba(25,35,58,.055) 55%, rgba(110,140,200,.045)),
+    rgba(8,14,27,.22);
 }
 body.reduce-motion .dock-app:hover,
 body.reduce-motion .tray-card:hover,
@@ -254,7 +305,10 @@ body.reduce-motion .desktop-icon:hover { transform: none; }
 @media (max-width: 620px) {
   .top-island { min-height: 38px; }
   .dock-area { bottom: 12px !important; width: calc(100% - 20px) !important; }
-  .dock::before { -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%); }
+  .dock::before {
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+  }
   .dock-app { width: 42px; height: 44px; border-radius: 14px; }
   .welcome-block h1 { font-size: clamp(48px, 14vw, 72px); }
 }
