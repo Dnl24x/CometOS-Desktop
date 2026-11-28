@@ -1156,3 +1156,34 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   .app-window.is-closing,
   .app-window.is-maximized { transition-duration: .01ms !important; }
 }
+
+
+/* Full-screen is a real layout morph: the backdrop stretches around the window
+   so it can grow and return smoothly without switching positioning modes. */
+.app-window {
+  height: min(480px, 78vh) !important;
+  display: flex;
+  flex-direction: column;
+}
+.app-window-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
+}
+.app-window-backdrop.is-maximized {
+  padding: 22px !important;
+  place-items: stretch !important;
+}
+.app-window.is-maximized {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border-radius: 24px !important;
+  transition:
+    width .42s cubic-bezier(.2,.82,.2,1),
+    height .42s cubic-bezier(.2,.82,.2,1),
+    border-radius .42s cubic-bezier(.2,.82,.2,1) !important;
+}
