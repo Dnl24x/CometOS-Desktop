@@ -725,3 +725,109 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
     max-width: 42px !important;
   }
 }
+
+/* Final refinement: preserve full-size dock icons while the AI section folds away. */
+.dock-area:has(.comet-search.comet-collapsed) {
+  width: max-content !important;
+  max-width: calc(100% - 24px) !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock {
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  transform: none !important;
+  gap: 9px !important;
+  padding: 9px 12px !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-apps {
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-apps .dock-app {
+  width: 54px !important;
+  height: 54px !important;
+  min-width: 54px !important;
+  flex: 0 0 54px !important;
+  transform: none;
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-bin {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  flex: 0 0 48px !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .dock-divider {
+  flex: 0 0 1px !important;
+}
+.dock-area:has(.comet-search.comet-collapsed) .comet-search {
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+}
+@media (max-width: 850px) {
+  .dock-area:has(.comet-search.comet-collapsed) .dock-apps .dock-app {
+    width: 54px !important;
+    height: 54px !important;
+    min-width: 54px !important;
+    flex-basis: 54px !important;
+  }
+}
+@media (max-width: 620px) {
+  .dock-area:has(.comet-search.comet-collapsed) .dock-apps .dock-app {
+    width: 40px !important;
+    height: 42px !important;
+    min-width: 40px !important;
+    flex-basis: 40px !important;
+  }
+}
+
+/* Sidebar: transitions must own transform/opacity; the entrance animation must not
+   hold those properties and cancel the close/reopen transition. */
+.widget-sidebar {
+  animation: none !important;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  transform: translateX(0) scale(1);
+  opacity: 1;
+  transition:
+    width .62s var(--comet-layout-spring),
+    min-width .62s var(--comet-layout-spring),
+    padding .62s var(--comet-layout-spring),
+    margin .62s var(--comet-layout-spring),
+    opacity .42s ease,
+    transform .62s var(--comet-layout-spring),
+    filter .42s ease,
+    border-color .42s ease,
+    background-color .42s ease,
+    box-shadow .42s ease !important;
+  will-change: width, min-width, opacity, transform;
+}
+.widgets-hidden .widget-sidebar {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  border-color: transparent !important;
+  opacity: 0 !important;
+  transform: translateX(-28px) scale(.96) !important;
+  filter: blur(8px) !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+.desktop-shell {
+  transition:
+    grid-template-columns .68s var(--comet-layout-spring),
+    gap .68s var(--comet-layout-spring) !important;
+}
+.widgets-hidden .desktop-shell {
+  grid-template-columns: 0 minmax(0,1fr) !important;
+  gap: 0 !important;
+}
+.sidebar-reopen-button {
+  transition: opacity .38s ease, transform .62s var(--comet-pop),
+    box-shadow .35s ease !important;
+}
