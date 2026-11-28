@@ -17,11 +17,14 @@
   <div class="vignette" aria-hidden="true"></div>
 
   <header class="topbar">
-    <button class="top-island brand-island glass-panel liquid-surface" id="brandButton" type="button">
-      <span class="comet-mark" aria-hidden="true">✦</span>
-      <span>CometOS</span>
-      <span class="tiny-chevron" aria-hidden="true">⌄</span>
-    </button>
+    <div class="top-cluster">
+      <button class="top-island brand-island glass-panel liquid-surface" id="brandButton" type="button">
+        <span class="comet-mark" aria-hidden="true">✦</span>
+        <span>CometOS</span>
+        <span class="tiny-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <button class="top-action edit-top-action" id="editButton" type="button" aria-pressed="false">Edit</button>
+    </div>
 
     <div class="top-island date-island glass-panel liquid-surface">
       <span class="status-dot" aria-hidden="true"></span>
@@ -30,11 +33,14 @@
       <span id="topTime">12:00</span>
     </div>
 
-    <div class="top-island controls-island glass-panel liquid-surface">
-      <span class="connection-icon" title="Connected">◉</span>
-      <span class="volume-icon" title="Sound">◖</span>
-      <button class="top-action" id="editButton" type="button" aria-pressed="false">Edit</button>
-      <button class="top-action settings-action" id="openSettings" type="button" aria-label="Open settings" title="Settings">⚙</button>
+    <div class="top-cluster top-right-cluster">
+      <button class="top-island control-trigger glass-panel liquid-surface" id="wifiButton" type="button" aria-pressed="true" title="Wi-Fi">
+        <span class="wifi-symbol" aria-hidden="true">⌁</span><span id="wifiStatus">Wi-Fi</span>
+      </button>
+      <button class="top-island control-trigger glass-panel liquid-surface" id="controlCentreButton" type="button" aria-expanded="false" aria-controls="controlCentre">
+        <span aria-hidden="true">☷</span><span>Control Centre</span>
+      </button>
+      <button class="top-island settings-island glass-panel liquid-surface" id="openSettings" type="button" aria-label="Open settings" title="Settings">⚙</button>
     </div>
   </header>
 
@@ -45,7 +51,7 @@
           <span class="eyebrow">YOUR SPACE</span>
           <h2>Widgets</h2>
         </div>
-        <span class="live-indicator" title="Live clock"></span>
+        <button class="sidebar-hide-button" id="hideWidgetsButton" type="button" aria-label="Hide widgets" title="Hide widgets">‹</button>
       </div>
 
       <section class="clock-widget">
@@ -123,7 +129,7 @@
           <span>Files</span>
         </button>
 
-        <button class="desktop-icon recycle-icon" id="recycleBin" type="button" aria-label="Recycling bin">
+        <button class="desktop-icon recycle-icon" id="recycleBin" type="button" aria-label="Open Recycling Bin">
           <span class="bin-icon" aria-hidden="true">
             <svg viewBox="0 0 48 56">
               <path d="M11 13h26l-2 36H13z" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>
@@ -164,12 +170,17 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0-18"/></svg>
       </button>
     </div>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button class="dock-app dock-bin" id="dockBinButton" type="button" title="Recycling Bin" aria-label="Open Recycling Bin">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/></svg>
+    </button>
 
-      <form class="comet-search" id="cometForm">
-  <span class="search-star" aria-hidden="true">-</span>
-  <input id="cometInput" type="text" placeholder="Ask Comet AI" autocomplete="off">
-  <button type="submit" aria-label="Send prompt">↗</button>
-</form>
+    <form class="comet-search" id="cometForm">
+      <span class="search-star" aria-hidden="true">✦</span>
+      <input id="cometInput" type="text" placeholder="Ask Comet AI" autocomplete="off">
+      <button class="comet-collapse-button" id="collapseCometButton" type="button" aria-label="Collapse Comet AI" title="Collapse">−</button>
+      <button type="submit" aria-label="Send prompt">↗</button>
+    </form>
 </nav>
 
 <div class="home-indicator"></div>
@@ -177,6 +188,16 @@
 </section>
 </main>
 
+  <div class="control-centre glass-panel" id="controlCentre" hidden>
+    <div class="control-centre-heading"><strong>Control Centre</strong><span>CometOS</span></div>
+    <div class="control-tiles">
+      <button class="control-tile active" id="controlWifiToggle" type="button" aria-pressed="true"><span>⌁</span><strong>Wi-Fi</strong><small id="controlWifiLabel">Connected</small></button>
+      <button class="control-tile active" id="bluetoothToggle" type="button" aria-pressed="true"><span>ᛒ</span><strong>Bluetooth</strong><small id="bluetoothLabel">On</small></button>
+    </div>
+    <label class="control-slider"><span>☼ <b>Brightness</b></span><input id="brightnessSlider" type="range" min="35" max="100" value="100"></label>
+    <label class="control-slider"><span>◖ <b>Sound</b></span><input id="soundSlider" type="range" min="0" max="100" value="72"></label>
+  </div>
+  <button class="sidebar-reopen-button" id="showWidgetsButton" type="button" aria-label="Show widgets" title="Show widgets">› <span>Widgets</span></button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="modal-backdrop" id="settingsBackdrop" hidden>
