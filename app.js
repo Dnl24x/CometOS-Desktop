@@ -302,7 +302,13 @@ function openApp(name) {
       event.preventDefault();
       let address = $("#websiteAddress").value.trim();
       if (!/^https?:\/\//i.test(address)) address = `https://${address}`;
-      window.open(address, "_blank", "noopener,noreferrer");
+      try {
+        const parsed = new URL(address);
+        if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Unsupported address");
+        window.open(parsed.href, "_blank", "noopener,noreferrer");
+      } catch {
+        showToast("Enter a valid website address.");
+      }
     });
   } else {
     appContent.innerHTML = `
