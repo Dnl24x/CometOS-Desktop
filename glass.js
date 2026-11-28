@@ -117,6 +117,7 @@
   const wallpaperSource = document.getElementById("wallpaperCanvas");
   const controlPanel = document.getElementById("controlCentre");
   const opticalSurfaces = new Map();
+  const opticalInstallations = new WeakSet();
   let glassPower = 0.64;
   const glassVertexSource = `#version 300 es
     out vec2 uv;
@@ -204,7 +205,10 @@
   }
 
   function installOpticalGlass(surface, watchTarget=surface) {
-    if(!surface||opticalSurfaces.has(surface)) return opticalSurfaces.get(surface);
+    if(!surface||opticalInstallations.has(surface)) return opticalSurfaces.get(surface);
+    // Mark before inserting the canvas: the body observer also sees that insertion.
+    // Failed WebGL setup must not trigger an endless retry/insertion loop.
+    opticalInstallations.add(surface);
     const layer=document.createElement("canvas");
     layer.className="comet-optical-glass";
     layer.setAttribute("aria-hidden","true");
@@ -316,6 +320,10 @@
   });
   const glassStyle=document.createElement("style");
     glassStyle.textContent=`
+      .start-menu { isolation:isolate; }
+      .start-menu > canvas.comet-optical-glass {
+        position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;pointer-events:none;
+      }
       #controlCentre {
         isolation:isolate;
         overflow:hidden;
