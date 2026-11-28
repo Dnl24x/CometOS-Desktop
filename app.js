@@ -451,7 +451,7 @@ let appWindowBusy = false;
 function dismissAppWindow(mode = "close") {
   if (appBackdrop.hidden || appWindowBusy) return;
   appWindowBusy = true;
-  appWindow.classList.remove("is-maximized", "is-closing", "is-minimizing");
+  appWindow.classList.remove("is-maximized", "is-opening", "is-closing", "is-minimizing");
   appBackdrop.classList.remove("is-closing", "is-minimizing");
 
   if (mode === "minimize") {
@@ -475,7 +475,7 @@ function dismissAppWindow(mode = "close") {
     appWindow.style.removeProperty("--minimize-x");
     appWindow.style.removeProperty("--minimize-y");
     appWindowBusy = false;
-  }, mode === "minimize" ? 560 : 300);
+  }, mode === "minimize" ? 560 : 560);
 }
 
 $(".window-lights").addEventListener("click", event => {
