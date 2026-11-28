@@ -15,7 +15,7 @@
 <body>
 <div class="label">CometOS · Optical glass test</div>
 <canvas id="lens"></canvas>
-<div class="hint">A sharp diagonal passes behind a clear rounded lens.</div>
+<div class="hint">Sharp lines and geometry reveal edge-only refraction.</div>
 <script>
 (() => {
   const canvas=document.getElementById("lens");
@@ -33,45 +33,52 @@
   in vec2 uv;
   out vec4 outColor;
   uniform vec2 resolution;
-  uniform float time;
   float roundedBox(vec2 p,vec2 halfSize,float radius){
     vec2 q=abs(p)-halfSize+radius;
     return length(max(q,0.0))+min(max(q.x,q.y),0.0)-radius;
   }
   vec3 scene(vec2 p){
-    vec3 base=mix(vec3(.012,.035,.075),vec3(.035,.17,.27),p.y);
+    vec3 base=mix(vec3(.018,.035,.065),vec3(.055,.19,.27),smoothstep(0.0,1.0,p.y));
+    float gridX=abs(fract(p.x*12.0)-.5);
+    float gridY=abs(fract(p.y*8.0)-.5);
+    float grid=min(gridX,gridY);
+    float gridLine=1.0-smoothstep(.008,.018,grid);
+    base+=vec3(.035,.075,.095)*gridLine;
+
     float diagonal=p.x*.82+p.y*.42;
-    float stripe=exp(-pow((diagonal-.54)*95.0,2.0));
-    float stripe2=exp(-pow((diagonal-.72)*34.0,2.0));
-    base=mix(base,vec3(.84,.94,1.0),stripe*.92);
-    base=mix(base,vec3(.12,.68,.88),stripe2*.72);
-    float glow=exp(-distance(p,vec2(.18,.8))*3.0);
-    base+=vec3(.025,.16,.24)*glow;
+    float aa=max(fwidth(diagonal)*1.2,.0007);
+    float whiteLine=1.0-smoothstep(.006-aa,.006+aa,abs(diagonal-.54));
+    float cyanLine=1.0-smoothstep(.003-aa,.003+aa,abs(diagonal-.69));
+    base=mix(base,vec3(.96,.99,1.0),whiteLine);
+    base=mix(base,vec3(.12,.82,1.0),cyanLine);
+
+    float vertical=1.0-smoothstep(.0015,.0035,abs(p.x-.78));
+    float horizontal=1.0-smoothstep(.0015,.0035,abs(p.y-.28));
+    base=mix(base,vec3(.95,.55,.24),vertical*.8);
+    base=mix(base,vec3(.72,.82,.96),horizontal*.65);
     return base;
   }
   void main(){
-    vec2 p=uv;
     vec2 aspectP=(gl_FragCoord.xy-resolution*.5)/resolution.y;
-    vec2 center=vec2(0.0,0.0);
     vec2 halfSize=vec2(.34,.235);
-    float radius=.075;
-    float d=roundedBox(aspectP-center,halfSize,radius);
-    float inside=1.0-smoothstep(-.002,.002,d);
-    float bevel=1.0-smoothstep(.0,.075,-d);
-    float edge=exp(-pow(d/.009,2.0));
-    float innerBand=exp(-pow((d+.018)/.012,2.0));
-    vec2 grad=vec2(dFdx(d),dFdy(d));
-    vec2 normal=normalize(grad+vec2(1e-5));
-    float bend=bevel*bevel;
-    vec2 sampleUv=uv+normal*bend*vec2(.026,.026);
+    float d=roundedBox(aspectP,halfSize,.075);
+    float inside=1.0-smoothstep(-.0015,.0015,d);
+
+    vec2 gradient=vec2(dFdx(d),dFdy(d));
+    vec2 normal=normalize(gradient+vec2(1e-6));
+    float edgeRefraction=exp(-pow(d/.052,2.0));
+    vec2 offset=normal*edgeRefraction*.018;
+    vec2 refractedUv=clamp(uv+offset,vec2(0.0),vec2(1.0));
+
     vec3 background=scene(uv);
-    vec3 refracted=scene(clamp(sampleUv,vec2(0.0),vec2(1.0)));
-    vec3 color=mix(background,refracted,inside*.98);
-    float spec=pow(max(0.0,dot(normalize(vec2(-.55,.84)),normal)),12.0)*edge;
-    color+=vec3(.72,.86,1.0)*spec*.72;
-    color-=vec3(.035,.055,.075)*innerBand*inside;
-    color+=vec3(.22,.34,.48)*edge*.22;
-    color=mix(color,color*vec3(.90,.96,1.08)+vec3(.01,.015,.025),inside*.08);
+    vec3 refracted=scene(refractedUv);
+    vec3 color=mix(background,refracted,inside);
+
+    float rim=exp(-pow(d/.0028,2.0));
+    float bevelShade=exp(-pow((d+.012)/.006,2.0))*inside;
+    float highlight=pow(max(0.0,dot(normalize(vec2(-.55,.84)),normal)),18.0)*rim;
+    color+=vec3(.78,.9,1.0)*highlight*.48;
+    color-=vec3(.025,.04,.055)*bevelShade*.32;
     outColor=vec4(color,1.0);
   }`;
   function shader(type,source){
@@ -85,11 +92,10 @@
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(program));return;}
   gl.useProgram(program);
   const resolution=gl.getUniformLocation(program,"resolution");
-  const time=gl.getUniformLocation(program,"time");
   function draw(){
     const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
-    gl.uniform2f(resolution,w,h);gl.uniform1f(time,performance.now()/1000);
+    gl.uniform2f(resolution,w,h);
     gl.drawArrays(gl.TRIANGLES,0,3);
     requestAnimationFrame(draw);
   }
