@@ -481,7 +481,7 @@ function openApp(name, sourceElement) {
   }
 }
 
-$("[data-open]").forEach(button => {
+$$("[data-open]").forEach(button => {
   button.addEventListener("click", () => openApp(button.dataset.open, button));
 });
 
