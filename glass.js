@@ -42,6 +42,9 @@
     out vec4 outColor;
     uniform vec2 resolution;
     uniform int midnight;
+    uniform vec4 controlRect;
+    uniform vec2 controlMetrics;
+    uniform int controlVisible;
 
     float waveField(vec2 p) {
       float a = sin(p.x * 9.0 + sin(p.y * 4.0) * 1.8);
@@ -73,9 +76,62 @@
       return clamp(color, 0.0, 1.0);
     }
 
+    float roundedBox(vec2 p,vec2 halfSize,float radius) {
+      vec2 q=abs(p)-halfSize+radius;
+      return length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0)-radius;
+    }
+
+    vec2 roundedBoxNormal(vec2 p,vec2 halfSize,float radius) {
+      vec2 q=abs(p)-halfSize+radius;
+      vec2 outside=max(q,vec2(0.0));
+      if(length(outside)>0.0001) return normalize(outside)*sign(p);
+      if(q.x>q.y) return vec2(sign(p.x),0.0);
+      return vec2(0.0,sign(p.y));
+    }
+
     void main() {
-      vec2 p = gl_FragCoord.xy / resolution;
-      outColor = vec4(wallpaper(p), 1.0);
+      vec2 p=gl_FragCoord.xy/resolution;
+      vec3 background=wallpaper(p);
+      vec3 color=background;
+
+      if(controlVisible==1) {
+        float dpr=controlMetrics.y;
+        vec2 halfSize=controlRect.zw*.5;
+        vec2 panelPx=gl_FragCoord.xy-(controlRect.xy+halfSize);
+        float radius=controlMetrics.x;
+        float d=roundedBox(panelPx,halfSize,radius);
+        float aa=max(fwidth(d),.5*dpr);
+        float inside=1.0-smoothstep(-aa,aa,d);
+        vec2 surfaceNormal=roundedBoxNormal(panelPx,halfSize,radius);
+
+        // Match the clear-lens test: a neutral center and a soft 4–24 px bevel.
+        float edgeDepth=max(-d,0.0);
+        float bevel=smoothstep(0.0,4.0*dpr,edgeDepth)
+                   *(1.0-smoothstep(17.0*dpr,24.0*dpr,edgeDepth));
+        vec2 offset=vec2(-surfaceNormal.x*.0105*resolution.y/resolution.x,
+                         -surfaceNormal.y*.0105)*bevel;
+        vec3 refracted=wallpaper(clamp(p+offset,vec2(0.0),vec2(1.0)));
+        color=mix(background,refracted,inside);
+
+        float bodyAmount=inside*.055;
+        color=mix(color,color*vec3(.91,.965,1.02)+vec3(.012,.019,.027),bodyAmount);
+
+        vec2 reflectionP=(panelPx-vec2(-halfSize.x*.45,halfSize.y*.46))/resolution.y;
+        float reflection=exp(-dot(reflectionP,reflectionP)*20.0);
+        color+=vec3(.62,.76,.88)*reflection*inside*.12;
+
+        float rim=1.0-smoothstep(aa,aa+2.8*dpr,abs(d));
+        float facingLight=max(0.0,dot(normalize(vec2(-.58,.82)),surfaceNormal));
+        float upperHighlight=pow(facingLight,7.0)*rim;
+        float lowerShade=pow(max(0.0,dot(normalize(vec2(.48,-.88)),surfaceNormal)),5.0)*rim;
+        color+=vec3(.82,.94,1.0)*upperHighlight*.34;
+        color-=vec3(.10,.15,.20)*lowerShade*.13;
+
+        float innerBevel=exp(-pow((d+.006*resolution.y)/(.006*resolution.y),2.0))*inside;
+        color+=vec3(.30,.43,.53)*innerBevel*.075;
+      }
+
+      outColor=vec4(color,1.0);
     }
   `;
 
@@ -107,95 +163,17 @@
   gl.useProgram(program);
   const uniforms = {
     resolution: gl.getUniformLocation(program, "resolution"),
-    midnight: gl.getUniformLocation(program, "midnight")
+    midnight: gl.getUniformLocation(program, "midnight"),
+    controlRect: gl.getUniformLocation(program, "controlRect"),
+    controlMetrics: gl.getUniformLocation(program, "controlMetrics"),
+    controlVisible: gl.getUniformLocation(program, "controlVisible")
   };
 
   let midnight = 0;
 
-  // Control Centre prototype 4: edge-weighted clear lens + layered glass.
-  // Chromium can apply SVG url() filters to backdrop-filter; other engines use
-  // the translucent blur fallback below.
-  const controlPanel = document.getElementById("controlCentre");
-  if (controlPanel) {
-    const svgNS = "http://www.w3.org/2000/svg";
-    const glassSvg = document.createElementNS(svgNS,"svg");
-    glassSvg.setAttribute("aria-hidden","true");
-    glassSvg.setAttribute("width","0");
-    glassSvg.setAttribute("height","0");
-    glassSvg.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;overflow:hidden";
-    glassSvg.innerHTML = `
-      <defs>
-        <filter id="cometControlLens" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-          <feImage id="cometControlDisplacement" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="edgeMap"/>
-          <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="26" xChannelSelector="R" yChannelSelector="G" result="bent"/>
-          <feGaussianBlur in="bent" stdDeviation=".65" result="polished"/>
-          <feColorMatrix in="polished" type="saturate" values="1.28"/>
-        </filter>
-      </defs>
-    `;
-    document.body.appendChild(glassSvg);
-
-    const displacementImage = glassSvg.querySelector("#cometControlDisplacement");
-    const mapCanvas = document.createElement("canvas");
-    const mapContext = mapCanvas.getContext("2d",{willReadFrequently:true});
-
-    const smoothstep = (a,b,x) => {
-      const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
-      return t*t*(3-2*t);
-    };
-
-    const updateDisplacementMap = () => {
-      const rect=controlPanel.getBoundingClientRect();
-      const width=Math.max(96,Math.min(640,Math.round(rect.width*1.5)));
-      const height=Math.max(128,Math.min(900,Math.round(rect.height*1.5)));
-      if(mapCanvas.width!==width||mapCanvas.height!==height){
-        mapCanvas.width=width;
-        mapCanvas.height=height;
-      }
-      const image=mapContext.createImageData(width,height);
-      const data=image.data;
-      const mapScale=width/Math.max(rect.width,1);
-      const radius=24*mapScale;
-      const halfW=width*.5;
-      const halfH=height*.5;
-      const bevelStart=4*mapScale;
-      const bevelFadeStart=17*mapScale;
-      const bevelEnd=24*mapScale;
-      for(let y=0;y<height;y++){
-        for(let x=0;x<width;x++){
-          const px=x+.5, py=y+.5;
-          const qx=Math.abs(px-halfW)-(halfW-radius);
-          const qy=Math.abs(py-halfH)-(halfH-radius);
-          const outsideX=Math.max(qx,0), outsideY=Math.max(qy,0);
-          const outside=Math.hypot(outsideX,outsideY);
-          const inside=Math.min(Math.max(qx,qy),0);
-          const signedDistance=outside+inside-radius;
-          const edgeDepth=-signedDistance;
-          const strength=smoothstep(0,bevelStart,edgeDepth)
-            *(1-smoothstep(bevelFadeStart,bevelEnd,edgeDepth));
-          let nx=0, ny=0;
-          if(qx>0&&qy>0){
-            const length=Math.max(.001,Math.hypot(qx,qy));
-            nx=Math.sign(px-halfW)*qx/length;
-            ny=Math.sign(py-halfH)*qy/length;
-          }else if(qx>qy){
-            nx=Math.sign(px-halfW);
-          }else{
-            ny=Math.sign(py-halfH);
-          }
-          // Neutral grey through the centre; a smooth normal gradient only at the bevel.
-          const bend=strength*128;
-          const i=(y*width+x)*4;
-          data[i]=Math.max(0,Math.min(255,128+nx*bend));
-          data[i+1]=Math.max(0,Math.min(255,128+ny*bend));
-          data[i+2]=128;
-          data[i+3]=255;
-        }
-      }
-      mapContext.putImageData(image,0,0);
-      displacementImage.setAttribute("href",mapCanvas.toDataURL("image/png"));
-    };
-
+  // Draw the tested clear-lens refraction into the wallpaper beneath Control Centre.
+  const controlPanel=document.getElementById("controlCentre");
+  if(controlPanel) {
     const glassStyle=document.createElement("style");
     glassStyle.textContent=`
       #controlCentre {
@@ -210,8 +188,8 @@
           inset 0 1.25px 1px rgba(255,255,255,.88),
           inset 0 -1.5px 2px rgba(0,0,0,.27),
           inset 0 0 9px rgba(0,0,0,.16) !important;
-        -webkit-backdrop-filter:blur(1.8px) saturate(1.42) contrast(1.12) brightness(1.04) !important;
-        backdrop-filter:url(#cometControlLens) blur(1.5px) saturate(1.42) contrast(1.12) brightness(1.04) !important;
+        -webkit-backdrop-filter:none !important;
+        backdrop-filter:none !important;
       }
       #controlCentre::before,
       #controlCentre::after {
@@ -295,18 +273,9 @@
     `;
     document.head.appendChild(glassStyle);
 
-    const refreshLens=()=>{
-      if(!controlPanel.hidden) updateDisplacementMap();
-    };
-    const panelObserver=new MutationObserver(records=>{
-      if(records.some(record=>record.attributeName==="hidden")&&!controlPanel.hidden){
-        requestAnimationFrame(refreshLens);
-      }
-    });
+    const panelObserver=new MutationObserver(()=>requestAnimationFrame(resizeAndDraw));
     panelObserver.observe(controlPanel,{attributes:true,attributeFilter:["hidden"]});
-    window.addEventListener("resize",()=>requestAnimationFrame(refreshLens));
-    controlPanel.addEventListener("transitionend",()=>requestAnimationFrame(refreshLens));
-    refreshLens();
+    controlPanel.addEventListener("animationend",()=>requestAnimationFrame(resizeAndDraw));
   }
 
   function resizeAndDraw() {
@@ -321,6 +290,18 @@
     gl.useProgram(program);
     gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
     gl.uniform1i(uniforms.midnight, midnight);
+    const panelRect=controlPanel?.getBoundingClientRect();
+    const panelOpen=Boolean(controlPanel&&!controlPanel.hidden&&panelRect&&panelRect.width>0&&panelRect.height>0);
+    if(panelOpen) {
+      gl.uniform4f(uniforms.controlRect,
+        panelRect.left*dpr,(innerHeight-panelRect.bottom)*dpr,panelRect.width*dpr,panelRect.height*dpr);
+      gl.uniform2f(uniforms.controlMetrics,24*dpr,dpr);
+      gl.uniform1i(uniforms.controlVisible,1);
+    } else {
+      gl.uniform4f(uniforms.controlRect,0,0,0,0);
+      gl.uniform2f(uniforms.controlMetrics,24*dpr,dpr);
+      gl.uniform1i(uniforms.controlVisible,0);
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
