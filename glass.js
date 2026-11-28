@@ -332,6 +332,7 @@
 
     gl.useProgram(program);
 
+    const glassEnabled = !document.body.classList.contains("liquid-icons-off");
     const rects = glassEnabled ? surfaces
       .map(element => element.getBoundingClientRect())
       .filter(box =>
