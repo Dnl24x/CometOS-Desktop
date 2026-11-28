@@ -19,7 +19,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-#wallpaperCanvas { filter: saturate(1.16) contrast(1.04); }
+#wallpaperCanvas { filter: saturate(1.16) contrast(1.04) brightness(var(--desktop-brightness, 1)); }
 .vignette {
   background:
     radial-gradient(ellipse at 50% 45%, transparent 34%, rgba(2,7,18,.24) 100%),
@@ -348,3 +348,6 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   .comet-search.comet-collapsed { flex-basis:42px;width:42px;min-width:42px;height:42px; }
   .sidebar-reopen-button { left:5px; }
 }
+
+.control-trigger.active { border-color:rgba(190,226,255,.42);background:linear-gradient(145deg,rgba(120,190,255,.24),rgba(255,255,255,.07)); }
+.control-trigger:not(.active) { opacity:.72; }
