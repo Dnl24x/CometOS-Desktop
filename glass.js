@@ -259,50 +259,49 @@
   let midnight = 0;
 
 
+  // Keep the DOM's own highlights and layout intact. The WebGL pass supplies
+  // the refraction; disabling backdrop blur prevents a second, frosted layer.
   const liquidSurfaceStyle = document.createElement("style");
   liquidSurfaceStyle.textContent = `
     html body:not(.liquid-icons-off) .liquid-surface {
-      background: transparent !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
-      border-color: rgba(226,242,255,.32) !important;
-      box-shadow:
-        0 12px 32px rgba(0,0,0,.20),
-        inset 0 1px 0 rgba(255,255,255,.52),
-        inset 0 -1px 0 rgba(0,0,0,.12),
-        inset 1px 0 0 rgba(255,255,255,.16) !important;
-    }
-    html body:not(.liquid-icons-off) .liquid-surface::before {
-      content: none !important;
-      display: none !important;
-    }
-    html body:not(.liquid-icons-off) .dock-app.liquid-surface,
-    html body:not(.liquid-icons-off) .folder-icon.liquid-surface,
-    html body:not(.liquid-icons-off) .bin-icon.liquid-surface {
-      background: transparent !important;
-      border: 1px solid rgba(235,246,255,.42) !important;
-      box-shadow:
-        0 8px 22px rgba(0,0,0,.22),
-        inset 0 1px 0 rgba(255,255,255,.62),
-        inset 0 -1px 0 rgba(0,0,0,.16) !important;
-    }
-    html body:not(.liquid-icons-off) .dock-app.liquid-surface::before {
-      content: none !important;
-      display: none !important;
     }
   `;
   document.head.appendChild(liquidSurfaceStyle);
 
-  const settingObserver = new MutationObserver(() => {
-    const toggle = document.getElementById("liquidIconsToggle");
-    if (!toggle) return;
-    const heading = toggle.closest(".setting-row")?.querySelector("strong");
-    const description = toggle.closest(".setting-row")?.querySelector("small");
-    if (heading) heading.textContent = "Liquid Glass";
-    if (description) description.textContent = "Real-time refractive glass across icons, widgets and controls";
-    settingObserver.disconnect();
-  });
-  settingObserver.observe(document.documentElement, { childList: true, subtree: true });
+  const glassSelectors = [
+    ".dock-app",
+    ".desktop-icon .folder-icon",
+    ".desktop-icon .bin-icon",
+    ".clock-widget",
+    ".analog-clock",
+    ".tray-card",
+    ".placed-widget",
+    ".comet-search",
+    ".control-tile",
+    ".sidebar-hide-button",
+    ".sidebar-reopen-button",
+    ".comet-collapse-button",
+    ".day-label",
+    ".toast"
+  ];
+
+  // Register surfaces once, then refresh only when the DOM changes. Avoid
+  // querying every selector on every animation frame.
+  let surfaces = [];
+  function refreshGlassSurfaces() {
+    const found = document.querySelectorAll(
+      ".liquid-surface, " + glassSelectors.join(", ")
+    );
+    const unique = new Set(found);
+    unique.forEach(element => element.classList.add("liquid-surface"));
+    surfaces = [...unique];
+  }
+  refreshGlassSurfaces();
+
+  const surfaceObserver = new MutationObserver(refreshGlassSurfaces);
+  surfaceObserver.observe(document.body, { childList: true, subtree: true });
 
   const startTime = performance.now();
 
@@ -333,44 +332,6 @@
 
     gl.useProgram(program);
 
-    const glassSelectors = [
-      ".top-island",
-      ".dock",
-      ".dock-app",
-      ".desktop-icon .folder-icon",
-      ".desktop-icon .bin-icon",
-      ".widget-sidebar",
-      ".clock-widget",
-      ".analog-clock",
-      ".tray-card",
-      ".placed-widget",
-      ".comet-search",
-      ".control-centre",
-      ".control-tile",
-      ".sidebar-hide-button",
-      ".sidebar-reopen-button",
-      ".comet-collapse-button",
-      ".settings-modal",
-      ".app-window",
-      ".comet-system-menu",
-      ".day-label",
-      ".toast"
-    ];
-
-    // Register static and dynamically-created UI surfaces for the WebGL lens pass.
-    const surfaces = [];
-    const seen = new Set();
-    glassSelectors.forEach(selector => {
-      document.querySelectorAll(selector).forEach(element => {
-        if (!seen.has(element)) {
-          seen.add(element);
-          element.classList.add("liquid-surface");
-          surfaces.push(element);
-        }
-      });
-    });
-
-    const glassEnabled = !document.body.classList.contains("liquid-icons-off");
     const rects = glassEnabled ? surfaces
       .map(element => element.getBoundingClientRect())
       .filter(box =>
