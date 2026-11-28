@@ -3,7 +3,7 @@
 .comet-boot-screen{display:grid;place-items:center;overflow:hidden;color:#f7f9ff;background:radial-gradient(ellipse at 50% 48%,rgba(96,139,205,.16),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(25,48,86,.34),transparent 58%),#080c14;opacity:1;transition:opacity .48s ease,filter .48s ease}
 .boot-brand{display:flex;align-items:center;gap:17px;transform-origin:center;transition:opacity .4s ease,transform .55s cubic-bezier(.2,.8,.2,1),filter .4s ease}
 .boot-symbol{position:relative;display:block;width:66px;height:66px;color:#f5f9ff;filter:drop-shadow(0 0 12px rgba(151,197,255,.55))}
-.boot-symbol::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 28%,rgba(255,255,255,.98) 47%,rgba(153,204,255,.82) 52%,transparent 70%);background-size:260% 260%;background-position:100% 100%;clip-path:polygon(50% 6%,59.5% 40.5%,94% 50%,59.5% 59.5%,50% 94%,40.5% 59.5%,6% 50%,40.5% 40.5%);animation:comet-logo-shine 1.35s .18s cubic-bezier(.2,.7,.2,1) forwards;mix-blend-mode:screen;pointer-events:none}
+.boot-symbol::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 34%,rgba(255,255,255,.98) 47%,rgba(170,214,255,.95) 53%,transparent 66%);background-size:300% 100%;background-position:100% 0;clip-path:polygon(50% 6%,59.5% 40.5%,94% 50%,59.5% 59.5%,50% 94%,40.5% 59.5%,6% 50%,40.5% 40.5%);animation:comet-logo-shine 1.35s .18s cubic-bezier(.2,.7,.2,1) forwards;mix-blend-mode:screen;filter:drop-shadow(0 0 5px rgba(190,225,255,.9));pointer-events:none}
 .boot-symbol svg{width:100%;height:100%}
 .boot-wordmark{font:700 clamp(30px,5vw,46px) Manrope,sans-serif;letter-spacing:-.065em;text-shadow:0 0 28px rgba(159,196,255,.3)}
 .boot-brand-away{opacity:0;filter:blur(8px);transform:translate(32vw,-25vh) rotate(-12deg) scale(.72)}
@@ -12,7 +12,7 @@
 .boot-credit strong{color:#fff;font:600 22px Manrope,sans-serif;letter-spacing:.02em}
 .show-credits .boot-credit{opacity:1;transform:translateY(0)}
 .boot-fade-out{opacity:0;filter:blur(8px)}
-@keyframes comet-logo-shine{0%{background-position:100% 100%;opacity:0}18%{opacity:1}100%{background-position:0% 0%;opacity:0}}
+@keyframes comet-logo-shine{0%{background-position:100% 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{background-position:0 0;opacity:0}}
 .comet-onboarding{display:grid;place-items:center;padding:24px;overflow-y:auto;color:#f7f8fc;background:radial-gradient(ellipse at 18% 12%,rgba(106,153,218,.2),transparent 40%),radial-gradient(ellipse at 85% 90%,rgba(91,114,165,.2),transparent 44%),linear-gradient(145deg,#111827,#080c14 70%);animation:onboarding-arrive .65s cubic-bezier(.2,.8,.2,1) both}
 .onboarding-card{width:min(520px,100%);padding:clamp(26px,5vw,48px);border:1px solid rgba(255,255,255,.16);border-radius:30px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 30px 90px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.18);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
 .onboarding-brand{display:flex;align-items:center;gap:9px;margin-bottom:48px;font:700 14px Manrope,sans-serif;letter-spacing:-.02em}
