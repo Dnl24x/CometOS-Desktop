@@ -330,15 +330,7 @@
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
-  const appWindowBackdrop=document.getElementById("appWindowBackdrop");
-  const installAppWindows=()=>{
-    appWindowBackdrop?.querySelectorAll(".app-window").forEach(surface=>installOpticalGlass(surface,appWindowBackdrop));
-  };
-  if(appWindowBackdrop) {
-    installAppWindows();
-    const appObserver=new MutationObserver(()=>requestAnimationFrame(installAppWindows));
-    appObserver.observe(appWindowBackdrop,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});
-  }
+  // App windows use native backdrop-filter so the live desktop is blurred directly.
 
   const installStartMenuSurface=()=>{
     document.querySelectorAll(".start-menu.liquid-surface").forEach(surface=>installOpticalGlass(surface));
@@ -517,16 +509,17 @@
         max-height:calc(100vh - 48px) !important;
         color:#f4f8ff;
         background:
-          linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 52%,rgba(115,174,235,.035)),
-          rgba(255,255,255,.035) !important;
+          radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.18),transparent 58%),
+          linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025) 52%,rgba(115,174,235,.07)),
+          rgba(9,24,44,.24) !important;
         border:1px solid rgba(245,251,255,.38) !important;
         box-shadow:
           0 28px 78px rgba(0,0,0,.36),
           0 4px 16px rgba(0,0,0,.16),
           inset 0 1.3px 0 rgba(255,255,255,.74),
           inset 0 -1px 0 rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:blur(22px) saturate(205%) contrast(1.06) !important;
-        backdrop-filter:blur(22px) saturate(205%) contrast(1.06) !important;
+        -webkit-backdrop-filter:blur(30px) saturate(185%) contrast(1.07) !important;
+        backdrop-filter:blur(30px) saturate(185%) contrast(1.07) !important;
       }
       #appWindowBackdrop .app-window::before,
       #appWindowBackdrop .app-window::after {
