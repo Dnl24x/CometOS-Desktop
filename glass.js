@@ -129,7 +129,7 @@
     }
     // Keep existing refresh behavior for non-drag events such as opening a window.
     for (const [surface, draw] of opticalSurfaces) {
-      if (surface.closest("#appWindowBackdrop") && surface.getBoundingClientRect().width > 1) draw(1);
+      if (surface.closest("#appWindowBackdrop") && surface.getBoundingClientRect().width > 1) draw(1.75);
     }
   });
   let glassPower = 0.64;
@@ -274,7 +274,7 @@
       uploadedBackdropWidth=sourceWidth; uploadedBackdropHeight=sourceHeight;
       return true;
     };
-    const draw=(quality=1)=>{
+    const draw=(quality=1.75)=>{
       if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return;
       const rect=surface.getBoundingClientRect();
       if(rect.width<2||rect.height<2) return;
@@ -307,9 +307,9 @@
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     }
     opticalSurfaces.set(surface,draw);
-    const observer=new ResizeObserver(()=>requestAnimationFrame(()=>draw(1)));
+    const observer=new ResizeObserver(()=>requestAnimationFrame(()=>draw(1.75)));
     observer.observe(surface);
-    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>draw(1))));
+    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>draw(1.75))));
     attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
     surface.addEventListener("animationend",()=>requestAnimationFrame(()=>draw(1.75)));
     window.addEventListener("resize",()=>requestAnimationFrame(()=>draw(1)));
