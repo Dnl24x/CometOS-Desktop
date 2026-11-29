@@ -328,19 +328,21 @@
   const appWindowBackdrop=document.getElementById("appWindowBackdrop");
   const appWindowSurface=appWindowBackdrop?.querySelector(".app-window");
   if(controlPanel) installOpticalGlass(controlPanel);
-  if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
-  if(appWindowSurface) installOpticalGlass(appWindowSurface,appWindowBackdrop);
+  // App windows use the live browser backdrop lens below, not the wallpaper-only
+  // WebGL overlay. This lets the actual desktop composition show through the glass.
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
   // App windows use native backdrop-filter so the live desktop is blurred directly.
 
-  const installStartMenuSurface=()=>{
-    document.querySelectorAll(".start-menu.liquid-surface").forEach(surface=>installOpticalGlass(surface));
+  const installWindowMaterials=()=>{
+    document.querySelectorAll(".app-window, .settings-modal, .comet-system-menu, .start-menu").forEach(surface=>{
+      surface.classList.add("comet-liquid-window");
+    });
   };
-  const startMenuObserver=new MutationObserver(()=>requestAnimationFrame(installStartMenuSurface));
-  startMenuObserver.observe(document.body,{childList:true,subtree:true});
-  installStartMenuSurface();
+  const windowMaterialObserver=new MutationObserver(()=>requestAnimationFrame(installWindowMaterials));
+  windowMaterialObserver.observe(document.body,{childList:true,subtree:true});
+  installWindowMaterials();
   window.addEventListener("comet:glass-power",event=>{
     const next=Number(event.detail);
     glassPower=Number.isFinite(next)?Math.max(0,Math.min(1,next)):glassPower;
@@ -647,6 +649,67 @@
       .start-menu::after {content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.18),inset 1px 0 0 rgba(255,255,255,.10),inset -1px 0 0 rgba(175,215,255,.08)}
       .start-menu > * {position:relative;z-index:1}
 
+      /* Optical Liquid Glass for every real window surface.
+         The SVG filter bends the live browser backdrop; the CSS material is a fallback. */
+      .comet-liquid-window {
+        position:relative !important;
+        isolation:isolate !important;
+        overflow:hidden !important;
+        background:
+          radial-gradient(115% 82% at 12% -5%,rgba(255,255,255,.105),transparent 54%),
+          linear-gradient(145deg,rgba(255,255,255,.055),transparent 45%,rgba(150,205,255,.025)),
+          rgba(220,238,255,.035) !important;
+        border:1px solid rgba(245,251,255,.38) !important;
+        box-shadow:
+          0 26px 76px rgba(0,0,0,.32),
+          inset 0 1.2px 0 rgba(255,255,255,.62),
+          inset 0 -1px 0 rgba(0,0,0,.18),
+          inset 1px 0 0 rgba(255,255,255,.13),
+          inset -1px 0 0 rgba(175,220,255,.10) !important;
+        -webkit-backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+        backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+        -webkit-backdrop-filter:url(#cometWindowLens) blur(1.2px) saturate(165%) contrast(1.045) !important;
+        backdrop-filter:url(#cometWindowLens) blur(1.2px) saturate(165%) contrast(1.045) !important;
+      }
+      .comet-liquid-window::before,
+      .comet-liquid-window::after {
+        content:"";
+        position:absolute;
+        inset:0;
+        border-radius:inherit;
+        pointer-events:none;
+      }
+      .comet-liquid-window::before {
+        z-index:0;
+        background:
+          linear-gradient(112deg,rgba(255,255,255,.16),transparent 19% 70%,rgba(175,220,255,.055)),
+          radial-gradient(120% 72% at 10% -8%,rgba(255,255,255,.10),transparent 58%);
+        opacity:.72;
+      }
+      .comet-liquid-window::after {
+        z-index:2;
+        box-shadow:
+          inset 0 1.4px 0 rgba(255,255,255,.36),
+          inset 0 -1px 0 rgba(0,0,0,.19),
+          inset 1px 0 0 rgba(255,255,255,.12),
+          inset -1px 0 0 rgba(160,210,255,.10);
+      }
+      .comet-liquid-window > * {position:relative;z-index:1}
+      .comet-liquid-window > canvas.comet-optical-glass {display:none !important}
+      #appWindowBackdrop .app-window-header {
+        background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.018)) !important;
+        border-bottom:1px solid rgba(248,252,255,.19) !important;
+      }
+      #appWindowBackdrop .app-window-content {background:transparent !important}
+      #appWindowBackdrop .app-window::before {z-index:0}
+      #appWindowBackdrop .app-window::after {z-index:2}
+      #settingsBackdrop .settings-modal::before {z-index:0}
+      #settingsBackdrop .settings-modal::after {
+        content:"";
+        position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;
+        box-shadow:inset 0 1.4px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(0,0,0,.19),inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(160,210,255,.10);
+      }
+
       @media (max-width:620px) {
         #appWindowBackdrop {padding:12px}
         #appWindowBackdrop .app-window {width:calc(100vw - 24px) !important;height:calc(100vh - 24px) !important;max-height:calc(100vh - 24px) !important}
@@ -655,6 +718,41 @@
       }
     `;
     document.head.appendChild(glassStyle);
+
+    // Build a neutral-centre, edge-weighted displacement map. The centre stays
+    // optically clear while the perimeter bends the live backdrop like a lens.
+    const lensMapCanvas=document.createElement("canvas");
+    lensMapCanvas.width=512;
+    lensMapCanvas.height=512;
+    const lensMapContext=lensMapCanvas.getContext("2d");
+    const lensPixels=lensMapContext.createImageData(512,512);
+    for(let y=0;y<512;y++){
+      for(let x=0;x<512;x++){
+        const nx=(x-255.5)/255.5, ny=(y-255.5)/255.5;
+        const radius=Math.min(1,Math.hypot(nx,ny));
+        const t=Math.max(0,Math.min(1,(radius-.58)/.42));
+        const edge=t*t*(3-2*t);
+        const index=(y*512+x)*4;
+        lensPixels.data[index]=Math.max(0,Math.min(255,128+nx*edge*74));
+        lensPixels.data[index+1]=Math.max(0,Math.min(255,128+ny*edge*74));
+        lensPixels.data[index+2]=128;
+        lensPixels.data[index+3]=255;
+      }
+    }
+    lensMapContext.putImageData(lensPixels,0,0);
+    const lensMapUrl=lensMapCanvas.toDataURL("image/png");
+    const lensSvg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    lensSvg.setAttribute("aria-hidden","true");
+    lensSvg.setAttribute("width","0");
+    lensSvg.setAttribute("height","0");
+    lensSvg.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
+    lensSvg.innerHTML=`<filter id="cometWindowLens" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+      <feImage href="${lensMapUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="edgeMap"/>
+      <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="26" xChannelSelector="R" yChannelSelector="G" result="bentGlass"/>
+      <feGaussianBlur in="bentGlass" stdDeviation=".18" result="softLens"/>
+      <feColorMatrix in="softLens" type="saturate" values="1.18"/>
+    </filter>`;
+    document.body.appendChild(lensSvg);
 
     const syncRangeFill=input=>{
       const min=Number(input.min||0),max=Number(input.max||100),value=Number(input.value||min);
