@@ -329,7 +329,9 @@
   const appWindowSurface=appWindowBackdrop?.querySelector(".app-window");
   if(controlPanel) installOpticalGlass(controlPanel);
   if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
-  if(appWindowSurface) installOpticalGlass(appWindowSurface,appWindowBackdrop);
+  // App windows use the browser compositor for live backdrop glass. The custom
+  // shader only samples the wallpaper canvas, so it cannot correctly refract
+  // desktop icons, widgets, or the dock moving behind the window.
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
