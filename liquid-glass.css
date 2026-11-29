@@ -1202,3 +1202,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
     height .42s cubic-bezier(.2,.82,.2,1),
     border-radius .42s cubic-bezier(.2,.82,.2,1) !important;
 }
+
+/* App windows use the browser's live backdrop so desktop objects remain visible through glass. */
+.app-window {
+  background:
+    radial-gradient(130% 150% at 8% 0%, rgba(255,255,255,.16), transparent 48%),
+    linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.018) 55%, rgba(255,255,255,.04)),
+    rgba(8,17,31,.34) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+  backdrop-filter: blur(28px) saturate(150%) !important;
+}
+.app-window > canvas.comet-optical-glass {
+  display: none !important;
+}
