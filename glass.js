@@ -42,7 +42,7 @@
     precision highp float;
     out vec4 outColor;
     uniform vec2 resolution;
-    uniform int palette;
+    uniform int midnight;
 
     float waveField(vec2 p) {
       float a = sin(p.x * 9.0 + sin(p.y * 4.0) * 1.8);
@@ -62,38 +62,15 @@
       vec3 ocean = vec3(.025,.105,.19);
       vec3 teal = vec3(.035,.34,.39);
       vec3 blue = vec3(.12,.27,.58);
-      vec3 glowOne = vec3(.025,.24,.30);
-      vec3 glowTwo = vec3(.16,.12,.38);
-      vec3 glowThree = vec3(.08,.16,.31);
-
-      if (palette == 1) {
-        deep=vec3(.006,.012,.035); ocean=vec3(.012,.035,.095);
-        teal=vec3(.025,.12,.28); blue=vec3(.055,.16,.42);
-        glowOne=vec3(.015,.10,.30); glowTwo=vec3(.08,.08,.28); glowThree=vec3(.035,.09,.24);
-      } else if (palette == 2) {
-        deep=vec3(.008,.045,.055); ocean=vec3(.015,.16,.18);
-        teal=vec3(.10,.48,.40); blue=vec3(.08,.36,.52);
-        glowOne=vec3(.03,.34,.28); glowTwo=vec3(.04,.22,.34); glowThree=vec3(.08,.30,.32);
-      } else if (palette == 3) {
-        deep=vec3(.025,.012,.075); ocean=vec3(.10,.045,.24);
-        teal=vec3(.26,.12,.48); blue=vec3(.25,.22,.66);
-        glowOne=vec3(.20,.08,.42); glowTwo=vec3(.26,.08,.46); glowThree=vec3(.14,.10,.38);
-      } else if (palette == 4) {
-        deep=vec3(.07,.012,.055); ocean=vec3(.22,.035,.12);
-        teal=vec3(.52,.12,.25); blue=vec3(.38,.10,.36);
-        glowOne=vec3(.42,.08,.20); glowTwo=vec3(.34,.06,.26); glowThree=vec3(.38,.12,.28);
-      } else if (palette == 5) {
-        deep=vec3(.08,.025,.008); ocean=vec3(.28,.08,.02);
-        teal=vec3(.70,.24,.06); blue=vec3(.55,.18,.08);
-        glowOne=vec3(.55,.16,.035); glowTwo=vec3(.42,.09,.035); glowThree=vec3(.48,.18,.05);
-      }
+      vec3 violet = vec3(.24,.16,.43);
 
       vec3 color = mix(deep, ocean, smoothstep(.0,1.0,p.y));
       color = mix(color, blue, bands * .56);
       color = mix(color, teal, smoothstep(.35,.92,wave) * .48);
-      color += glowOne * glowA;
-      color += glowTwo * glowB;
-      color += glowThree * glowC;
+      color += vec3(.025,.24,.30) * glowA;
+      color += vec3(.16,.12,.38) * glowB;
+      color += vec3(.08,.16,.31) * glowC;
+      if (midnight == 1) color *= .48;
       return clamp(color, 0.0, 1.0);
     }
 
@@ -131,10 +108,10 @@
   gl.useProgram(program);
   const uniforms = {
     resolution: gl.getUniformLocation(program, "resolution"),
-    palette: gl.getUniformLocation(program, "palette")
+    midnight: gl.getUniformLocation(program, "midnight")
   };
 
-  let palette = 0;
+  let midnight = 0;
 
   // Render the same rounded-SDF bevel refraction as lens-test.html over the live wallpaper.
   const wallpaperSource = document.getElementById("wallpaperCanvas");
@@ -201,7 +178,7 @@
       float bevelDepthPx=max(-d*resolution.y,0.0);
       float bevelProfile=smoothstep(0.0,4.0,bevelDepthPx)
         *(1.0-smoothstep(17.0,24.0,bevelDepthPx));
-      vec2 refractOffset=-surfaceNormal*(.0105*(.65+glassPower*.7)*bevelProfile);
+      vec2 refractOffset=-surfaceNormal*(.0164*glassPower*bevelProfile);
 
       vec2 screenPixel=origin+vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y);
       vec2 baseUv=vec2(screenPixel.x/viewport.x,1.0-screenPixel.y/viewport.y);
@@ -215,20 +192,20 @@
 
       vec2 reflectionP=(q-vec2(-.34,.48))*vec2(1.05,1.15);
       float reflection=exp(-dot(reflectionP,reflectionP)*4.2);
-      vec3 environmentTint=mix(vec3(.78,.90,1.0),background,.22);
-      color+=environmentTint*reflection*inside*.12;
+      color+=vec3(.62,.76,.88)*reflection*inside*.085;
 
-      float rim=1.0-smoothstep(aa,aa+.0032,abs(d));
+      float rim=1.0-smoothstep(aa,aa+.0028,abs(d));
       float facingLight=max(0.0,dot(normalize(vec2(-.58,.82)),surfaceNormal));
-      float upperHighlight=pow(facingLight,6.0)*rim;
+      float upperHighlight=pow(facingLight,7.0)*rim;
       float lowerShade=pow(max(0.0,dot(normalize(vec2(.48,-.88)),surfaceNormal)),5.0)*rim;
-      color+=mix(vec3(.82,.94,1.0),background,.12)*upperHighlight*.48;
-      color-=vec3(.10,.15,.20)*lowerShade*.20;
+      color+=vec3(.82,.94,1.0)*upperHighlight*.34;
+      color-=vec3(.10,.15,.20)*lowerShade*.13;
 
       float innerBevel=exp(-pow((d+.006)/.006,2.0))*inside;
-      color+=mix(vec3(.30,.43,.53),background,.18)*innerBevel*.12;
-      // Keep the live DOM visible; the shader adds only the lens edge and specular response.
-      float glassAlpha=clamp(bevelProfile*.22+rim*.42+reflection*inside*.075+innerBevel*.14,0.0,.56);
+      color+=vec3(.30,.43,.53)*innerBevel*.075;
+      // Let the browser's live backdrop remain visible through the glass body.
+      // The shader contributes only the optical edge, bevel and reflected highlights.
+      float glassAlpha=clamp(bevelProfile*.16+rim*.34+reflection*inside*.055+innerBevel*.10,0.0,.42);
       outColor=vec4(color,glassAlpha);
     }`;
 
@@ -341,12 +318,7 @@
     attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
     surface.addEventListener("animationend",()=>requestAnimationFrame(()=>draw()));
     window.addEventListener("resize",()=>requestAnimationFrame(()=>draw()));
-    window.addEventListener("comet:wallpaper",()=>{
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        uploadBackdrop();
-        draw();
-      }));
-    });
+    window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(()=>draw());});
     requestAnimationFrame(()=>draw());
     return draw;
   }
@@ -556,17 +528,17 @@
         max-height:calc(100vh - 48px) !important;
         color:#f4f8ff;
         background:
-          radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.23),transparent 58%),
-          linear-gradient(145deg,rgba(255,255,255,.11),rgba(var(--glass-accent-rgb),.045) 52%,rgba(var(--glass-accent-rgb),.085)),
-          rgba(var(--glass-tint-rgb),.14) !important;
+          radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.18),transparent 58%),
+          linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025) 52%,rgba(115,174,235,.07)),
+          rgba(9,24,44,.36) !important;
         border:1px solid rgba(245,251,255,.38) !important;
         box-shadow:
           0 28px 78px rgba(0,0,0,.36),
           0 4px 16px rgba(0,0,0,.16),
           inset 0 1.3px 0 rgba(255,255,255,.74),
           inset 0 -1px 0 rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:blur(25px) saturate(195%) contrast(1.08) !important;
-        backdrop-filter:blur(25px) saturate(190%) contrast(1.07) !important;
+        -webkit-backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
+        backdrop-filter:blur(30px) saturate(185%) contrast(1.07) !important;
       }
       #appWindowBackdrop .app-window::before,
       #appWindowBackdrop .app-window::after {
@@ -580,7 +552,7 @@
         z-index:0;
         background:
           radial-gradient(130% 80% at 12% -4%,rgba(255,255,255,.24),transparent 55%),
-          linear-gradient(112deg,rgba(255,255,255,.10),transparent 25% 72%,rgba(var(--glass-accent-rgb),.10));
+          linear-gradient(112deg,rgba(255,255,255,.10),transparent 25% 72%,rgba(165,215,255,.07));
       }
       #appWindowBackdrop .app-window::after {
         z-index:2;
@@ -632,16 +604,16 @@
         isolation:isolate;
         overflow:hidden;
         color:#f5f9ff;
-        background:radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.22),transparent 58%),linear-gradient(145deg,rgba(255,255,255,.10),rgba(var(--glass-accent-rgb),.045) 55%,rgba(var(--glass-accent-rgb),.08)),rgba(var(--glass-tint-rgb),.12) !important;
+        background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 55%,rgba(120,180,235,.07)),rgba(12,28,48,.20) !important;
         border:1px solid rgba(245,251,255,.42) !important;
         box-shadow:0 28px 72px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(0,0,0,.18) !important;
-        -webkit-backdrop-filter:blur(24px) saturate(195%) contrast(1.07) !important;
+        -webkit-backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
         backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
       }
       #settingsBackdrop .settings-modal::before {
         content:"";
         position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
-        background:radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.22),transparent 58%),linear-gradient(110deg,rgba(255,255,255,.08),transparent 40% 75%,rgba(var(--glass-accent-rgb),.09));
+        background:radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.22),transparent 58%),linear-gradient(110deg,rgba(255,255,255,.08),transparent 40% 75%,rgba(165,215,255,.06));
       }
       #settingsBackdrop .settings-modal > * {position:relative;z-index:1}
       #settingsBackdrop .settings-modal > canvas.comet-optical-glass {position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -685,24 +657,13 @@
     }
     gl.useProgram(program);
     gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
-    gl.uniform1i(uniforms.palette, palette);
+    gl.uniform1i(uniforms.midnight, midnight);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   window.addEventListener("resize", resizeAndDraw);
-  const wallpaperPalettes = {
-    silver:  { index:0, accent:"115,190,255", tint:"22,48,78" },
-    midnight:{ index:1, accent:"105,145,255", tint:"12,20,48" },
-    aurora:  { index:2, accent:"90,230,200", tint:"12,55,58" },
-    violet:  { index:3, accent:"185,145,255", tint:"38,22,72" },
-    rose:    { index:4, accent:"255,145,190", tint:"66,20,48" },
-    sunset:  { index:5, accent:"255,185,105", tint:"68,32,18" }
-  };
   window.addEventListener("comet:wallpaper", event => {
-    const selected = wallpaperPalettes[event.detail] || wallpaperPalettes.silver;
-    palette = selected.index;
-    document.documentElement.style.setProperty("--glass-accent-rgb", selected.accent);
-    document.documentElement.style.setProperty("--glass-tint-rgb", selected.tint);
+    midnight = event.detail === "midnight" ? 1 : 0;
     resizeAndDraw();
   });
 
