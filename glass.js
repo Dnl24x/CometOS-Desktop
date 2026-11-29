@@ -118,7 +118,16 @@
   const controlPanel = document.getElementById("controlCentre");
   const opticalSurfaces = new Map();
   const opticalInstallations = new WeakSet();
-  window.addEventListener("comet:glass-refresh", () => {
+  window.addEventListener("comet:glass-refresh", event => {
+    const target = event.detail?.surface;
+    if (target) {
+      const draw = opticalSurfaces.get(target);
+      if (draw && target.getBoundingClientRect().width > 1) {
+        draw(event.detail?.dragging === true);
+      }
+      return;
+    }
+    // Keep existing refresh behavior for non-drag events such as opening a window.
     for (const [surface, draw] of opticalSurfaces) {
       if (surface.closest("#appWindowBackdrop") && surface.getBoundingClientRect().width > 1) draw();
     }
@@ -265,12 +274,13 @@
       uploadedBackdropWidth=sourceWidth; uploadedBackdropHeight=sourceHeight;
       return true;
     };
-    const draw=()=>{
+    const draw=(dragging=false)=>{
       if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return;
       const rect=surface.getBoundingClientRect();
       if(rect.width<2||rect.height<2) return;
       if(uploadedBackdropWidth!==wallpaperSource.width||uploadedBackdropHeight!==wallpaperSource.height) { if(!uploadBackdrop()) return; }
-      const dpr=Math.min(window.devicePixelRatio||1,1.75);
+      // Render at 1x while moving, then restore the sharper buffer on release.
+      const dpr=Math.min(window.devicePixelRatio||1,dragging ? 1 : 1.75);
       const width=Math.max(1,Math.round(rect.width*dpr)), height=Math.max(1,Math.round(rect.height*dpr));
       if(layer.width!==width||layer.height!==height) { layer.width=width; layer.height=height; }
       glGlass.viewport(0,0,width,height);
