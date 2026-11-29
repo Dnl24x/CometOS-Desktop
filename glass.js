@@ -279,7 +279,7 @@
       const rect=surface.getBoundingClientRect();
       if(rect.width<2||rect.height<2) return;
       if(uploadedBackdropWidth!==wallpaperSource.width||uploadedBackdropHeight!==wallpaperSource.height) { if(!uploadBackdrop()) return; }
-      // Paint quickly at 1x, then sharpen after the window animation finishes.
+      // Keep full-quality glass throughout window animations.
       const dpr=Math.min(window.devicePixelRatio||1,quality);
       const width=Math.max(1,Math.round(rect.width*dpr)), height=Math.max(1,Math.round(rect.height*dpr));
       if(layer.width!==width||layer.height!==height) { layer.width=width; layer.height=height; }
@@ -312,7 +312,7 @@
     const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>draw(1.75))));
     attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
     surface.addEventListener("animationend",()=>requestAnimationFrame(()=>draw(1.75)));
-    window.addEventListener("resize",()=>requestAnimationFrame(()=>draw(1)));
+    window.addEventListener("resize",()=>requestAnimationFrame(()=>draw(1.75)));
     window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(()=>draw(1.75));});
     requestAnimationFrame(()=>draw(1.75));
     return draw;
