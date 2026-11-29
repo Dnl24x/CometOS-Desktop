@@ -1215,3 +1215,71 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
 .app-window > canvas.comet-optical-glass {
   display: none !important;
 }
+
+
+/* macOS 27-inspired optical material: live backdrop, diffused tint and crisp specular edge. */
+:root {
+  --glass-accent-rgb: 115,190,255;
+  --glass-tint-rgb: 22,48,78;
+}
+.dock {
+  background:
+    radial-gradient(120% 150% at 12% -18%, rgba(255,255,255,.26), transparent 55%),
+    linear-gradient(145deg, rgba(255,255,255,.14), rgba(var(--glass-accent-rgb),.055) 58%, rgba(var(--glass-accent-rgb),.10)),
+    rgba(var(--glass-tint-rgb),.20) !important;
+  border: 1px solid rgba(247,252,255,.48) !important;
+  box-shadow:
+    0 22px 52px rgba(0,0,0,.30),
+    inset 0 1.5px 0 rgba(255,255,255,.68),
+    inset 0 -1px 0 rgba(0,0,0,.22),
+    inset 1px 0 0 rgba(255,255,255,.16) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(195%) contrast(1.08) !important;
+  backdrop-filter: blur(24px) saturate(195%) contrast(1.08) !important;
+}
+.dock::before {
+  background:
+    linear-gradient(112deg, rgba(255,255,255,.19), transparent 22%, transparent 72%, rgba(var(--glass-accent-rgb),.13)),
+    linear-gradient(180deg, rgba(255,255,255,.14), transparent 34%) !important;
+}
+#settingsBackdrop .settings-modal,
+#appWindowBackdrop .app-window {
+  border-color: rgba(246,252,255,.46) !important;
+  box-shadow:
+    0 28px 78px rgba(0,0,0,.34),
+    0 3px 14px rgba(0,0,0,.16),
+    inset 0 1.4px 0 rgba(255,255,255,.70),
+    inset 0 -1px 0 rgba(0,0,0,.22),
+    inset 1px 0 0 rgba(255,255,255,.12) !important;
+}
+#settingsBackdrop .settings-modal::after,
+#appWindowBackdrop .app-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.34),
+    inset 0 -1px 0 rgba(0,0,0,.20),
+    inset 1px 0 0 rgba(255,255,255,.12),
+    inset -1px 0 0 rgba(var(--glass-accent-rgb),.12);
+}
+.macos-icon {
+  display: block;
+  width: 60px;
+  height: 60px;
+  overflow: visible;
+  filter: drop-shadow(0 5px 8px rgba(0,0,0,.26));
+  transition: filter .28s ease, transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.dock-app:hover .macos-icon {
+  filter: drop-shadow(0 9px 11px rgba(0,0,0,.30)) brightness(1.07);
+}
+.comet-icon-library { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.start-menu-app-icon { width: 58px; height: 58px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.start-menu-app-icon .macos-icon { width: 58px; height: 58px; }
+.desktop-icon .folder-icon,
+.desktop-icon .bin-icon { width: 76px; height: 68px; }
+.desktop-icon .folder-icon .macos-icon,
+.desktop-icon .bin-icon .macos-icon { width: 64px; height: 64px; }

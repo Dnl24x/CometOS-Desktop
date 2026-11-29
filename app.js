@@ -674,22 +674,22 @@ function openStartMenu() {
     <div class="start-menu-section-title"><strong>Pinned</strong><span>Apps</span></div>
     <div class="start-menu-apps">
       <button class="start-menu-app" type="button" data-start-item data-start-app="CometOS Files" data-search="files file manager">
-        <span class="start-menu-app-icon files">▰</span><span>Files</span>
+        <span class="start-menu-app-icon files"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-folder"></use></svg></span><span>Files</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Browser" data-search="browser internet web">
-        <span class="start-menu-app-icon browser">◎</span><span>Browser</span>
+        <span class="start-menu-app-icon browser"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-safari"></use></svg></span><span>Browser</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Gallery" data-search="gallery photos images">
-        <span class="start-menu-app-icon gallery">▧</span><span>Gallery</span>
+        <span class="start-menu-app-icon gallery"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-photos"></use></svg></span><span>Gallery</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Music" data-search="music audio">
-        <span class="start-menu-app-icon music">♫</span><span>Music</span>
+        <span class="start-menu-app-icon music"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-music"></use></svg></span><span>Music</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Notes" data-search="notes text">
-        <span class="start-menu-app-icon notes">▤</span><span>Notes</span>
+        <span class="start-menu-app-icon notes"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-notes"></use></svg></span><span>Notes</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-action="settings" data-search="settings preferences">
-        <span class="start-menu-app-icon settings">⚙</span><span>Settings</span>
+        <span class="start-menu-app-icon settings"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-settings"></use></svg></span><span>Settings</span>
       </button>
     </div>
     <p class="start-menu-empty" hidden>No apps found</p>
@@ -1075,10 +1075,14 @@ $("#motionToggle").addEventListener("change", event => {
   document.body.classList.toggle("reduce-motion", event.target.checked);
 });
 
+function applyWallpaperPalette(value) {
+  const palette = ["silver","midnight","aurora","violet","rose","sunset"].includes(value) ? value : "silver";
+  document.body.classList.toggle("midnight", palette === "midnight");
+  document.body.dataset.wallpaper = palette;
+  window.dispatchEvent(new CustomEvent("comet:wallpaper", { detail: palette }));
+}
 $("#wallpaperSelect").addEventListener("change", event => {
-  const midnight = event.target.value === "midnight";
-  document.body.classList.toggle("midnight", midnight);
-  window.dispatchEvent(new CustomEvent("comet:wallpaper", { detail: event.target.value }));
+  applyWallpaperPalette(event.target.value);
 });
 
 // Comet AI dock search expands/collapses into a compact pill.
@@ -1128,7 +1132,7 @@ try {
     $("#motionToggle").dispatchEvent(new Event("change", { bubbles: true }));
     liquidIconsToggle.checked = savedAppearance.liquidIcons !== false;
     liquidIconsToggle.dispatchEvent(new Event("change", { bubbles: true }));
-    if (["silver", "midnight"].includes(savedAppearance.wallpaper)) {
+    if (["silver", "midnight", "aurora", "violet", "rose", "sunset"].includes(savedAppearance.wallpaper)) {
       $("#wallpaperSelect").value = savedAppearance.wallpaper;
       $("#wallpaperSelect").dispatchEvent(new Event("change", { bubbles: true }));
     }
