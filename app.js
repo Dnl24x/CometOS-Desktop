@@ -948,7 +948,8 @@ iconGlassStyles.textContent = `
     backdrop-filter: none !important;
   }
   .dock-app::before { display: none !important; }
-  .dock-app svg {
+  .dock-app svg,
+  .dock-app img {
     position: relative;
     z-index: 1;
     display: block;
