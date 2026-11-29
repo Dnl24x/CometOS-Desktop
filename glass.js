@@ -203,7 +203,10 @@
 
       float innerBevel=exp(-pow((d+.006)/.006,2.0))*inside;
       color+=vec3(.30,.43,.53)*innerBevel*.075;
-      outColor=vec4(color,inside);
+      // Let the browser's live backdrop remain visible through the glass body.
+      // The shader contributes only the optical edge, bevel and reflected highlights.
+      float glassAlpha=clamp(bevelProfile*.16+rim*.34+reflection*inside*.055+innerBevel*.10,0.0,.42);
+      outColor=vec4(color,glassAlpha);
     }`;
 
   function compileGlassShader(gl, type, source) {
@@ -522,8 +525,8 @@
           0 4px 16px rgba(0,0,0,.16),
           inset 0 1.3px 0 rgba(255,255,255,.74),
           inset 0 -1px 0 rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:none !important;
-        backdrop-filter:none !important;
+        -webkit-backdrop-filter:blur(16px) saturate(185%) contrast(1.04) !important;
+        backdrop-filter:blur(16px) saturate(185%) contrast(1.04) !important;
       }
       #appWindowBackdrop .app-window::before,
       #appWindowBackdrop .app-window::after {
