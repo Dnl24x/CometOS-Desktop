@@ -325,8 +325,11 @@
 
   const settingsBackdrop=document.getElementById("settingsBackdrop");
   const settingsSurface=settingsBackdrop?.querySelector(".settings-modal");
+  const appWindowBackdrop=document.getElementById("appWindowBackdrop");
+  const appWindowSurface=appWindowBackdrop?.querySelector(".app-window");
   if(controlPanel) installOpticalGlass(controlPanel);
   if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
+  if(appWindowSurface) installOpticalGlass(appWindowSurface,appWindowBackdrop);
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
@@ -591,16 +594,21 @@
       }
       #appWindowBackdrop input[type="file"]::file-selector-button {margin-right:10px}
       #appWindowBackdrop audio {color-scheme:dark;accent-color:#e0f2ff}
+      #settingsBackdrop {
+        background:rgba(4,10,22,.28) !important;
+        -webkit-backdrop-filter:none !important;
+        backdrop-filter:none !important;
+      }
       #settingsBackdrop .settings-modal {
         position:relative;
         isolation:isolate;
         overflow:hidden;
         color:#f5f9ff;
-        background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 55%,rgba(120,180,235,.035)),rgba(255,255,255,.035) !important;
-        border:1px solid rgba(245,251,255,.36) !important;
-        box-shadow:0 28px 72px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(0,0,0,.18) !important;
-        -webkit-backdrop-filter:none !important;
-        backdrop-filter:none !important;
+        background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 55%,rgba(120,180,235,.07)),rgba(12,28,48,.20) !important;
+        border:1px solid rgba(245,251,255,.42) !important;
+        box-shadow:0 28px 72px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(0,0,0,.18) !important;
+        -webkit-backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+        backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
       }
       #settingsBackdrop .settings-modal::before {
         content:"";

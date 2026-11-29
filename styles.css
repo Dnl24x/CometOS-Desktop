@@ -2047,13 +2047,3 @@ body.credits-open { overflow: hidden; }
     max-width: 110px;
   }
 }
-
-/* App windows: richer frosted glass, while preserving their existing dimensions. */
-#appWindowBackdrop .app-window {
-  background:
-    radial-gradient(125% 75% at 12% -4%, rgba(255,255,255,.20), transparent 58%),
-    linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.035) 52%, rgba(115,174,235,.09)),
-    rgba(9,24,44,.36) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(190%) contrast(1.08) !important;
-  backdrop-filter: blur(32px) saturate(190%) contrast(1.08) !important;
-}
