@@ -489,7 +489,7 @@ appWindowHeader.addEventListener("pointermove", event => {
     requestAnimationFrame(() => {
       glassDragRefreshPending = false;
       window.dispatchEvent(new CustomEvent("comet:glass-refresh", {
-        detail: { surface: appWindow, dragging: Boolean(windowDrag) }
+        detail: { surface: appWindow }
       }));
     });
   }
@@ -499,7 +499,7 @@ const finishWindowDrag = event => {
   windowDrag = null;
   appWindowHeader.classList.remove("is-dragging");
   window.dispatchEvent(new CustomEvent("comet:glass-refresh", {
-    detail: { surface: appWindow, dragging: false }
+    detail: { surface: appWindow }
   }));
 };
 appWindowHeader.addEventListener("pointerup", finishWindowDrag);
