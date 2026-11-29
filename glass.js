@@ -726,7 +726,7 @@
         background:
           radial-gradient(120% 85% at 12% -8%,rgba(255,255,255,.16),transparent 52%),
           linear-gradient(145deg,rgba(255,255,255,.075),transparent 38% 72%,rgba(150,205,255,.045)),
-          rgba(12,25,42,.12) !important;
+          rgba(12,25,42,.30) !important;
         border:1px solid rgba(246,252,255,.52) !important;
         box-shadow:
           0 28px 78px rgba(0,0,0,.32),
@@ -735,8 +735,8 @@
           inset 0 -1.5px 0 rgba(5,14,25,.28),
           inset 1.5px 0 0 rgba(255,255,255,.22),
           inset -1.5px 0 0 rgba(145,195,235,.16) !important;
-        -webkit-backdrop-filter:blur(2px) saturate(190%) contrast(1.08) !important;
-        backdrop-filter:blur(2px) saturate(190%) contrast(1.08) !important;
+        -webkit-backdrop-filter:blur(12px) saturate(190%) contrast(1.10) !important;
+        backdrop-filter:blur(12px) saturate(190%) contrast(1.10) !important;
       }
       #appWindowBackdrop .app-window::before {
         z-index:0;
