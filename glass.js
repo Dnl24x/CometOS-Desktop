@@ -123,13 +123,13 @@
     if (target) {
       const draw = opticalSurfaces.get(target);
       if (draw && target.getBoundingClientRect().width > 1) {
-        draw(event.detail?.dragging ? 1 : 1.75);
+        draw();
       }
       return;
     }
     // Keep existing refresh behavior for non-drag events such as opening a window.
     for (const [surface, draw] of opticalSurfaces) {
-      if (surface.closest("#appWindowBackdrop") && surface.getBoundingClientRect().width > 1) draw(1.75);
+      if (surface.closest("#appWindowBackdrop") && surface.getBoundingClientRect().width > 1) draw();
     }
   });
   let glassPower = 0.64;
@@ -274,14 +274,16 @@
       uploadedBackdropWidth=sourceWidth; uploadedBackdropHeight=sourceHeight;
       return true;
     };
-    const draw=(quality=1.75)=>{
+    const draw=()=>{
       if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return;
       const rect=surface.getBoundingClientRect();
-      if(rect.width<2||rect.height<2) return;
+      const layoutWidth=surface.offsetWidth, layoutHeight=surface.offsetHeight;
+      if(layoutWidth<2||layoutHeight<2) return;
       if(uploadedBackdropWidth!==wallpaperSource.width||uploadedBackdropHeight!==wallpaperSource.height) { if(!uploadBackdrop()) return; }
-      // Keep full-quality glass throughout window animations.
-      const dpr=Math.min(window.devicePixelRatio||1,quality);
-      const width=Math.max(1,Math.round(rect.width*dpr)), height=Math.max(1,Math.round(rect.height*dpr));
+      // Render at the window's full layout size, not its temporarily scaled animation size.
+      // Keep one fixed pixel density during opening, dragging, and resting.
+      const dpr=Math.min(window.devicePixelRatio||1,1.75);
+      const width=Math.max(1,Math.round(layoutWidth*dpr)), height=Math.max(1,Math.round(layoutHeight*dpr));
       if(layer.width!==width||layer.height!==height) { layer.width=width; layer.height=height; }
       glGlass.viewport(0,0,width,height);
       glGlass.clearColor(0,0,0,0); glGlass.clear(glGlass.COLOR_BUFFER_BIT);
@@ -307,14 +309,14 @@
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     }
     opticalSurfaces.set(surface,draw);
-    const observer=new ResizeObserver(()=>requestAnimationFrame(()=>draw(1.75)));
+    const observer=new ResizeObserver(()=>requestAnimationFrame(()=>draw()));
     observer.observe(surface);
-    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>draw(1.75))));
+    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>draw())));
     attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
-    surface.addEventListener("animationend",()=>requestAnimationFrame(()=>draw(1.75)));
-    window.addEventListener("resize",()=>requestAnimationFrame(()=>draw(1.75)));
-    window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(()=>draw(1.75));});
-    requestAnimationFrame(()=>draw(1.75));
+    surface.addEventListener("animationend",()=>requestAnimationFrame(()=>draw()));
+    window.addEventListener("resize",()=>requestAnimationFrame(()=>draw()));
+    window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(()=>draw());});
+    requestAnimationFrame(()=>draw());
     return draw;
   }
 
