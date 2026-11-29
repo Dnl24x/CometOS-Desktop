@@ -811,6 +811,9 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 }
 .app-window-header {
   height: 48px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   padding: 0 13px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -818,6 +821,10 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   border-bottom: 1px solid rgba(255,255,255,.18);
   background: rgba(255,255,255,.08);
 }
+.app-window {
+  translate: var(--window-drag-x, 0px) var(--window-drag-y, 0px);
+}
+.app-window-header.is-dragging { cursor: grabbing; }
 .app-window-header h2 {
   margin: 0;
   font: 600 12px Manrope, sans-serif;

@@ -254,27 +254,28 @@
       cornerRadius:glGlass.getUniformLocation(programGlass,"cornerRadius"),
       glassPower:glGlass.getUniformLocation(programGlass,"glassPower")
     };
+    let uploadedBackdropWidth = 0, uploadedBackdropHeight = 0;
+    const uploadBackdrop = () => {
+      if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return false;
+      const sourceWidth=wallpaperSource.width, sourceHeight=wallpaperSource.height;
+      if(snapshotCanvas.width!==sourceWidth||snapshotCanvas.height!==sourceHeight) { snapshotCanvas.width=sourceWidth; snapshotCanvas.height=sourceHeight; }
+      snapshotContext.drawImage(wallpaperSource,0,0,sourceWidth,sourceHeight);
+      glGlass.bindTexture(glGlass.TEXTURE_2D,texture);
+      glGlass.texImage2D(glGlass.TEXTURE_2D,0,glGlass.RGBA,glGlass.RGBA,glGlass.UNSIGNED_BYTE,snapshotCanvas);
+      uploadedBackdropWidth=sourceWidth; uploadedBackdropHeight=sourceHeight;
+      return true;
+    };
     const draw=()=>{
       if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return;
       const rect=surface.getBoundingClientRect();
       if(rect.width<2||rect.height<2) return;
+      if(uploadedBackdropWidth!==wallpaperSource.width||uploadedBackdropHeight!==wallpaperSource.height) { if(!uploadBackdrop()) return; }
       const dpr=Math.min(window.devicePixelRatio||1,1.75);
-      const width=Math.max(1,Math.round(rect.width*dpr));
-      const height=Math.max(1,Math.round(rect.height*dpr));
-      if(layer.width!==width||layer.height!==height) {
-        layer.width=width;layer.height=height;
-      }
+      const width=Math.max(1,Math.round(rect.width*dpr)), height=Math.max(1,Math.round(rect.height*dpr));
+      if(layer.width!==width||layer.height!==height) { layer.width=width; layer.height=height; }
       glGlass.viewport(0,0,width,height);
-      glGlass.clearColor(0,0,0,0);
-      glGlass.clear(glGlass.COLOR_BUFFER_BIT);
-      glGlass.useProgram(programGlass);
-      glGlass.activeTexture(glGlass.TEXTURE0);
-      glGlass.bindTexture(glGlass.TEXTURE_2D,texture);
-      if(snapshotCanvas.width!==wallpaperSource.width||snapshotCanvas.height!==wallpaperSource.height) {
-        snapshotCanvas.width=wallpaperSource.width;snapshotCanvas.height=wallpaperSource.height;
-      }
-      snapshotContext.drawImage(wallpaperSource,0,0,snapshotCanvas.width,snapshotCanvas.height);
-      glGlass.texImage2D(glGlass.TEXTURE_2D,0,glGlass.RGBA,glGlass.RGBA,glGlass.UNSIGNED_BYTE,snapshotCanvas);
+      glGlass.clearColor(0,0,0,0); glGlass.clear(glGlass.COLOR_BUFFER_BIT);
+      glGlass.useProgram(programGlass); glGlass.activeTexture(glGlass.TEXTURE0); glGlass.bindTexture(glGlass.TEXTURE_2D,texture);
       glGlass.uniform1i(locations.backdrop,0);
       glGlass.uniform2f(locations.resolution,width,height);
       glGlass.uniform2f(locations.origin,rect.left*dpr,rect.top*dpr);
@@ -283,6 +284,18 @@
       glGlass.uniform1f(locations.glassPower,glassPower);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     };
+
+    // Pre-upload the wallpaper and warm the shader on a 1px target before the window opens.
+    if(uploadBackdrop()) {
+      layer.width=1; layer.height=1; glGlass.viewport(0,0,1,1);
+      glGlass.clearColor(0,0,0,0); glGlass.clear(glGlass.COLOR_BUFFER_BIT);
+      glGlass.useProgram(programGlass); glGlass.activeTexture(glGlass.TEXTURE0); glGlass.bindTexture(glGlass.TEXTURE_2D,texture);
+      glGlass.uniform1i(locations.backdrop,0); glGlass.uniform2f(locations.resolution,1,1);
+      glGlass.uniform2f(locations.origin,0,0);
+      glGlass.uniform2f(locations.viewport,wallpaperSource.width,wallpaperSource.height);
+      glGlass.uniform1f(locations.cornerRadius,.02); glGlass.uniform1f(locations.glassPower,glassPower);
+      glGlass.drawArrays(glGlass.TRIANGLES,0,3);
+    }
     opticalSurfaces.set(surface,draw);
     const observer=new ResizeObserver(()=>requestAnimationFrame(draw));
     observer.observe(surface);
@@ -290,7 +303,7 @@
     attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
     surface.addEventListener("animationend",()=>requestAnimationFrame(draw));
     window.addEventListener("resize",()=>requestAnimationFrame(draw));
-    window.addEventListener("comet:wallpaper",()=>requestAnimationFrame(draw));
+    window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(draw);});
     requestAnimationFrame(draw);
     return draw;
   }

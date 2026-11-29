@@ -13,91 +13,50 @@ function playUISound(kind = "click") {
     if (!uiAudioContext) uiAudioContext = new AudioContextClass();
     if (kind === "startup" && uiAudioContext.state !== "running") return false;
     if (uiAudioContext.state === "suspended") uiAudioContext.resume().catch(() => {});
-    const context = uiAudioContext;
-    const now = context.currentTime;
+    const context = uiAudioContext, now = context.currentTime;
     const master = context.createGain();
-    master.gain.setValueAtTime(uiSoundVolume * (kind === "startup" ? 0.55 : 0.32), now);
+    master.gain.setValueAtTime(uiSoundVolume * (kind === "startup" ? 0.42 : 0.28), now);
     master.connect(context.destination);
     const tone = (wave, from, to, duration, peak, delay = 0) => {
-      const oscillator = context.createOscillator();
-      const envelope = context.createGain();
-      const start = now + delay;
+      const oscillator = context.createOscillator(), envelope = context.createGain(), start = now + delay;
       oscillator.type = wave;
       oscillator.frequency.setValueAtTime(from, start);
       oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, to), start + duration);
       envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + Math.min(0.025, duration * 0.25));
+      envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + Math.min(0.018, duration * 0.3));
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      oscillator.connect(envelope);
-      envelope.connect(master);
-      oscillator.start(start);
-      oscillator.stop(start + duration + 0.015);
+      oscillator.connect(envelope); envelope.connect(master);
+      oscillator.start(start); oscillator.stop(start + duration + 0.012);
     };
-    const whoosh = (duration, peak) => {
-      const length = Math.max(1, Math.floor(context.sampleRate * duration));
-      const buffer = context.createBuffer(1, length, context.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-      const source = context.createBufferSource();
-      const filter = context.createBiquadFilter();
-      const envelope = context.createGain();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(1500, now);
-      filter.frequency.exponentialRampToValueAtTime(420, now + duration);
-      envelope.gain.setValueAtTime(0.0001, now);
-      envelope.gain.linearRampToValueAtTime(peak, now + duration * 0.35);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    const softSweep = (duration, peak, lowHz, highHz, delay = 0) => {
+      const start = now + delay, length = Math.max(1, Math.floor(context.sampleRate * duration));
+      const buffer = context.createBuffer(1, length, context.sampleRate), samples = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / length);
+      const source = context.createBufferSource(), highpass = context.createBiquadFilter(), lowpass = context.createBiquadFilter(), envelope = context.createGain();
       source.buffer = buffer;
-      source.connect(filter);
-      filter.connect(envelope);
-      envelope.connect(master);
-      source.start(now);
-      source.stop(now + duration);
-    };
-    const cinematicStartupWhoosh = () => {
-      const duration = 1.34;
-      const length = Math.floor(context.sampleRate * duration);
-      const buffer = context.createBuffer(1, length, context.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
-      const source = context.createBufferSource();
-      const highpass = context.createBiquadFilter();
-      const lowpass = context.createBiquadFilter();
-      const envelope = context.createGain();
-      source.buffer = buffer;
-      highpass.type = "highpass";
-      highpass.frequency.setValueAtTime(180, now);
-      highpass.frequency.exponentialRampToValueAtTime(1550, now + 0.78);
-      lowpass.type = "lowpass";
-      lowpass.frequency.setValueAtTime(6800, now);
-      lowpass.frequency.exponentialRampToValueAtTime(2400, now + duration);
-      envelope.gain.setValueAtTime(0.0001, now);
-      envelope.gain.linearRampToValueAtTime(0.58, now + 0.52);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      source.connect(highpass);
-      highpass.connect(lowpass);
-      lowpass.connect(envelope);
-      envelope.connect(master);
-      source.start(now);
-      source.stop(now + duration);
+      highpass.type = "highpass"; highpass.frequency.setValueAtTime(Math.max(80, lowHz), start);
+      highpass.frequency.exponentialRampToValueAtTime(Math.max(100, highHz), start + duration * 0.72);
+      lowpass.type = "lowpass"; lowpass.frequency.setValueAtTime(Math.max(200, highHz * 1.6), start);
+      lowpass.frequency.exponentialRampToValueAtTime(Math.max(150, lowHz * 1.8), start + duration);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(peak, start + duration * 0.32);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      source.connect(highpass); highpass.connect(lowpass); lowpass.connect(envelope); envelope.connect(master);
+      source.start(start); source.stop(start + duration);
     };
     switch (kind) {
-      case "open": tone("sine", 360, 760, 0.2, 0.8); whoosh(0.2, 0.32); break;
-      case "close": tone("sine", 720, 340, 0.17, 0.65); whoosh(0.16, 0.2); break;
-      case "pop": tone("sine", 280, 620, 0.12, 0.72); break;
-      case "toggle": tone("triangle", 480, 760, 0.075, 0.55); break;
-      case "notification": tone("sine", 660, 820, 0.13, 0.55); tone("sine", 880, 1040, 0.16, 0.38, 0.12); break;
-      case "startup": tone("sine", 155, 330, 1.05, 0.18); tone("triangle", 310, 690, 0.74, 0.065, 0.1); cinematicStartupWhoosh(); break;
-      default: tone("sine", 640, 470, 0.055, 0.38);
+      case "open": tone("sine", 410, 620, 0.15, 0.24); softSweep(0.18, 0.12, 850, 3600); break;
+      case "close": tone("sine", 590, 370, 0.14, 0.2); softSweep(0.13, 0.075, 700, 2600); break;
+      case "pop": tone("sine", 350, 510, 0.085, 0.2); break;
+      case "toggle": tone("triangle", 520, 690, 0.065, 0.16); break;
+      case "notification": tone("sine", 660, 740, 0.13, 0.18); tone("sine", 880, 990, 0.16, 0.11, 0.105); break;
+      case "startup": softSweep(1.22, 0.3, 260, 5200); tone("sine", 175, 265, 0.86, 0.07, 0.08); tone("sine", 520, 760, 0.42, 0.035, 0.42); break;
+      default: tone("triangle", 500, 420, 0.045, 0.12);
     }
-    window.setTimeout(() => master.disconnect(), kind === "startup" ? 1450 : 850);
+    window.setTimeout(() => master.disconnect(), kind === "startup" ? 1350 : 500);
     return true;
-  } catch (error) {
-    console.warn("CometOS UI sound could not play.", error);
-    return false;
-  }
+  } catch (error) { console.warn("CometOS UI sound could not play.", error); return false; }
 }
-
 function enableCometAudio() {
   if (!uiSoundsEnabled || uiSoundVolume <= 0) return Promise.resolve(false);
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -503,6 +462,36 @@ let appOriginElement = null;
 let appIsMinimized = false;
 let appWindowBusy = false;
 
+let windowDrag = null;
+const appWindowHeader = $(".app-window-header");
+appWindowHeader.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || appWindow.classList.contains("is-maximized")) return;
+  if (event.target.closest("button, input, textarea, select, a")) return;
+  const rect = appWindow.getBoundingClientRect();
+  windowDrag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, width: rect.width, height: rect.height, baseX: parseFloat(appWindow.style.getPropertyValue("--window-drag-x")) || 0, baseY: parseFloat(appWindow.style.getPropertyValue("--window-drag-y")) || 0, moved: false };
+  appWindowHeader.setPointerCapture(event.pointerId);
+  appWindowHeader.classList.add("is-dragging");
+  event.preventDefault();
+});
+appWindowHeader.addEventListener("pointermove", event => {
+  if (!windowDrag || event.pointerId !== windowDrag.pointerId) return;
+  const dx = event.clientX - windowDrag.startX, dy = event.clientY - windowDrag.startY;
+  if (Math.hypot(dx, dy) < 3 && !windowDrag.moved) return;
+  windowDrag.moved = true;
+  const margin = 12;
+  const minX = margin - windowDrag.left, maxX = window.innerWidth - margin - windowDrag.width - windowDrag.left;
+  const minY = margin - windowDrag.top, maxY = window.innerHeight - margin - windowDrag.height - windowDrag.top;
+  appWindow.style.setProperty("--window-drag-x", `${windowDrag.baseX + Math.max(minX, Math.min(maxX, dx))}px`);
+  appWindow.style.setProperty("--window-drag-y", `${windowDrag.baseY + Math.max(minY, Math.min(maxY, dy))}px`);
+});
+const finishWindowDrag = event => {
+  if (!windowDrag || event.pointerId !== windowDrag.pointerId) return;
+  windowDrag = null;
+  appWindowHeader.classList.remove("is-dragging");
+};
+appWindowHeader.addEventListener("pointerup", finishWindowDrag);
+appWindowHeader.addEventListener("pointercancel", finishWindowDrag);
+
 function setWindowOrigin(sourceElement) {
   const source = sourceElement?.getBoundingClientRect();
   const target = appWindow.getBoundingClientRect();
@@ -551,6 +540,8 @@ function openApp(name, sourceElement) {
 
   activeAppName = name;
   appOriginElement = sourceElement || null;
+  appWindow.style.setProperty("--window-drag-x", "0px");
+  appWindow.style.setProperty("--window-drag-y", "0px");
   appIsMinimized = false;
   appTitle.textContent = name;
   playWindowArrival(appOriginElement);
