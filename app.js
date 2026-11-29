@@ -937,38 +937,24 @@ const settingsBackdrop = $("#settingsBackdrop");
 
 const iconGlassStyles = document.createElement("style");
 iconGlassStyles.textContent = `
-  body:not(.liquid-icons-off) .dock-app {
+  .dock-app {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.42) !important;
-    background:
-      radial-gradient(120% 100% at 18% 0%, rgba(255,255,255,.46), transparent 48%),
-      linear-gradient(145deg, rgba(255,255,255,.28), rgba(255,255,255,.055) 55%, rgba(108,181,255,.14)),
-      rgba(24,42,64,.28) !important;
-    box-shadow:
-      0 8px 20px rgba(0,0,0,.22),
-      inset 0 1.4px 0 rgba(255,255,255,.68),
-      inset 0 -1px 0 rgba(0,0,0,.18),
-      inset 1px 0 0 rgba(255,255,255,.22) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(220%) contrast(1.08) !important;
-    backdrop-filter: blur(20px) saturate(220%) contrast(1.08) !important;
+    isolation: auto;
+    overflow: visible;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
-  body:not(.liquid-icons-off) .dock-app::before {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background:
-      linear-gradient(118deg, rgba(255,255,255,.30), transparent 34%, transparent 70%, rgba(146,207,255,.16)),
-      linear-gradient(180deg, rgba(255,255,255,.18), transparent 48%);
-  }
-  body:not(.liquid-icons-off) .dock-app svg {
+  .dock-app::before { display: none !important; }
+  .dock-app svg {
     position: relative;
     z-index: 1;
-    filter: drop-shadow(0 1px 3px rgba(0,0,0,.28));
+    display: block;
+    width: 60px;
+    height: 60px;
+    filter: drop-shadow(0 5px 7px rgba(0,0,0,.24));
   }
   body:not(.liquid-icons-off) .desktop-icon .folder-icon,
   body:not(.liquid-icons-off) .desktop-icon .bin-icon {
