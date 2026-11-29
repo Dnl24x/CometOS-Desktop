@@ -329,7 +329,7 @@
   if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
-  document.querySelectorAll(".dock-app, .desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
+  document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
   const appWindowBackdrop=document.getElementById("appWindowBackdrop");
   const installAppWindows=()=>{
     appWindowBackdrop?.querySelectorAll(".app-window").forEach(surface=>installOpticalGlass(surface,appWindowBackdrop));
@@ -525,8 +525,8 @@
           0 4px 16px rgba(0,0,0,.16),
           inset 0 1.3px 0 rgba(255,255,255,.74),
           inset 0 -1px 0 rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:blur(16px) saturate(185%) contrast(1.04) !important;
-        backdrop-filter:blur(16px) saturate(185%) contrast(1.04) !important;
+        -webkit-backdrop-filter:blur(22px) saturate(205%) contrast(1.06) !important;
+        backdrop-filter:blur(22px) saturate(205%) contrast(1.06) !important;
       }
       #appWindowBackdrop .app-window::before,
       #appWindowBackdrop .app-window::after {
