@@ -123,13 +123,13 @@
     if (target) {
       const draw = opticalSurfaces.get(target);
       if (draw && target.getBoundingClientRect().width > 1) {
-        draw(event.detail?.dragging === true);
+        draw(event.detail?.dragging ? 1 : 1.75);
       }
       return;
     }
     // Keep existing refresh behavior for non-drag events such as opening a window.
     for (const [surface, draw] of opticalSurfaces) {
-      if (surface.closest("#appWindowBackdrop") && surface.getBoundingClientRect().width > 1) draw();
+      if (surface.closest("#appWindowBackdrop") && surface.getBoundingClientRect().width > 1) draw(1);
     }
   });
   let glassPower = 0.64;
@@ -274,13 +274,13 @@
       uploadedBackdropWidth=sourceWidth; uploadedBackdropHeight=sourceHeight;
       return true;
     };
-    const draw=(dragging=false)=>{
+    const draw=(quality=1)=>{
       if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return;
       const rect=surface.getBoundingClientRect();
       if(rect.width<2||rect.height<2) return;
       if(uploadedBackdropWidth!==wallpaperSource.width||uploadedBackdropHeight!==wallpaperSource.height) { if(!uploadBackdrop()) return; }
-      // Render at 1x while moving, then restore the sharper buffer on release.
-      const dpr=Math.min(window.devicePixelRatio||1,dragging ? 1 : 1.75);
+      // Paint quickly at 1x, then sharpen after the window animation finishes.
+      const dpr=Math.min(window.devicePixelRatio||1,quality);
       const width=Math.max(1,Math.round(rect.width*dpr)), height=Math.max(1,Math.round(rect.height*dpr));
       if(layer.width!==width||layer.height!==height) { layer.width=width; layer.height=height; }
       glGlass.viewport(0,0,width,height);
@@ -307,14 +307,14 @@
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     }
     opticalSurfaces.set(surface,draw);
-    const observer=new ResizeObserver(()=>requestAnimationFrame(draw));
+    const observer=new ResizeObserver(()=>requestAnimationFrame(()=>draw(1)));
     observer.observe(surface);
-    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(draw)));
+    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>draw(1))));
     attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
-    surface.addEventListener("animationend",()=>requestAnimationFrame(draw));
-    window.addEventListener("resize",()=>requestAnimationFrame(draw));
-    window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(draw);});
-    requestAnimationFrame(draw);
+    surface.addEventListener("animationend",()=>requestAnimationFrame(()=>draw(1.75)));
+    window.addEventListener("resize",()=>requestAnimationFrame(()=>draw(1)));
+    window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(()=>draw(1.75));});
+    requestAnimationFrame(()=>draw(1.75));
     return draw;
   }
 
