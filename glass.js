@@ -329,9 +329,7 @@
   const appWindowSurface=appWindowBackdrop?.querySelector(".app-window");
   if(controlPanel) installOpticalGlass(controlPanel);
   if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
-  // App windows use the browser compositor for live backdrop glass. The custom
-  // shader only samples the wallpaper canvas, so it cannot correctly refract
-  // desktop icons, widgets, or the dock moving behind the window.
+  if(appWindowSurface) installOpticalGlass(appWindowSurface,appWindowBackdrop);
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
@@ -351,6 +349,30 @@
   const glassStyle=document.createElement("style");
     glassStyle.textContent=`
       .start-menu { isolation:isolate; }
+      /* Shared optical material for every app window and the Settings window. */
+      #appWindowBackdrop .app-window,
+      #settingsBackdrop .settings-modal {
+        position:relative;
+        isolation:isolate;
+        overflow:hidden;
+        background:
+          radial-gradient(125% 90% at 12% -8%,rgba(255,255,255,.13),transparent 54%),
+          linear-gradient(145deg,rgba(255,255,255,.075),transparent 48%,rgba(145,205,255,.035)),
+          rgba(18,31,48,.22) !important;
+        border:1px solid rgba(238,248,255,.34) !important;
+        box-shadow:
+          0 28px 76px rgba(0,0,0,.34),
+          inset 0 1px 0 rgba(255,255,255,.48),
+          inset 0 -1px 0 rgba(0,0,0,.17),
+          inset 1px 0 0 rgba(255,255,255,.10) !important;
+        -webkit-backdrop-filter:blur(3px) saturate(155%) contrast(1.05) !important;
+        backdrop-filter:blur(3px) saturate(155%) contrast(1.05) !important;
+      }
+      #appWindowBackdrop .app-window > :not(canvas.comet-optical-glass),
+      #settingsBackdrop .settings-modal > :not(canvas.comet-optical-glass) {
+        position:relative;
+        z-index:1;
+      }
       /* The dock's WebGL canvas is a visual overlay, never a flex child. */
       .dock { position:relative; isolation:isolate; }
       .dock > canvas.comet-optical-glass {
