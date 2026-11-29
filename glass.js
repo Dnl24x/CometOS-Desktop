@@ -346,6 +346,21 @@
   const glassStyle=document.createElement("style");
     glassStyle.textContent=`
       .start-menu { isolation:isolate; }
+      /* The dock's WebGL canvas is a visual overlay, never a flex child. */
+      .dock { position:relative; isolation:isolate; }
+      .dock > canvas.comet-optical-glass {
+        position:absolute;
+        inset:0;
+        z-index:0;
+        display:block;
+        width:100%;
+        height:100%;
+        pointer-events:none;
+      }
+      .dock > :not(canvas.comet-optical-glass) {
+        position:relative;
+        z-index:1;
+      }
       .start-menu > canvas.comet-optical-glass {
         position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;pointer-events:none;
       }
@@ -495,10 +510,11 @@
       #controlCentre input[type="range"]:focus-visible,
       #settingsBackdrop input[type="range"]:focus-visible {outline:2px solid rgba(231,246,255,.95);outline-offset:4px}
 
+      /* Keep the full-screen layer neutral: the window itself must sample the live desktop. */
       #appWindowBackdrop {
-        background:rgba(4,10,22,.065) !important;
-        -webkit-backdrop-filter:blur(.5px) saturate(112%) !important;
-        backdrop-filter:blur(.5px) saturate(112%) !important;
+        background:rgba(4,10,22,.10) !important;
+        -webkit-backdrop-filter:none !important;
+        backdrop-filter:none !important;
       }
       #appWindowBackdrop .app-window {
         position:relative;
@@ -511,14 +527,14 @@
         background:
           radial-gradient(125% 75% at 12% -4%,rgba(255,255,255,.18),transparent 58%),
           linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025) 52%,rgba(115,174,235,.07)),
-          rgba(9,24,44,.24) !important;
+          rgba(9,24,44,.36) !important;
         border:1px solid rgba(245,251,255,.38) !important;
         box-shadow:
           0 28px 78px rgba(0,0,0,.36),
           0 4px 16px rgba(0,0,0,.16),
           inset 0 1.3px 0 rgba(255,255,255,.74),
           inset 0 -1px 0 rgba(0,0,0,.20) !important;
-        -webkit-backdrop-filter:blur(30px) saturate(185%) contrast(1.07) !important;
+        -webkit-backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
         backdrop-filter:blur(30px) saturate(185%) contrast(1.07) !important;
       }
       #appWindowBackdrop .app-window::before,

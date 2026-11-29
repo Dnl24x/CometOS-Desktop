@@ -1983,3 +1983,77 @@ body.credits-open { overflow: hidden; }
   .dock-app img { width: 39px; height: 39px; }
   .comet-search { flex: 1 1 110px; width: auto; min-width: 110px; max-width: 100%; }
 }
+
+
+/* Stable dock sizing: its glass canvas is an overlay, not part of the flex layout. */
+.dock-area {
+  left: 50%;
+  bottom: 24px !important;
+  width: max-content !important;
+  max-width: calc(100vw - 32px) !important;
+}
+.dock {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  gap: 12px;
+}
+.dock-apps {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+.dock-app {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+}
+.dock-app img {
+  display: block;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+.comet-search {
+  flex: 0 0 250px;
+  width: 250px;
+  min-width: 250px;
+  max-width: 250px;
+  height: 46px;
+}
+@media (max-width: 850px) {
+  .dock-area { max-width: calc(100vw - 24px) !important; bottom: 14px !important; }
+  .dock-app { flex-basis: 50px; width: 50px; height: 50px; }
+  .dock-app img { width: 50px; height: 50px; }
+  .comet-search {
+    flex-basis: 190px;
+    width: 190px;
+    min-width: 190px;
+    max-width: 190px;
+  }
+}
+@media (max-width: 620px) {
+  .dock-area { max-width: calc(100vw - 16px) !important; bottom: 12px !important; }
+  .dock { gap: 5px; }
+  .dock-app { flex-basis: 39px; width: 39px; height: 39px; }
+  .dock-app img { width: 39px; height: 39px; }
+  .comet-search {
+    flex-basis: 110px;
+    width: 110px;
+    min-width: 110px;
+    max-width: 110px;
+  }
+}
+
+/* App windows: richer frosted glass, while preserving their existing dimensions. */
+#appWindowBackdrop .app-window {
+  background:
+    radial-gradient(125% 75% at 12% -4%, rgba(255,255,255,.20), transparent 58%),
+    linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.035) 52%, rgba(115,174,235,.09)),
+    rgba(9,24,44,.36) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(190%) contrast(1.08) !important;
+  backdrop-filter: blur(32px) saturate(190%) contrast(1.08) !important;
+}
