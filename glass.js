@@ -717,6 +717,50 @@
         #appWindowBackdrop .app-window.is-maximized {width:100% !important;height:100% !important}
       }
     `;
+
+    /* App windows: clear optical glass, not a frosted blur.
+       Keep the live desktop visible and build the lens from a thin body,
+       a bright upper rim, and a darker lower/side bevel. */
+    glassStyle.textContent += `
+      #appWindowBackdrop .app-window {
+        background:
+          radial-gradient(120% 85% at 12% -8%,rgba(255,255,255,.16),transparent 52%),
+          linear-gradient(145deg,rgba(255,255,255,.075),transparent 38% 72%,rgba(150,205,255,.045)),
+          rgba(12,25,42,.12) !important;
+        border:1px solid rgba(246,252,255,.52) !important;
+        box-shadow:
+          0 28px 78px rgba(0,0,0,.32),
+          0 0 0 1px rgba(255,255,255,.08),
+          inset 0 1.5px 0 rgba(255,255,255,.82),
+          inset 0 -1.5px 0 rgba(5,14,25,.28),
+          inset 1.5px 0 0 rgba(255,255,255,.22),
+          inset -1.5px 0 0 rgba(145,195,235,.16) !important;
+        -webkit-backdrop-filter:blur(2px) saturate(190%) contrast(1.08) !important;
+        backdrop-filter:blur(2px) saturate(190%) contrast(1.08) !important;
+      }
+      #appWindowBackdrop .app-window::before {
+        z-index:0;
+        background:
+          linear-gradient(112deg,rgba(255,255,255,.20),transparent 17% 73%,rgba(180,220,255,.07)),
+          radial-gradient(115% 70% at 14% -5%,rgba(255,255,255,.13),transparent 58%);
+        opacity:.9;
+      }
+      #appWindowBackdrop .app-window::after {
+        z-index:2;
+        box-shadow:
+          inset 0 1.5px 0 rgba(255,255,255,.58),
+          inset 0 -1.5px 0 rgba(0,0,0,.24),
+          inset 1.5px 0 0 rgba(255,255,255,.16),
+          inset -1.5px 0 0 rgba(155,205,245,.13);
+      }
+      #appWindowBackdrop .app-window-header {
+        background:linear-gradient(180deg,rgba(255,255,255,.105),rgba(255,255,255,.025)) !important;
+        border-bottom:1px solid rgba(248,252,255,.24) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+      }
+      #appWindowBackdrop .app-window-content {background:transparent !important}
+    `;
+
     document.head.appendChild(glassStyle);
 
     // Build a neutral-centre, edge-weighted displacement map. The centre stays
