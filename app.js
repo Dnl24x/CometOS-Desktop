@@ -674,22 +674,22 @@ function openStartMenu() {
     <div class="start-menu-section-title"><strong>Pinned</strong><span>Apps</span></div>
     <div class="start-menu-apps">
       <button class="start-menu-app" type="button" data-start-item data-start-app="CometOS Files" data-search="files file manager">
-        <span class="start-menu-app-icon files"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-folder"></use></svg></span><span>Files</span>
+        <span class="start-menu-app-icon files"><svg class="macos-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-folder"></use></svg></span><span>Files</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Browser" data-search="browser internet web">
-        <span class="start-menu-app-icon browser"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-safari"></use></svg></span><span>Browser</span>
+        <span class="start-menu-app-icon browser"><svg class="macos-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-safari"></use></svg></span><span>Browser</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Gallery" data-search="gallery photos images">
-        <span class="start-menu-app-icon gallery"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-photos"></use></svg></span><span>Gallery</span>
+        <span class="start-menu-app-icon gallery"><svg class="macos-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-photos"></use></svg></span><span>Gallery</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Music" data-search="music audio">
-        <span class="start-menu-app-icon music"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-music"></use></svg></span><span>Music</span>
+        <span class="start-menu-app-icon music"><svg class="macos-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-music"></use></svg></span><span>Music</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Notes" data-search="notes text">
-        <span class="start-menu-app-icon notes"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-notes"></use></svg></span><span>Notes</span>
+        <span class="start-menu-app-icon notes"><svg class="macos-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-notes"></use></svg></span><span>Notes</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-action="settings" data-search="settings preferences">
-        <span class="start-menu-app-icon settings"><svg class="" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-settings"></use></svg></span><span>Settings</span>
+        <span class="start-menu-app-icon settings"><svg class="macos-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#comet-icon-settings"></use></svg></span><span>Settings</span>
       </button>
     </div>
     <p class="start-menu-empty" hidden>No apps found</p>
