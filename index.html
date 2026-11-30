@@ -7,11 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130-1">
+  <link rel="stylesheet" href="styles.css?v=20261130-2">
   <link rel="stylesheet" href="liquid-glass.css?v=20261130-2">
   <link rel="stylesheet" href="welcome.css?v=20261130-1">
   <script src="glass.js?v=20261130-1" defer></script>
-  <script src="app.js?v=20261130-3" defer></script>
+  <script src="app.js?v=20261130-4" defer></script>
   <script src="welcome.js?v=20261130-1" defer></script>
 </head>
 <body>
@@ -217,6 +217,56 @@
     <label class="control-slider"><span><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11"/></svg><b>Sound</b></span><input id="soundSlider" type="range" min="0" max="100" value="72"></label>
   </div>
   <button class="sidebar-reopen-button" id="showWidgetsButton" type="button" aria-label="Show widgets" title="Show widgets">› <span>Widgets</span></button>
+
+  <section class="lock-screen" id="lockScreen" aria-label="CometOS lock screen" aria-hidden="true">
+    <div class="lock-screen-wallpaper" aria-hidden="true"></div>
+    <header class="lock-screen-top">
+      <span class="lock-brand"><span class="comet-mark">✦</span> CometOS</span>
+      <span id="lockTopDate"></span>
+      <span class="lock-status"><span>◉</span> <span>⌁</span> <span>▰</span></span>
+    </header>
+    <aside class="lock-quick-bar" id="lockQuickBar" aria-label="Quick actions">
+      <button type="button" data-lock-quick="record">◉ <span>Recording</span></button>
+      <button type="button" data-lock-quick="message">✉ <span>Quick message</span></button>
+    </aside>
+    <main class="lock-main">
+      <div class="lock-clock-block">
+        <div class="lock-date" id="lockDate"></div>
+        <div class="lock-time" id="lockTime">10:16</div>
+        <div class="lock-greeting" id="lockGreeting">Welcome back</div>
+      </div>
+      <div class="lock-widgets" id="lockWidgets">
+        <article class="lock-widget lock-weather"><span class="lock-widget-icon">☀</span><div><strong>18°</strong><small>Clear skies</small></div></article>
+        <article class="lock-widget"><span class="lock-widget-icon">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
+        <article class="lock-widget"><span class="lock-widget-icon">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
+      </div>
+      <div class="lock-account-area">
+        <button class="lock-account" id="lockAccountButton" type="button" aria-label="Choose account">
+          <span class="lock-avatar" id="lockAvatar">D</span><span><strong id="lockAccountName">Daniel</strong><small>CometOS account</small></span><span class="lock-account-chevron">⌄</span>
+        </button>
+        <div class="lock-account-menu" id="lockAccountMenu" hidden><button type="button" data-account="Daniel">Daniel</button><button type="button" data-account="Guest">Guest</button></div>
+      </div>
+      <section class="lock-notifications" id="lockNotifications">
+        <div class="lock-notifications-heading">NOTIFICATIONS <button id="clearLockNotifications" type="button">Clear</button></div>
+        <article class="lock-notification"><span class="notification-app-icon">✦</span><div><strong>CometOS</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
+        <article class="lock-notification"><span class="notification-app-icon">▣</span><div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div></article>
+      </section>
+    </main>
+    <footer class="lock-screen-footer">
+      <button id="lockQuickSettings" type="button" aria-label="Open lock-screen settings">⚙</button>
+      <button class="lock-unlock-button" id="lockUnlockButton" type="button">Click or press any key to unlock <span>↑</span></button>
+      <button id="lockPowerButton" type="button" aria-label="Power options">⏻</button>
+    </footer>
+    <div class="lock-pin-panel" id="lockPinPanel" hidden>
+      <button class="lock-pin-back" id="lockPinBack" type="button">← Back</button>
+      <span class="lock-avatar lock-pin-avatar" id="lockPinAvatar">D</span>
+      <h2 id="lockPinName">Daniel</h2><p>Enter your PIN to unlock</p>
+      <input id="lockPinEntry" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" aria-label="Enter PIN">
+      <button id="lockPinSubmit" type="button">Unlock</button>
+      <small id="lockPinError" role="status"></small>
+    </div>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="credits-screen" id="creditsScreen" aria-hidden="true">
@@ -257,6 +307,19 @@
           <option value="midnight">Midnight waves</option>
         </select>
       </label>
+
+      <div class="lock-settings-group">
+        <span class="eyebrow">LOCK SCREEN</span>
+        <label class="setting-row"><span><strong>Depth effect</strong><small>Layer the clock over your wallpaper</small></span><input id="lockDepthToggle" type="checkbox" checked></label>
+        <label class="setting-row"><span><strong>Show widgets</strong><small>Display your lock-screen widget cards</small></span><input id="lockWidgetsToggle" type="checkbox" checked></label>
+        <label class="setting-row"><span><strong>Show notifications</strong><small>Show stacked notification cards</small></span><input id="lockNotificationsToggle" type="checkbox" checked></label>
+        <label class="setting-row"><span><strong>Lock-screen greeting</strong><small>Personalise the welcome message</small></span><input id="lockGreetingInput" type="text" maxlength="32" value="Welcome back"></label>
+        <div class="lock-pin-settings">
+          <div><strong>Unlock PIN</strong><small id="lockPinStatus">No PIN is set · swipe or click to unlock</small></div>
+          <div class="lock-pin-actions"><input id="lockPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="New 4–8 digit PIN" aria-label="New PIN"><button id="saveLockPin" type="button">Set PIN</button><button id="removeLockPin" type="button">Remove</button></div>
+          <small class="settings-note">Demo lock only: this PIN is stored in this browser and is not device-level security.</small>
+        </div>
+      </div>
 
       <p class="settings-note">Your desktop widget positions are saved in this browser.</p>
       <div class="settings-credits">
