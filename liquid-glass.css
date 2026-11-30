@@ -2321,6 +2321,12 @@ body .topbar .top-island.glass-panel.liquid-surface::before {
   -webkit-backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
   backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
 }
+
+/* Keep the two footer controls anchored to opposite bottom corners. */
+#lockScreen .lock-screen-footer #lockQuickSettings,
+#lockScreen .lock-screen-footer #lockPowerButton {
+  position:absolute !important;
+}
 #lockScreen .lock-clock-block { border-radius:30px !important; }
 #lockScreen .lock-screen-top > #lockTopDate,
 #lockScreen .lock-status-bar { border-radius:999px !important; }
