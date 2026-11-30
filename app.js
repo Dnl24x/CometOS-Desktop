@@ -1255,6 +1255,7 @@ function saveLockPrefs() {
     depth: $("#lockDepthToggle").checked,
     widgets: $("#lockWidgetsToggle").checked,
     notifications: $("#lockNotificationsToggle").checked,
+    wallpaper: $("#lockWallpaperSelect").value,
     greeting: $("#lockGreetingInput").value.trim() || "Welcome back"
   };
   localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
@@ -1262,6 +1263,8 @@ function saveLockPrefs() {
 }
 function applyLockPrefs(prefs = readLockPrefs()) {
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
+  lockScreen.classList.toggle("lock-wallpaper-midnight", prefs.wallpaper === "midnight");
+  lockScreen.classList.toggle("lock-wallpaper-aurora", prefs.wallpaper === "aurora");
   $("#lockWidgets").hidden = prefs.widgets === false;
   $("#lockNotifications").hidden = prefs.notifications === false;
   $("#lockGreeting").textContent = prefs.greeting || "Welcome back";
@@ -1384,16 +1387,21 @@ $("#lockDepthToggle").addEventListener("change", saveLockPrefs);
 $("#lockWidgetsToggle").addEventListener("change", saveLockPrefs);
 $("#lockNotificationsToggle").addEventListener("change", saveLockPrefs);
 $("#lockGreetingInput").addEventListener("change", saveLockPrefs);
+$("#lockWallpaperSelect").addEventListener("change", saveLockPrefs);
+$("#lockCredentialType").addEventListener("change", () => {
+  $("#lockPinInput").placeholder = $("#lockCredentialType").value === "password" ? "New password (4–32 characters)" : "New 4–8 digit PIN";
+});
 const initialLockPrefs = readLockPrefs();
 $("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
 $("#lockWidgetsToggle").checked = initialLockPrefs.widgets !== false;
 $("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false;
 $("#lockGreetingInput").value = initialLockPrefs.greeting || "Welcome back";
+$("#lockWallpaperSelect").value = ["midnight","aurora"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "blue";
 applyLockPrefs(initialLockPrefs);
 $("#saveLockPin").addEventListener("click", () => {
   const code = $("#lockPinInput").value;
   const type = $("#lockCredentialType").value;
-  if (type === "pin" && !/^\\d{4,8}$/.test(code)) {
+  if (type === "pin" && !/^\d{4,8}$/.test(code)) {
     showToast("Choose a PIN with 4–8 digits.");
     return;
   }
