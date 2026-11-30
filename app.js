@@ -959,6 +959,11 @@ function setCometMenuOpen(open, fromLockScreen = false) {
   systemMenu.hidden = !open;
   systemMenu.classList.toggle("is-open", open);
   systemMenu.classList.toggle("lock-menu-open", open && fromLockScreen);
+  systemMenu.dataset.menuContext = open && fromLockScreen ? "lock-screen" : "desktop";
+  const menuTitle = systemMenu.querySelector(".system-menu-heading strong");
+  const menuSubtitle = systemMenu.querySelector(".system-menu-heading small");
+  if (menuTitle) menuTitle.textContent = fromLockScreen && open ? "Power options" : "CometOS";
+  if (menuSubtitle) menuSubtitle.textContent = fromLockScreen && open ? "Lock screen" : "System menu";
   brandButton.setAttribute("aria-expanded", String(open && !fromLockScreen));
   $("#lockPowerButton")?.setAttribute("aria-expanded", String(open && fromLockScreen));
   if (open && fromLockScreen) {
