@@ -1318,11 +1318,15 @@ function openLockScreen() {
   playUISound("close");
 }
 function closeLockScreen() {
-  lockScreen.classList.remove("is-visible");
-  lockScreen.setAttribute("aria-hidden", "true");
+  if (!lockScreen.classList.contains("is-visible")) return;
+  lockScreen.classList.add("is-unlocking");
   lockPinPanel.hidden = true;
   lockPinEntry.value = "";
   playUISound("open");
+  window.setTimeout(() => {
+    lockScreen.classList.remove("is-visible", "is-unlocking");
+    lockScreen.setAttribute("aria-hidden", "true");
+  }, 820);
 }
 function requestUnlock() {
   if (localStorage.getItem(lockPinKey)) {
@@ -1413,7 +1417,7 @@ $("#lockCustomizeDone").addEventListener("click", () => {
 ["lockScreenWidgetsToggle","lockWidgetWeather","lockWidgetNext","lockWidgetCalendar","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle"].forEach(id => {
   $("#"+id).addEventListener("change", saveLockCustomizePanel);
 });
-$$$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
+$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
   const prefs = readLockPrefs();
   prefs.wallpaper = button.dataset.lockWallpaper;
   prefs.backgroundImage = "";
@@ -1533,10 +1537,18 @@ $("#lockAccountList").addEventListener("click", event => {
   showToast("Account removed.");
 });
 renderLockAccounts();
-$("#expandLockNotifications").addEventListener("click", event => {
-  const expanded = lockScreen.classList.toggle("notifications-expanded");
-  event.currentTarget.setAttribute("aria-expanded", String(expanded));
-  event.currentTarget.textContent = expanded ? "Show less" : "Show all";
+function setLockNotificationsExpanded(expanded) {
+  lockScreen.classList.toggle("notifications-expanded", expanded);
+  $("#expandLockNotifications").setAttribute("aria-expanded", String(expanded));
+  $("#expandLockNotifications").textContent = expanded ? "Show less" : "Show all";
+}
+$("#expandLockNotifications").addEventListener("click", () => {
+  setLockNotificationsExpanded(!lockScreen.classList.contains("notifications-expanded"));
+});
+$("#lockNotifications").addEventListener("click", event => {
+  if (event.target.closest(".lock-notification")) {
+    setLockNotificationsExpanded(!lockScreen.classList.contains("notifications-expanded"));
+  }
 });
 $("#clearLockNotifications").addEventListener("click", () => {
   $$(".lock-notification", lockScreen).forEach(item => item.remove());
@@ -1558,6 +1570,7 @@ $$("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("c
       card.innerHTML = '<span class="notification-app-icon">✉</span><div><strong>Quick message</strong><p></p><small>Just now</small></div>';
       card.querySelector("p").textContent = message.trim();
       $("#lockNotifications").appendChild(card);
+      setLockNotificationsExpanded(false);
       button.setAttribute("aria-label", "Quick message sent");
       setTimeout(() => { lockQuickMessageActive = false; button.hidden = true; $("#lockQuickBar").hidden = !lockQuickRecording; }, 3500);
     }

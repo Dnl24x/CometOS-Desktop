@@ -2658,3 +2658,31 @@ html, body {
 .lock-status-bar.one-active .lock-status-toggle {width:25px;height:25px}
 .lock-status-bar.one-active .lock-status-toggle:not(.active) {opacity:.45;transform:scale(.88)}
 .lock-status-toggle:not(.active) {opacity:.48}
+
+
+/* iOS-inspired CometOS unlock transition: reveal the desktop as the glass lock screen lifts away. */
+.lock-screen {transform:translate3d(0,0,0) scale(1);transform-origin:50% 42%;transition:opacity .72s cubic-bezier(.22,.75,.22,1),transform .82s cubic-bezier(.18,.88,.22,1),filter .82s cubic-bezier(.18,.88,.22,1),visibility .72s}
+.lock-screen.is-visible {transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+.lock-screen.is-visible .lock-screen-wallpaper {animation:lockWallpaperDrift 28s ease-in-out infinite alternate,lockScreenReveal .95s cubic-bezier(.16,1,.3,1) both}
+.lock-screen.is-unlocking {opacity:0 !important;visibility:hidden !important;pointer-events:none !important;transform:translate3d(0,-7vh,0) scale(1.065) !important;filter:blur(18px) saturate(1.35) !important;transition:opacity .72s cubic-bezier(.22,.75,.22,1),transform .82s cubic-bezier(.18,.88,.22,1),filter .82s cubic-bezier(.18,.88,.22,1),visibility .72s}
+.lock-screen.is-unlocking .lock-clock-block {animation:unlockClockFloat .72s cubic-bezier(.18,.88,.22,1) both}
+.lock-screen.is-unlocking .lock-account,
+.lock-screen.is-unlocking .lock-notification,
+.lock-screen.is-unlocking .lock-widget {animation:unlockGlassDissolve .65s cubic-bezier(.18,.88,.22,1) both}
+.lock-screen.is-unlocking .lock-screen-top,
+.lock-screen.is-unlocking .lock-screen-footer {opacity:0;transform:translateY(-12px);transition:opacity .35s ease,transform .45s ease}
+.lock-screen.is-unlocking .lock-screen-wallpaper {transform:scale(1.09);filter:brightness(1.2) blur(3px);transition:transform .82s cubic-bezier(.18,.88,.22,1),filter .82s ease}
+.lock-notifications {gap:0 !important}
+.lock-notifications:not(.notifications-expanded) .lock-notification {margin-top:-7px;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.38)}
+.lock-notifications:not(.notifications-expanded) .lock-notification:first-of-type {margin-top:0}
+.lock-notifications:not(.notifications-expanded) .lock-notification:nth-of-type(2) {transform:translateY(-4px) scale(.975)}
+.lock-notifications.notifications-expanded .lock-notification {margin-top:0}
+.lock-notification {transition:margin .34s cubic-bezier(.2,.8,.2,1),transform .34s cubic-bezier(.2,.8,.2,1),opacity .25s ease,box-shadow .25s ease}
+.lock-notification:hover {box-shadow:0 18px 40px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.48)}
+@keyframes lockScreenReveal {from{transform:scale(1.055);filter:brightness(1.16)}to{transform:scale(1);filter:brightness(1)}}
+@keyframes unlockClockFloat {0%{transform:translateY(0) scale(1);opacity:1;filter:blur(0)}100%{transform:translateY(-38px) scale(1.16);opacity:0;filter:blur(12px)}}
+@keyframes unlockGlassDissolve {0%{transform:translateY(0) scale(1);opacity:1;filter:blur(0)}100%{transform:translateY(-24px) scale(.92);opacity:0;filter:blur(9px)}}
+@media(prefers-reduced-motion:reduce) {
+ .lock-screen,.lock-screen.is-unlocking {transition:opacity .12s linear !important;transform:none !important;filter:none !important}
+ .lock-screen.is-unlocking * {animation:none !important}
+}
