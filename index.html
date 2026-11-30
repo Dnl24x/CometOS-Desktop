@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261130-14">
-  <link rel="stylesheet" href="liquid-glass.css?v=20261130-9">
+  <link rel="stylesheet" href="liquid-glass.css?v=20261130-10">
   <link rel="stylesheet" href="welcome.css?v=20261130-3">
-  <script src="glass.js?v=20261130-5" defer></script>
-  <script src="app.js?v=20261130-22" defer></script>
+  <script src="glass.js?v=20261130-6" defer></script>
+  <script src="app.js?v=20261130-23" defer></script>
   <script src="welcome.js?v=20261130-7" defer></script>
 </head>
 <body>
@@ -347,12 +347,17 @@
       </label>
 
       <label class="setting-row">
-        <span><strong>Wallpaper tone</strong><small>Choose a Desktop mood</small></span>
+        <span><strong>Wallpaper</strong><small>Choose a Desktop background style</small></span>
         <select id="wallpaperSelect">
-          <option value="silver">Silver waves</option>
+          <option value="silver">Silver waves · Default</option>
           <option value="midnight">Midnight waves</option>
         </select>
       </label>
+      <label class="setting-row">
+        <span><strong>Use your own photo</strong><small>Choose a picture for the home screen</small></span>
+        <input id="desktopWallpaperUpload" type="file" accept="image/*">
+      </label>
+      <div class="lock-wallpaper-reset-row"><span>Home-screen wallpaper</span><button id="clearDesktopWallpaper" type="button">Restore default</button></div>
 
       <div class="lock-settings-group">
         <span class="eyebrow">LOCK SCREEN</span>
