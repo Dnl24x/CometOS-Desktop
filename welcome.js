@@ -62,14 +62,6 @@
 
   runStartup();
 
-  function bytesToBase64(bytes) { return btoa(Array.from(bytes, b => String.fromCharCode(b)).join("")); }
-  function base64ToBytes(value) { return Uint8Array.from(atob(value), c => c.charCodeAt(0)); }
-  async function hashSecret(secret, salt) {
-    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:160000,hash:"SHA-256"},key,256);
-    return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2,"0")).join("");
-  }
-
   function showWizard() {
     const wizard = document.createElement("section");
     wizard.className = "comet-onboarding";
@@ -79,7 +71,7 @@
         '<div class="onboarding-brand"><span class="onboarding-mark">✦</span><span>CometOS</span></div>' +
         '<div class="onboarding-step" id="onboardingStep"><span class="onboarding-eyebrow">A NEW DESKTOP EXPERIENCE</span><h1>Welcome.</h1><p>Your space, your style. Let’s get CometOS ready.</p><button class="onboarding-primary" id="welcomeNext" type="button">Get started <span>→</span></button></div>' +
         '<div class="onboarding-step" id="customiseStep" hidden>' +
-          '<span class="onboarding-eyebrow">MAKE IT YOURS</span><h1>Set things up.</h1><p>Choose how CometOS should look and how you want to unlock it.</p>' +
+          '<span class="onboarding-eyebrow">MAKE IT YOURS</span><h1>Set things up.</h1><p>Choose your name and the look of your CometOS desktop.</p>' +
           '<label class="onboarding-field">Your name<input id="profileName" maxlength="24" autocomplete="nickname" placeholder="What should we call you?"></label>' +
           '<div class="onboarding-field"><span>Appearance</span><div class="theme-choices" role="group" aria-label="Appearance"><button type="button" class="theme-choice selected" data-theme-choice="dark" aria-pressed="true"><span class="theme-preview theme-preview-dark"></span><strong>Dark</strong></button><button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span class="theme-preview theme-preview-light"></span><strong>Light</strong></button></div></div>' +
           '<label class="onboarding-field">Wallpaper<select id="setupWallpaper"><option value="silver">Silver waves</option><option value="midnight">Midnight waves</option></select></label>' +
