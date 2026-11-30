@@ -19,8 +19,8 @@
 
   const boot = document.createElement("div");
   boot.className = "comet-boot-screen";
-  boot.setAttribute("aria-label", "CometOS Desktop startup");
-  boot.innerHTML = '<div class="boot-brand"><span class="boot-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 4 6.1 21.9L60 32l-21.9 6.1L32 60l-6.1-21.9L4 32l21.9-6.1L32 4Z" fill="currentColor"/><path d="m50 5 2.2 6.8L59 14l-6.8 2.2L50 23l-2.2-6.8L41 14l6.8-2.2L50 5Z" fill="currentColor" opacity=".72"/></svg></span><span class="boot-wordmark">CometOS Desktop</span></div><div class="boot-credit"><span>Created by</span><strong>Dnl24x</strong></div>';
+  boot.setAttribute("aria-label", "Desktop startup");
+  boot.innerHTML = '<div class="boot-brand"><span class="boot-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 4 6.1 21.9L60 32l-21.9 6.1L32 60l-6.1-21.9L4 32l21.9-6.1L32 4Z" fill="currentColor"/><path d="m50 5 2.2 6.8L59 14l-6.8 2.2L50 23l-2.2-6.8L41 14l6.8-2.2L50 5Z" fill="currentColor" opacity=".72"/></svg></span><span class="boot-wordmark">Desktop</span></div><div class="boot-credit"><span>Created by</span><strong>Dnl24x</strong></div>';
   document.body.appendChild(boot);
 
   // Browsers only allow startup audio after an explicit visitor gesture.
@@ -29,7 +29,7 @@
   bootSoundButton.className = "boot-sound-toggle";
   bootSoundButton.type = "button";
   bootSoundButton.textContent = "♫ Enable sound";
-  bootSoundButton.setAttribute("aria-label", "Enable the CometOS startup swoosh");
+  bootSoundButton.setAttribute("aria-label", "Enable the Desktop startup swoosh");
   boot.appendChild(bootSoundButton);
 
   let bootDepartureStarted = false;
@@ -65,17 +65,17 @@
   function showWizard() {
     const wizard = document.createElement("section");
     wizard.className = "comet-onboarding";
-    wizard.setAttribute("aria-label", "CometOS setup");
+    wizard.setAttribute("aria-label", "Desktop setup");
     wizard.innerHTML =
       '<div class="onboarding-card">' +
-        '<div class="onboarding-brand"><span class="onboarding-mark">✦</span><span>CometOS</span></div>' +
-        '<div class="onboarding-step" id="onboardingStep"><span class="onboarding-eyebrow">A NEW DESKTOP EXPERIENCE</span><h1>Welcome.</h1><p>Your space, your style. Let’s get CometOS ready.</p><button class="onboarding-primary" id="welcomeNext" type="button">Get started <span>→</span></button></div>' +
+        '<div class="onboarding-brand"><span class="onboarding-mark">✦</span><span>Desktop</span></div>' +
+        '<div class="onboarding-step" id="onboardingStep"><span class="onboarding-eyebrow">A NEW DESKTOP EXPERIENCE</span><h1>Welcome.</h1><p>Your space, your style. Let’s get your desktop ready.</p><button class="onboarding-primary" id="welcomeNext" type="button">Get started <span>→</span></button></div>' +
         '<div class="onboarding-step" id="customiseStep" hidden>' +
-          '<span class="onboarding-eyebrow">MAKE IT YOURS</span><h1>Set things up.</h1><p>Choose your name and the look of your CometOS desktop.</p>' +
+          '<span class="onboarding-eyebrow">MAKE IT YOURS</span><h1>Set things up.</h1><p>Choose your name and the look of your desktop.</p>' +
           '<label class="onboarding-field">Your name<input id="profileName" maxlength="24" autocomplete="nickname" placeholder="What should we call you?"></label>' +
           '<div class="onboarding-field"><span>Appearance</span><div class="theme-choices" role="group" aria-label="Appearance"><button type="button" class="theme-choice selected" data-theme-choice="dark" aria-pressed="true"><span class="theme-preview theme-preview-dark"></span><strong>Dark</strong></button><button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span class="theme-preview theme-preview-light"></span><strong>Light</strong></button></div></div>' +
           '<label class="onboarding-field">Wallpaper<select id="setupWallpaper"><option value="silver">Silver waves</option><option value="midnight">Midnight waves</option></select></label>' +
-          '<label class="onboarding-lock-choice"><input id="setupLockScreen" type="checkbox" checked><span><strong>Enable lock screen</strong><small>Show the lock screen before the desktop every time CometOS starts. You can add a PIN or password later, or turn this off.</small></span></label>' +
+          '<label class="onboarding-lock-choice"><input id="setupLockScreen" type="checkbox" checked><span><strong>Enable lock screen</strong><small>Show the lock screen before the desktop every time Desktop starts. You can add a PIN or password later, or turn this off.</small></span></label>' +
           '<p class="onboarding-error" id="setupError" role="alert"></p><div class="onboarding-actions"><button class="onboarding-secondary" id="setupBack" type="button">Back</button><button class="onboarding-primary" id="finishSetup" type="button">Finish setup <span>→</span></button></div><p class="onboarding-footnote">You can change your appearance later in Settings.</p>' +
         '</div>' +
       '</div>';
@@ -102,7 +102,7 @@
       const wallpaper = $("#setupWallpaper", wizard).value;
       setup = {complete:true,name,theme,wallpaper,lockScreen:$("#setupLockScreen", wizard).checked};
       try { localStorage.setItem(KEY, JSON.stringify(setup)); }
-      catch { error.textContent = "CometOS couldn’t save your setup in this browser."; return; }
+      catch { error.textContent = "Setup couldn’t save your setup in this browser."; return; }
       applyPreferences(setup);
       wizard.remove();
       if (setup.lockScreen) window.openCometLockScreen?.();
@@ -113,7 +113,7 @@
   async function showHello() {
     const hello = document.createElement("div");
     hello.className = "comet-hello-screen";
-    hello.innerHTML = '<span class="hello-orbit">✦</span><p>Everything is ready</p><h1>Hello, ' + escapeHtml(setup?.name || "there") + '.</h1><span class="hello-subtitle">Welcome to your CometOS</span>';
+    hello.innerHTML = '<span class="hello-orbit">✦</span><p>Everything is ready</p><h1>Hello, ' + escapeHtml(setup?.name || "there") + '.</h1><span class="hello-subtitle">Welcome to your desktop</span>';
     document.body.appendChild(hello);
     await wait(1650);
     hello.classList.add("hello-leaving");

@@ -1,6 +1,6 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
- // CometOS UI sounds: lightweight synthesized effects, no external audio files.
+ // Desktop UI sounds: lightweight synthesized effects, no external audio files.
 let uiAudioContext = null;
 let uiSoundsEnabled = localStorage.getItem("cometos.ui-sounds") !== "off";
 let uiSoundVolume = Math.max(0, Math.min(1, Number(localStorage.getItem("cometos.ui-sound-volume") ?? 42) / 100));
@@ -55,7 +55,7 @@ function playUISound(kind = "click") {
     }
     window.setTimeout(() => master.disconnect(), kind === "startup" ? 1350 : 500);
     return true;
-  } catch (error) { console.warn("CometOS UI sound could not play.", error); return false; }
+  } catch (error) { console.warn("UI sound could not play.", error); return false; }
 }
 function enableCometAudio() {
   if (!uiSoundsEnabled || uiSoundVolume <= 0) return Promise.resolve(false);
@@ -315,7 +315,7 @@ function saveDesktopIcons() {
     y: parseFloat(icon.style.top)
   })).filter(item => Number.isFinite(item.x) && Number.isFinite(item.y));
   try { localStorage.setItem(desktopIconStorageKey, JSON.stringify(positions)); }
-  catch (error) { console.warn("CometOS could not save desktop icon positions.", error); }
+  catch (error) { console.warn("Could not save desktop icon positions.", error); }
 }
 desktopIcons.forEach((icon, index) => {
   icon.dataset.desktopIcon = icon.dataset.open || icon.id || `desktop-icon-${index}`;
@@ -398,7 +398,7 @@ try { recycledWidgets = JSON.parse(localStorage.getItem(trashStorageKey) || "[]"
 catch { recycledWidgets = []; }
 function saveTrash() {
   try { localStorage.setItem(trashStorageKey, JSON.stringify(recycledWidgets)); }
-  catch (error) { console.warn("CometOS could not save Recycling Bin.", error); }
+  catch (error) { console.warn("Could not save Recycling Bin.", error); }
 }
 function recycleWidget(card) {
   if (!card) return;
@@ -574,7 +574,7 @@ editButton.addEventListener("click", () => {
   showToast(editing ? "Desktop editing enabled." : "Desktop editing finished.");
 });
 
-// In-page CometOS apps
+// In-page apps
 const appBackdrop = $("#appWindowBackdrop");
 const appTitle = $("#appWindowTitle");
 const appContent = $("#appWindowContent");
@@ -680,7 +680,7 @@ function openApp(name, sourceElement) {
     appContent.innerHTML = `
       <div class="app-empty-state">
         <div class="app-large-symbol">♫</div>
-        <h3>Comet Music</h3>
+        <h3>Music</h3>
         <p>Choose an audio file from your device to play it here.</p>
         <input type="file" id="audioFile" accept="audio/*">
         <audio id="audioPlayer" controls></audio>
@@ -728,7 +728,7 @@ function openApp(name, sourceElement) {
   } else {
     appContent.innerHTML = `
       <div class="files-view">
-        <p class="files-path">CometOS / Home</p>
+        <p class="files-path">Home</p>
         <button type="button" class="file-row">📁 Documents</button>
         <button type="button" class="file-row">📁 Downloads</button>
         <button type="button" class="file-row">📁 Pictures</button>
@@ -774,7 +774,7 @@ function openStartMenu() {
   startMenuPanel.innerHTML = `
     <div class="start-menu-heading">
       <div>
-        <span class="start-menu-eyebrow">COMETOS DESKTOP</span>
+        <span class="start-menu-eyebrow">DESKTOP DESKTOP</span>
         <h2>Welcome back</h2>
       </div>
       <span class="start-menu-orb" aria-hidden="true">✦</span>
@@ -785,7 +785,7 @@ function openStartMenu() {
     </label>
     <div class="start-menu-section-title"><strong>Pinned</strong><span>Apps</span></div>
     <div class="start-menu-apps">
-      <button class="start-menu-app" type="button" data-start-item data-start-app="CometOS Files" data-search="files file manager">
+      <button class="start-menu-app" type="button" data-start-item data-start-app="Files" data-search="files file manager">
         <span class="start-menu-app-icon files">▰</span><span>Files</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Browser" data-search="browser internet web">
@@ -806,7 +806,7 @@ function openStartMenu() {
     </div>
     <p class="start-menu-empty" hidden>No apps found</p>
     <div class="start-menu-footer">
-      <span><span class="start-menu-user-dot"></span> CometOS User</span>
+      <span><span class="start-menu-user-dot"></span> Local user</span>
       <span>Local profile</span>
     </div>
   `;
@@ -915,7 +915,7 @@ appBackdrop.addEventListener("click", event => {
   if (event.target === appBackdrop) dismissAppWindow("close");
 });
 
-// CometOS system menu — static HTML, delegated click handling.
+// Desktop system menu — static HTML, delegated click handling.
 const brandButton = document.getElementById("brandButton");
 const systemMenu = document.getElementById("cometSystemMenu");
 
@@ -943,9 +943,7 @@ function closeCreditsPage() {
 const creditsMarkup = `
   <p><strong>Whose idea this was:</strong> ʜᴇʟᴘᴇʀ|𝙳𝚁𝙰𝙶𝙾𝙽𝚂𝙲𝙾𝚁𝙴 <span>(Discord)</span></p>
   <p><strong>Coder and maker:</strong> Dnl24x</p>
-  <p><strong>Owner of CometOS Launcher and CEO of Comet Tech:</strong> ᴏᴡɴᴇʀ | Jxvk <span>(Discord)</span></p>
-  <p><strong>Official Discord server:</strong> <a href="https://discord.gg/cometos" target="_blank" rel="noopener noreferrer">discord.gg/cometos ↗</a></p>
-  <p><strong>Official Website of CometOS:</strong> <a href="https://usecomet.dev/" target="_blank" rel="noopener noreferrer">usecomet.dev ↗</a></p>
+  <p><strong>Project contributor:</strong> ᴏᴡɴᴇʀ | Jxvk <span>(Discord)</span></p>
 `;
 $("#creditsPageContent").innerHTML = creditsMarkup;
 $("#settingsCreditsToggle").addEventListener("click", openCreditsPage);
@@ -962,7 +960,7 @@ function setCometMenuOpen(open, fromLockScreen = false) {
   systemMenu.dataset.menuContext = open && fromLockScreen ? "lock-screen" : "desktop";
   const menuTitle = systemMenu.querySelector(".system-menu-heading strong");
   const menuSubtitle = systemMenu.querySelector(".system-menu-heading small");
-  if (menuTitle) menuTitle.textContent = fromLockScreen && open ? "Power options" : "CometOS";
+  if (menuTitle) menuTitle.textContent = fromLockScreen && open ? "Power options" : "Desktop";
   if (menuSubtitle) menuSubtitle.textContent = fromLockScreen && open ? "Lock screen" : "System menu";
   brandButton.setAttribute("aria-expanded", String(open && !fromLockScreen));
   $("#lockPowerButton")?.setAttribute("aria-expanded", String(open && fromLockScreen));
@@ -1001,15 +999,15 @@ function runCometMenuAction(action) {
       openCreditsPage();
       break;
     case "sleep":
-      showToast("CometOS is going to sleep...");
+      showToast("The desktop is going to sleep...");
       openLockScreen();
       break;
     case "restart":
-      showToast("Restarting CometOS...");
+      showToast("Restarting desktop...");
       window.setTimeout(() => location.reload(), 1000);
       break;
     case "shutdown":
-      showToast("CometOS has shut down.");
+      showToast("The desktop has shut down.");
       document.body.classList.add("shutdown-screen");
       break;
   }
@@ -1144,7 +1142,7 @@ function setLiquidIcons(enabled) {
 setLiquidIcons(true);
 const soundEffectsSetting = document.createElement("label");
 soundEffectsSetting.className = "setting-row sound-effects-setting";
-soundEffectsSetting.innerHTML = '<span><strong>UI sound effects</strong><small>Soft sounds for CometOS animations</small></span><span class="sound-effects-controls"><input id="soundEffectsToggle" type="checkbox" aria-label="Enable UI sound effects"><input id="soundEffectsVolume" type="range" min="0" max="100" value="42" aria-label="UI sound volume"></span>';
+soundEffectsSetting.innerHTML = '<span><strong>UI sound effects</strong><small>Soft sounds for desktop animations</small></span><span class="sound-effects-controls"><input id="soundEffectsToggle" type="checkbox" aria-label="Enable UI sound effects"><input id="soundEffectsVolume" type="range" min="0" max="100" value="42" aria-label="UI sound volume"></span>';
 iconGlassSetting.insertAdjacentElement("afterend", soundEffectsSetting);
 const soundEffectsToggle = $("#soundEffectsToggle");
 const soundEffectsVolume = $("#soundEffectsVolume");
@@ -1237,7 +1235,7 @@ function saveAppearance() {
     liquidIcons: liquidIconsToggle.checked
   };
   try { localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance)); }
-  catch (error) { console.warn("CometOS could not save appearance settings.", error); }
+  catch (error) { console.warn("Desktop could not save appearance settings.", error); }
 }
 try {
   const savedAppearance = JSON.parse(localStorage.getItem(appearanceStorageKey) || "null");
@@ -1256,7 +1254,7 @@ try {
     }
   }
 } catch (error) {
-  console.warn("CometOS appearance settings could not be restored.", error);
+  console.warn("Desktop appearance settings could not be restored.", error);
 }
 liquidIconsToggle.addEventListener("change", event => {
   setLiquidIcons(event.target.checked);
@@ -1266,7 +1264,7 @@ $("#glassSlider").addEventListener("input", saveAppearance);
 $("#motionToggle").addEventListener("change", saveAppearance);
 $("#wallpaperSelect").addEventListener("change", saveAppearance);
 
-// CometOS lock screen: visual lock, optional local demo PIN, and personalisation.
+// Desktop lock screen: visual lock, optional local demo PIN, and personalisation.
 const lockScreen = $("#lockScreen");
 const lockPinPanel = $("#lockPinPanel");
 const lockPinEntry = $("#lockPinEntry");
@@ -1498,7 +1496,7 @@ $("#lockScreenPhotoInput").addEventListener("change", event => {
   };
   reader.readAsDataURL(file);
 });
-// Lock-screen power button opens the same CometOS system menu via delegated handling.
+// Lock-screen power button opens the same Desktop system menu via delegated handling.
 function readLockAccounts() {
   try {
     const saved = JSON.parse(localStorage.getItem(lockAccountsKey) || "null");

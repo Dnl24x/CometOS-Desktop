@@ -1,15 +1,15 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "CometOS",
+  "productName": "Desktop",
   "version": "0.1.0",
-  "identifier": "com.dnl24x.cometos",
+  "identifier": "dev.dnl24x.desktop",
   "build": {
     "frontendDist": "../"
   },
   "app": {
     "windows": [
       {
-        "title": "CometOS",
+        "title": "Desktop",
         "width": 1440,
         "height": 900,
         "minWidth": 900,

@@ -1,7 +1,7 @@
 [package]
-name = "cometos"
+name = "desktop-shell"
 version = "0.1.0"
-description = "CometOS desktop environment"
+description = "Desktop environment"
 authors = ["Dnl24x"]
 edition = "2021"
 

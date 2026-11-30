@@ -10,7 +10,7 @@
   });
 
   if (!gl) {
-    console.warn("CometOS: WebGL 2 unavailable. Using fallback wallpaper.");
+    console.warn("Desktop: WebGL 2 unavailable. Using fallback wallpaper.");
     const ctx = canvas.getContext("2d");
     const paintFallback = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -85,7 +85,7 @@
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      console.error("CometOS shader error:", gl.getShaderInfoLog(shader));
+      console.error("Desktop shader error:", gl.getShaderInfoLog(shader));
       gl.deleteShader(shader);
       return null;
     }
@@ -101,7 +101,7 @@
   gl.attachShader(program, fragmentShader);
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error("CometOS program error:", gl.getProgramInfoLog(program));
+    console.error("Desktop program error:", gl.getProgramInfoLog(program));
     return;
   }
 
@@ -214,7 +214,7 @@
     gl.shaderSource(shader,source);
     gl.compileShader(shader);
     if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) {
-      console.error("CometOS optical glass shader error:",gl.getShaderInfoLog(shader));
+      console.error("Desktop optical glass shader error:",gl.getShaderInfoLog(shader));
       gl.deleteShader(shader);
       return null;
     }
@@ -233,7 +233,7 @@
     surface.insertBefore(layer,surface.firstChild);
     const glGlass=layer.getContext("webgl2",{alpha:true,antialias:true,powerPreference:"low-power"});
     if(!glGlass) {
-      console.warn("CometOS: WebGL 2 unavailable for optical glass; using translucent fallback.");
+      console.warn("Desktop: WebGL 2 unavailable for optical glass; using translucent fallback.");
       return null;
     }
     const vertexShader=compileGlassShader(glGlass,glGlass.VERTEX_SHADER,glassVertexSource);
@@ -244,7 +244,7 @@
     glGlass.attachShader(programGlass,fragmentShader);
     glGlass.linkProgram(programGlass);
     if(!glGlass.getProgramParameter(programGlass,glGlass.LINK_STATUS)) {
-      console.error("CometOS optical glass program error:",glGlass.getProgramInfoLog(programGlass));
+      console.error("Desktop optical glass program error:",glGlass.getProgramInfoLog(programGlass));
       return null;
     }
 

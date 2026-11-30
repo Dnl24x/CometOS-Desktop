@@ -1,4 +1,4 @@
-/* CometOS visual system — Aurora / Liquid Glass
+/* Desktop visual system — Aurora / Liquid Glass
    Glass is reserved for floating controls. Content surfaces stay calm and legible. */
 :root {
   --ink: #f4f7ff;
@@ -243,7 +243,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 }
 
 
-/* --- CometOS interaction pass: compact system bar and functional dock --- */
+/* --- Desktop interaction pass: compact system bar and functional dock --- */
 .topbar { justify-content: space-between; align-items: center; }
 .top-cluster { display:flex; align-items:center; gap:9px; pointer-events:auto; }
 .top-right-cluster { margin-left:auto; }
@@ -413,7 +413,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 }
 
 
-/* CometOS motion pass — expressive spring motion, kept lightweight. */
+/* Desktop motion pass — expressive spring motion, kept lightweight. */
 :root {
   --comet-spring: cubic-bezier(.2,.85,.25,1);
   --comet-pop: cubic-bezier(.18,1.35,.42,1);
@@ -529,7 +529,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 }
 
 
-/* CometOS motion pass II — fluid layout morphs and consistent micro-interactions. */
+/* Desktop motion pass II — fluid layout morphs and consistent micro-interactions. */
 :root { --comet-layout-spring:cubic-bezier(.22,.78,.22,1); }
 
 /* Widgets sidebar: animate the entire grid reflow, not just the panel opacity. */
@@ -844,7 +844,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
 }
 
 
-/* CometOS polish: soften the extra hairline rims that made every surface look double-outlined. */
+/* Desktop polish: soften the extra hairline rims that made every surface look double-outlined. */
 .glass-panel,
 .glass-card,
 .tray-card,
@@ -1225,7 +1225,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
 }
 
 
-/* CometOS system menu: explicit, independent hit targets and dropdown layer. */
+/* Desktop system menu: explicit, independent hit targets and dropdown layer. */
 .topbar,
 .topbar .top-cluster,
 #brandButton {
@@ -1336,7 +1336,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
 
 
 /* Lock-screen surfaces use the same deep-blue Liquid Glass language as the
-   CometOS system dropdown, including cards, controls, and floating panels. */
+   Desktop system dropdown, including cards, controls, and floating panels. */
 .lock-screen .liquid-surface,
 .lock-screen .lock-status-bar,
 .lock-screen .lock-widget,
@@ -1940,8 +1940,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   box-shadow:0 10px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35) !important;
 }
 
-/* COMETOS LOCK SCREEN — unified system-menu Liquid Glass material */
-/* Match the CometOS dropdown's deep-blue glass, rim light and layered reflection.
+/* DESKTOP LOCK SCREEN — unified system-menu Liquid Glass material */
+/* Match the Desktop dropdown's deep-blue glass, rim light and layered reflection.
    Keep each lock-screen control's own shape and geometry; this is material only. */
 #lockScreen {
   --lock-glass-rim: rgba(230,242,255,.24);
@@ -2194,7 +2194,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   backdrop-filter:blur(18px) saturate(185%) !important;
 }
 
-/* Same outer Liquid Glass body as the CometOS dropdown power surface. */
+/* Same outer Liquid Glass body as the Desktop dropdown power surface. */
 #cometSystemMenu.lock-menu-open {
   background:
     radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.18),transparent 48%),

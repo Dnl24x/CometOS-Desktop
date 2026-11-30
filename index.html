@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CometOS</title>
+  <title>Desktop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130-13">
-  <link rel="stylesheet" href="liquid-glass.css?v=20261130-5">
-  <link rel="stylesheet" href="welcome.css?v=20261130-2">
-  <script src="glass.js?v=20261130-4" defer></script>
-  <script src="app.js?v=20261130-21" defer></script>
-  <script src="welcome.js?v=20261130-6" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261130-14">
+  <link rel="stylesheet" href="liquid-glass.css?v=20261130-6">
+  <link rel="stylesheet" href="welcome.css?v=20261130-3">
+  <script src="glass.js?v=20261130-5" defer></script>
+  <script src="app.js?v=20261130-22" defer></script>
+  <script src="welcome.js?v=20261130-7" defer></script>
 </head>
 <body>
   <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
@@ -22,7 +22,7 @@
     <div class="top-cluster">
       <button class="top-island brand-island glass-panel liquid-surface" id="brandButton" type="button">
         <span class="comet-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2Z" fill="currentColor"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z" fill="currentColor" opacity=".65"/></svg></span>
-        <span>CometOS</span>
+        <span>Desktop</span>
         <span class="tiny-chevron" aria-hidden="true">⌄</span>
       </button>
       <button class="top-action edit-top-action" id="editButton" type="button" aria-pressed="false">Edit</button>
@@ -51,9 +51,9 @@
     </div>
   </header>
 
-  <div class="comet-system-menu glass-panel" id="cometSystemMenu" role="menu" aria-label="CometOS system menu" hidden>
+  <div class="comet-system-menu glass-panel" id="cometSystemMenu" role="menu" aria-label="Desktop system menu" hidden>
     <div class="system-menu-heading">
-      <strong>CometOS</strong>
+      <strong>Desktop</strong>
       <small>System menu</small>
     </div>
     <button type="button" role="menuitem" data-comet-action="settings">⚙ <span>Settings</span></button>
@@ -131,9 +131,9 @@
       </div>
     </aside>
 
-    <section class="workspace glass-target" id="workspace" aria-label="CometOS desktop">
+    <section class="workspace glass-target" id="workspace" aria-label="Desktop desktop">
       <div class="desktop-icons">
-        <button class="desktop-icon" type="button" draggable="false" data-open="CometOS Files">
+        <button class="desktop-icon" type="button" draggable="false" data-open="Files">
           <span class="folder-icon" aria-hidden="true">
             <svg viewBox="0 0 64 56">
               <defs>
@@ -221,7 +221,7 @@
 </main>
 
   <div class="control-centre glass-panel" id="controlCentre" hidden>
-    <div class="control-centre-heading"><strong>Control Centre</strong><span>CometOS</span></div>
+    <div class="control-centre-heading"><strong>Control Centre</strong><span>Desktop</span></div>
     <div class="control-tiles">
       <button class="control-tile active" id="controlWifiToggle" type="button" aria-pressed="true"><span><svg viewBox="0 0 24 24"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a8.5 8.5 0 0 1 11 0M10 16.5a3.2 3.2 0 0 1 4 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></span><strong>Wi-Fi</strong><small id="controlWifiLabel">Connected</small></button>
       <button class="control-tile active" id="bluetoothToggle" type="button" aria-pressed="true"><span><svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg></span><strong>Bluetooth</strong><small id="bluetoothLabel">On</small></button>
@@ -231,7 +231,7 @@
   </div>
   <button class="sidebar-reopen-button" id="showWidgetsButton" type="button" aria-label="Show widgets" title="Show widgets">› <span>Widgets</span></button>
 
-  <section class="lock-screen" id="lockScreen" aria-label="CometOS lock screen" aria-hidden="true">
+  <section class="lock-screen" id="lockScreen" aria-label="Desktop lock screen" aria-hidden="true">
     <div class="lock-screen-wallpaper" aria-hidden="true"></div>
     <header class="lock-screen-top" aria-label="Lock-screen status">
       <span id="lockTopDate"></span>
@@ -257,13 +257,13 @@
       </div>
       <div class="lock-account-area">
         <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Unlock as selected account">
-          <span class="lock-avatar" id="lockAvatar">D</span><span><strong id="lockAccountName">Daniel</strong><small>CometOS account</small></span><span class="lock-account-chevron">⌄</span>
+          <span class="lock-avatar" id="lockAvatar">D</span><span><strong id="lockAccountName">Daniel</strong><small>Local account</small></span><span class="lock-account-chevron">⌄</span>
         </button>
         <div class="lock-account-menu" id="lockAccountMenu" hidden></div>
       </div>
       <section class="lock-notifications" id="lockNotifications">
         <div class="lock-notifications-heading">NOTIFICATIONS <span><button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button> <button id="clearLockNotifications" type="button">Clear</button></span></div>
-        <article class="lock-notification liquid-surface"><span class="notification-app-icon">✦</span><div><strong>CometOS</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
+        <article class="lock-notification liquid-surface"><span class="notification-app-icon">✦</span><div><strong>Desktop</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
         <article class="lock-notification liquid-surface"><span class="notification-app-icon">▣</span><div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div></article>
       </section>
     </main>
@@ -274,7 +274,7 @@
     </footer>
     <section class="lock-customize-panel liquid-surface" id="lockCustomizePanel" aria-label="Personalise lock screen" hidden>
       <div class="lock-customize-heading">
-        <div><span class="eyebrow">COMETOS PERSONALISATION</span><h2>Lock Screen</h2></div>
+        <div><span class="eyebrow">PERSONALISATION</span><h2>Lock Screen</h2></div>
         <button type="button" id="closeLockCustomize" aria-label="Close customisation">×</button>
       </div>
       <div class="lock-customize-section">
@@ -318,11 +318,11 @@
   <div class="credits-screen" id="creditsScreen" aria-hidden="true">
     <div class="credits-screen-inner" role="dialog" aria-modal="true" aria-labelledby="creditsScreenTitle">
       <button class="credits-screen-close" id="closeCreditsScreen" type="button" aria-label="Close credits">×</button>
-      <span class="credits-screen-kicker">COMETOS</span>
+      <span class="credits-screen-kicker">DESKTOP</span>
       <h1 id="creditsScreenTitle">Credits</h1>
       <div class="credits-screen-rule"></div>
       <div class="credits-screen-content" id="creditsPageContent"></div>
-      <div class="credits-screen-footer">Thank you for being part of CometOS.</div>
+      <div class="credits-screen-footer">Thank you for being part of Desktop.</div>
     </div>
   </div>
 
@@ -330,7 +330,7 @@
     <section class="settings-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="settings-header">
         <div>
-          <span class="eyebrow">COMETOS</span>
+          <span class="eyebrow">DESKTOP</span>
           <h2 id="settingsTitle">Settings</h2>
         </div>
         <button class="close-settings" id="closeSettings" type="button" aria-label="Close settings">×</button>
@@ -347,7 +347,7 @@
       </label>
 
       <label class="setting-row">
-        <span><strong>Wallpaper tone</strong><small>Choose a CometOS mood</small></span>
+        <span><strong>Wallpaper tone</strong><small>Choose a Desktop mood</small></span>
         <select id="wallpaperSelect">
           <option value="silver">Silver waves</option>
           <option value="midnight">Midnight waves</option>
@@ -360,7 +360,7 @@
         <label class="setting-row"><span><strong>Depth effect</strong><small>Layer the clock over your wallpaper</small></span><input id="lockDepthToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Show widgets</strong><small>Display your lock-screen widget cards</small></span><input id="lockWidgetsToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Show notifications</strong><small>Show stacked notification cards</small></span><input id="lockNotificationsToggle" type="checkbox" checked></label>
-        <label class="setting-row"><span><strong>Lock-screen wallpaper</strong><small>Choose the background mood</small></span><select id="lockWallpaperSelect"><option value="desktop">Match desktop wallpaper · Default</option><option value="comet">CometOS Aurora</option><option value="moonlit">Moonlit lake</option><option value="midnight">Midnight</option><option value="aurora">Aurora</option><option value="blue">Blue glow</option></select></label>
+        <label class="setting-row"><span><strong>Lock-screen wallpaper</strong><small>Choose the background mood</small></span><select id="lockWallpaperSelect"><option value="desktop">Match desktop wallpaper · Default</option><option value="comet">Aurora</option><option value="moonlit">Moonlit lake</option><option value="midnight">Midnight</option><option value="aurora">Aurora</option><option value="blue">Blue glow</option></select></label>
         <label class="setting-row"><span><strong>Use your own photo</strong><small>Choose a picture for the lock screen only</small></span><input id="lockWallpaperUpload" type="file" accept="image/*"></label>
         <div class="lock-wallpaper-reset-row"><span>Custom wallpaper</span><button id="clearLockWallpaper" type="button">Restore default</button></div>
         <label class="setting-row"><span><strong>Lock-screen greeting</strong><small>Personalise the welcome message</small></span><input id="lockGreetingInput" type="text" maxlength="32" value="Welcome back"></label>
@@ -391,7 +391,7 @@
           <button class="window-control window-minimize" type="button" data-window-action="minimize" aria-label="Minimize window" title="Minimize"></button>
           <button class="window-control window-maximize" type="button" data-window-action="maximize" aria-label="Toggle full screen" title="Full screen"></button>
         </div>
-        <h2 id="appWindowTitle">CometOS</h2>
+        <h2 id="appWindowTitle">Desktop</h2>
         <span class="window-header-spacer" aria-hidden="true"></span>
       </header>
       <div class="app-window-content" id="appWindowContent"></div>

@@ -1,6 +1,6 @@
-# CometOS Tauri test (Windows 11)
+# Desktop Tauri test (Windows 11)
 
-This adds a separate native desktop-app wrapper around the existing CometOS frontend. It does **not** replace Explorer, change the Windows shell, or alter startup settings.
+This adds a separate native desktop-app wrapper around the existing Desktop frontend. It does **not** replace Explorer, change the Windows shell, or alter startup settings.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-The first run compiles the Rust/Tauri host and can take a few minutes. A CometOS window should open separately from the normal Windows desktop.
+The first run compiles the Rust/Tauri host and can take a few minutes. A Desktop window should open separately from the normal Windows desktop.
 
 ## Build an installer
 
