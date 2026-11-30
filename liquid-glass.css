@@ -1333,3 +1333,121 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   -webkit-backdrop-filter: blur(10px) saturate(195%) contrast(1.06) !important;
   backdrop-filter: blur(10px) saturate(195%) contrast(1.06) !important;
 }
+
+
+/* Lock-screen surfaces use the same deep-blue Liquid Glass language as the
+   CometOS system dropdown, including cards, controls, and floating panels. */
+.lock-screen .liquid-surface,
+.lock-screen .lock-status-bar,
+.lock-screen .lock-widget,
+.lock-screen .lock-account,
+.lock-screen .lock-notification,
+.lock-screen .lock-quick-bar button,
+.lock-screen .lock-screen-footer button {
+  background:
+    radial-gradient(130% 150% at 8% 0%, rgba(255,255,255,.16), transparent 48%),
+    linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.018) 55%, rgba(255,255,255,.045)),
+    rgba(17,35,62,.48) !important;
+  border: 1px solid rgba(230,242,255,.24) !important;
+  box-shadow:
+    0 14px 34px rgba(0,0,0,.24),
+    inset 0 1px 0 rgba(255,255,255,.18) !important;
+  color: rgba(255,255,255,.96);
+}
+.lock-screen .lock-status-bar {
+  padding: 5px !important;
+  border-radius: 999px !important;
+  overflow: hidden;
+}
+/* Keep the tiny connectivity island on the reliable CSS glass fallback.
+   Its WebGL lens was producing a white artefact over the Wi-Fi/Bluetooth glyphs. */
+#lockStatusBar > canvas.comet-optical-glass {
+  display: none !important;
+}
+.lock-screen .lock-status-toggle {
+  position: relative;
+  z-index: 2;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 999px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(235,244,255,.72);
+  cursor: pointer;
+}
+.lock-screen .lock-status-toggle.active {
+  color: #fff;
+  background: rgba(255,255,255,.17) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24) !important;
+}
+.lock-screen .lock-status-toggle svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lock-screen .lock-notification {
+  border-radius: 17px !important;
+}
+.lock-screen .notification-app-icon {
+  border: 1px solid rgba(230,242,255,.16);
+  background: rgba(255,255,255,.10) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+}
+.lock-screen .lock-account-menu,
+.lock-screen .lock-customize-panel,
+.lock-screen .lock-pin-panel {
+  background:
+    radial-gradient(130% 150% at 8% 0%, rgba(255,255,255,.17), transparent 48%),
+    linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.018) 55%, rgba(255,255,255,.045)),
+    rgba(17,35,62,.88) !important;
+  border: 1px solid rgba(230,242,255,.24) !important;
+  box-shadow:
+    0 22px 60px rgba(0,0,0,.36),
+    inset 0 1px 0 rgba(255,255,255,.18) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+}
+.lock-screen .lock-account-menu button,
+.lock-screen .lock-customize-panel button,
+.lock-screen .lock-pin-panel button,
+.lock-screen .lock-notifications-heading button,
+.lock-screen .lock-photo-choice {
+  color: rgba(255,255,255,.94);
+}
+.lock-screen .lock-account-menu button:hover,
+.lock-screen .lock-customize-panel button:hover,
+.lock-screen .lock-pin-panel button:hover,
+.lock-screen .lock-notifications-heading button:hover {
+  background: rgba(255,255,255,.12) !important;
+}
+.lock-screen .lock-customize-panel input:not([type="range"]):not([type="checkbox"]),
+.lock-screen .lock-customize-panel select,
+.lock-screen .lock-pin-panel input {
+  color: #fff;
+  background: rgba(7,19,38,.34) !important;
+  border: 1px solid rgba(230,242,255,.22) !important;
+  border-radius: 10px;
+}
+.lock-screen .lock-screen-footer button,
+.lock-screen .lock-quick-bar button {
+  transition: background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.lock-screen .lock-screen-footer button:hover,
+.lock-screen .lock-quick-bar button:hover,
+.lock-screen .lock-account:hover {
+  background:
+    radial-gradient(130% 150% at 8% 0%, rgba(255,255,255,.22), transparent 48%),
+    rgba(31,58,91,.62) !important;
+  border-color: rgba(230,242,255,.42) !important;
+}
+#cometSystemMenu.lock-menu-open {
+  z-index: 10120 !important;
+  pointer-events: auto !important;
+}
