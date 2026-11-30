@@ -1939,3 +1939,272 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   border-color:rgba(245,251,255,.52) !important;
   box-shadow:0 10px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35) !important;
 }
+
+/* COMETOS LOCK SCREEN — unified system-menu Liquid Glass material */
+/* Match the CometOS dropdown's deep-blue glass, rim light and layered reflection.
+   Keep each lock-screen control's own shape and geometry; this is material only. */
+#lockScreen {
+  --lock-glass-rim: rgba(230,242,255,.24);
+  --lock-glass-edge: rgba(255,255,255,.18);
+  --lock-glass-shadow: 0 22px 60px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.16);
+  --lock-glass-highlight: radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.18),transparent 48%);
+  --lock-glass-wash: linear-gradient(155deg,rgba(255,255,255,.085),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045));
+  --lock-glass-tint: rgba(17,35,62,.52);
+}
+
+/* The clock stays legible over the wallpaper, with a subtle glass plate behind it. */
+#lockScreen .lock-clock-block {
+  position:relative;
+  isolation:isolate;
+  width:fit-content;
+  max-width:100%;
+  padding:17px 30px 20px !important;
+  border:1px solid rgba(230,242,255,.22) !important;
+  border-radius:30px !important;
+  background:
+    radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.13),transparent 48%),
+    linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 55%,rgba(255,255,255,.035)),
+    rgba(17,35,62,.30) !important;
+  box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.12) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(160%) !important;
+  backdrop-filter:blur(24px) saturate(160%) !important;
+}
+#lockScreen .lock-date,
+#lockScreen .lock-time,
+#lockScreen .lock-greeting {
+  color:#fff !important;
+  text-shadow:0 2px 14px rgba(0,0,0,.28),0 0 26px rgba(164,218,255,.12);
+}
+
+/* Main glass objects. Shapes, spacing and button dimensions remain unchanged. */
+#lockScreen .lock-screen-top > #lockTopDate,
+#lockScreen .lock-status-bar,
+#lockScreen .lock-widget,
+#lockScreen .lock-account,
+#lockScreen .lock-notification,
+#lockScreen .lock-quick-bar button,
+#lockScreen .lock-screen-footer button {
+  border:1px solid var(--lock-glass-rim) !important;
+  background:
+    var(--lock-glass-highlight),
+    var(--lock-glass-wash),
+    var(--lock-glass-tint) !important;
+  box-shadow:
+    0 14px 34px rgba(0,0,0,.24),
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 rgba(0,0,0,.12) !important;
+  color:rgba(255,255,255,.97) !important;
+}
+#lockScreen .lock-screen-top > #lockTopDate {
+  border-radius:999px !important;
+  -webkit-backdrop-filter:blur(24px) saturate(160%) !important;
+  backdrop-filter:blur(24px) saturate(160%) !important;
+}
+#lockScreen .lock-status-bar {
+  -webkit-backdrop-filter:blur(24px) saturate(160%) !important;
+  backdrop-filter:blur(24px) saturate(160%) !important;
+}
+/* These surfaces already have the wallpaper-sampled optical canvas.
+   Keep native blur low so it adds refraction instead of washing the lens out. */
+#lockScreen .lock-widget,
+#lockScreen .lock-account,
+#lockScreen .lock-notification,
+#lockScreen .lock-quick-bar button,
+#lockScreen .lock-screen-footer button {
+  -webkit-backdrop-filter:blur(6px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(6px) saturate(190%) contrast(1.06) !important;
+}
+
+/* Floating menus and personalisation surfaces use the dropdown's fuller glass body. */
+#lockScreen .lock-account-menu,
+#lockScreen #lockCustomizePanel {
+  border:1px solid var(--lock-glass-rim) !important;
+  border-radius:24px !important;
+  background:
+    var(--lock-glass-highlight),
+    var(--lock-glass-wash),
+    rgba(17,35,62,.82) !important;
+  box-shadow:var(--lock-glass-shadow) !important;
+  color:#f7faff !important;
+  -webkit-backdrop-filter:blur(6px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(6px) saturate(190%) contrast(1.06) !important;
+}
+#lockScreen .lock-account-menu[hidden],
+#lockScreen #lockCustomizePanel[hidden],
+#lockScreen .lock-pin-panel[hidden] {
+  display:none !important;
+}
+
+/* The PIN screen is a full-screen frosted overlay, not a stretched card. */
+#lockScreen .lock-pin-panel {
+  border:0 !important;
+  border-radius:0 !important;
+  background:
+    radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.13),transparent 48%),
+    linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.018) 55%),
+    rgba(8,20,39,.76) !important;
+  box-shadow:none !important;
+  color:#f7faff !important;
+  -webkit-backdrop-filter:blur(8px) saturate(175%) !important;
+  backdrop-filter:blur(8px) saturate(175%) !important;
+}
+#lockScreen .lock-pin-panel > :not(canvas.comet-optical-glass) {
+  position:relative;
+  z-index:1;
+}
+
+/* Inner icons and status toggles have a quieter inset-glass finish. */
+#lockScreen .lock-widget-icon,
+#lockScreen .lock-avatar,
+#lockScreen .notification-app-icon,
+#lockScreen .lock-status-toggle {
+  border:1px solid rgba(238,248,255,.24) !important;
+  background:
+    radial-gradient(130% 130% at 15% 0%,rgba(255,255,255,.22),transparent 55%),
+    linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025)),
+    rgba(17,35,62,.38) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 5px 14px rgba(0,0,0,.14) !important;
+  color:#fff !important;
+  -webkit-backdrop-filter:blur(18px) saturate(175%) !important;
+  backdrop-filter:blur(18px) saturate(175%) !important;
+}
+#lockScreen .lock-status-toggle.active {
+  border-color:rgba(242,249,255,.34) !important;
+  background:
+    radial-gradient(120% 100% at 20% 0%,rgba(255,255,255,.28),transparent 60%),
+    linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.055)),
+    rgba(95,148,205,.28) !important;
+}
+#lockScreen .lock-avatar {
+  color:#fff !important;
+}
+
+/* Notification stack typography and the two small heading actions. */
+#lockScreen .lock-notifications-heading {
+  color:rgba(246,250,255,.88) !important;
+  text-shadow:0 2px 12px rgba(0,0,0,.28);
+}
+#lockScreen .lock-notification strong {color:#fff !important}
+#lockScreen .lock-notification p {color:rgba(242,247,255,.90) !important}
+#lockScreen .lock-notification small {color:rgba(223,236,252,.68) !important}
+#lockScreen .lock-notifications-heading button,
+#lockScreen .lock-account-menu button,
+#lockScreen #lockCustomizePanel button,
+#lockScreen .lock-pin-panel button:not(.lock-pin-back) {
+  border:1px solid rgba(238,248,255,.22) !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.17),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.02)),
+    rgba(17,35,62,.40) !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.22) !important;
+  color:rgba(250,252,255,.96) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%) !important;
+  backdrop-filter:blur(18px) saturate(180%) !important;
+}
+#lockScreen .lock-notifications-heading button {
+  border-radius:999px !important;
+}
+#lockScreen .lock-account-menu button {
+  width:100%;
+}
+#lockScreen .lock-customize-panel button:hover,
+#lockScreen .lock-account-menu button:hover,
+#lockScreen .lock-notifications-heading button:hover,
+#lockScreen .lock-pin-panel button:hover {
+  border-color:rgba(245,251,255,.48) !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.23),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),
+    rgba(41,75,113,.54) !important;
+}
+
+/* Wallpaper choices, fields and sliders are glass controls too, not flat defaults. */
+#lockScreen .lock-wallpaper-choices button,
+#lockScreen .lock-customize-heading > button,
+#lockScreen .lock-pin-back {
+  border:1px solid rgba(238,248,255,.24) !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.16),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),
+    rgba(17,35,62,.38) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 14px rgba(0,0,0,.14) !important;
+  color:#fff !important;
+  -webkit-backdrop-filter:blur(16px) saturate(175%) !important;
+  backdrop-filter:blur(16px) saturate(175%) !important;
+}
+#lockScreen .lock-wallpaper-choices button.selected {
+  border-color:rgba(245,251,255,.62) !important;
+  background:
+    radial-gradient(130% 120% at 12% 0%,rgba(255,255,255,.25),transparent 56%),
+    linear-gradient(145deg,rgba(130,190,255,.24),rgba(255,255,255,.06)),
+    rgba(17,35,62,.48) !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.38) !important;
+}
+#lockScreen .wallpaper-swatch {
+  border:1px solid rgba(240,248,255,.40) !important;
+  box-shadow:0 5px 13px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.38) !important;
+}
+#lockScreen .lock-customize-panel input:not([type="range"]):not([type="checkbox"]),
+#lockScreen .lock-customize-panel select,
+#lockScreen .lock-pin-panel input {
+  color:#fff !important;
+  border:1px solid rgba(238,248,255,.25) !important;
+  border-radius:12px !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.12),transparent 56%),
+    linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.02)),
+    rgba(9,23,42,.42) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 15px rgba(0,0,0,.13) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%) !important;
+  backdrop-filter:blur(18px) saturate(180%) !important;
+}
+#lockScreen .lock-customize-panel input::placeholder,
+#lockScreen .lock-pin-panel input::placeholder {
+  color:rgba(235,244,255,.58) !important;
+}
+#lockScreen .lock-customize-panel input[type="range"] {
+  border:1px solid rgba(238,248,255,.22);
+  border-radius:999px;
+  background:linear-gradient(90deg,rgba(244,250,255,.9),rgba(244,250,255,.9)) center/100% 5px no-repeat,rgba(17,35,62,.42);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(12px) saturate(150%);
+  backdrop-filter:blur(12px) saturate(150%);
+}
+#lockScreen .lock-customize-panel input[type="range"]::-webkit-slider-thumb {
+  border:1px solid rgba(255,255,255,.86);
+  border-radius:50%;
+  background:linear-gradient(145deg,#fff,rgba(205,230,255,.84));
+  box-shadow:0 2px 8px rgba(0,0,0,.32),inset 0 1px 1px #fff;
+}
+#lockScreen .lock-customize-panel input[type="checkbox"] {
+  border:1px solid rgba(238,248,255,.30);
+  -webkit-backdrop-filter:blur(12px) saturate(160%);
+  backdrop-filter:blur(12px) saturate(160%);
+}
+#lockScreen .lock-customize-panel .lock-customize-done,
+#lockScreen #lockPinSubmit {
+  border:1px solid rgba(235,247,255,.42) !important;
+  background:
+    radial-gradient(130% 120% at 12% 0%,rgba(255,255,255,.30),transparent 55%),
+    linear-gradient(145deg,rgba(135,196,255,.30),rgba(62,126,210,.17)),
+    rgba(28,70,124,.56) !important;
+  box-shadow:0 9px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.16) !important;
+  color:#fff !important;
+  -webkit-backdrop-filter:blur(18px) saturate(185%) !important;
+  backdrop-filter:blur(18px) saturate(185%) !important;
+}
+
+/* Same outer Liquid Glass body as the CometOS dropdown power surface. */
+#cometSystemMenu.lock-menu-open {
+  background:
+    radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.18),transparent 48%),
+    linear-gradient(155deg,rgba(255,255,255,.085),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),
+    rgba(17,35,62,.82) !important;
+  border:1px solid rgba(230,242,255,.24) !important;
+  box-shadow:0 22px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(160%) !important;
+  backdrop-filter:blur(24px) saturate(160%) !important;
+}
+
+/* Preserve the wallpaper and the existing optical renderers; no extra WebGL
+   contexts, canvas insertion, or changes to wallpaper source/selection. */
