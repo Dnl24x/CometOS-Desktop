@@ -1261,10 +1261,13 @@ function applyLockPrefs(prefs = readLockPrefs()) {
     try { if (desktopCanvas) desktopWallpaper = desktopCanvas.toDataURL("image/png"); } catch {}
   }
   wallpaper.style.backgroundImage = prefs.backgroundImage
-    ? "linear-gradient(rgba(3,12,34,.18),rgba(3,10,28,.26)),url('" + prefs.backgroundImage + "')"
+    ? "url('" + prefs.backgroundImage + "')"
     : desktopWallpaper
-      ? "linear-gradient(rgba(3,12,34,.08),rgba(3,10,28,.16)),url('" + desktopWallpaper + "')"
+      ? "url('" + desktopWallpaper + "')"
       : "";
+  lockScreen.style.setProperty("--lock-clock-scale", String(Math.max(.8, Math.min(1.4, (Number(prefs.clockSize) || 100) / 100))));
+  lockScreen.classList.toggle("lock-animations-off", prefs.animations === false);
+  $("#lockQuickBar").hidden = prefs.quickActions === false;
   wallpaper.style.backgroundSize = "cover";
   wallpaper.style.backgroundPosition = "center";
   $("#lockWidgets").hidden = prefs.widgets === false;
@@ -1273,7 +1276,8 @@ function applyLockPrefs(prefs = readLockPrefs()) {
 }
 function updateLockClock() {
   const now = new Date();
-  $("#lockTime").textContent = new Intl.DateTimeFormat(undefined, {hour:"2-digit",minute:"2-digit",hour12:false}).format(now);
+  const lockClockPrefs = readLockPrefs();
+  $("#lockTime").textContent = new Intl.DateTimeFormat(undefined, {hour:"2-digit",minute:"2-digit",hour12:lockClockPrefs.clockFormat === "12"}).format(now);
   $("#lockDate").textContent = new Intl.DateTimeFormat(undefined, {weekday:"long",month:"long",day:"numeric"}).format(now);
   $("#lockTopDate").textContent = new Intl.DateTimeFormat(undefined, {weekday:"short",month:"short",day:"numeric"}).format(now);
 }
@@ -1354,7 +1358,11 @@ function syncLockCustomizePanel() {
   $("#lockScreenNotificationsToggle").checked = prefs.notifications !== false;
   $("#lockScreenDepthToggle").checked = prefs.depth !== false;
   $("#lockScreenGreetingInput").value = prefs.greeting || "Welcome back";
-  $$("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
+  $("#lockScreenClockFormat").value = prefs.clockFormat === "12" ? "12" : "24";
+  $("#lockScreenClockSize").value = String(Math.max(80, Math.min(140, Number(prefs.clockSize) || 100)));
+  $("#lockScreenAnimationsToggle").checked = prefs.animations !== false;
+  $("#lockScreenQuickActionsToggle").checked = prefs.quickActions !== false;
+  $("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
 }
 function saveLockCustomizePanel() {
   const prefs = readLockPrefs();
@@ -1362,6 +1370,10 @@ function saveLockCustomizePanel() {
   prefs.notifications = $("#lockScreenNotificationsToggle").checked;
   prefs.depth = $("#lockScreenDepthToggle").checked;
   prefs.greeting = $("#lockScreenGreetingInput").value.trim() || "Welcome back";
+  prefs.clockFormat = $("#lockScreenClockFormat").value;
+  prefs.clockSize = Number($("#lockScreenClockSize").value);
+  prefs.animations = $("#lockScreenAnimationsToggle").checked;
+  prefs.quickActions = $("#lockScreenQuickActionsToggle").checked;
   localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
   applyLockPrefs(prefs);
   $("#lockWidgetsToggle").checked = prefs.widgets;
@@ -1382,7 +1394,7 @@ $("#lockCustomizeDone").addEventListener("click", () => {
   closeLockCustomizePanel();
   showToast("Lock screen updated.");
 });
-["lockScreenWidgetsToggle","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput"].forEach(id => {
+["lockScreenWidgetsToggle","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle"].forEach(id => {
   $("#"+id).addEventListener("change", saveLockCustomizePanel);
 });
 $$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {

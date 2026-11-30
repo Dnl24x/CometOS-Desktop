@@ -2493,3 +2493,104 @@ html, body {
  .lock-main {padding:8px 12px;gap:9px}
  .lock-time {font-size:clamp(72px,17vw,112px)}
 }
+
+
+/* CometOS lock-screen refinement: match the desktop's exact Liquid Glass material. */
+#settingsBackdrop {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:10120 !important;
+  display:grid !important;
+  place-items:center !important;
+  padding:clamp(12px,2.5vw,28px) !important;
+  box-sizing:border-box !important;
+  transform:none !important;
+}
+#settingsBackdrop[hidden] {display:none !important}
+#settingsBackdrop .settings-modal {
+  position:relative !important;
+  inset:auto !important;
+  left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;
+  margin:auto !important;
+  width:min(520px,calc(100vw - 32px)) !important;
+  max-width:100% !important;
+  max-height:calc(100dvh - 32px) !important;
+  box-sizing:border-box !important;
+}
+.lock-screen .liquid-surface {
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,.32),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.025) 48%,rgba(100,175,255,.075)),
+    rgba(15,28,47,.28) !important;
+  border:1px solid rgba(255,255,255,.30) !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.26),0 3px 9px rgba(0,0,0,.12),inset 0 1.3px 0 rgba(255,255,255,.52),inset 0 -1px 0 rgba(0,0,0,.18),inset 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(24px) saturate(190%) contrast(1.06) !important;
+}
+.lock-screen .liquid-surface::before {
+  background:linear-gradient(112deg,rgba(255,255,255,.16),transparent 22%,transparent 72%,rgba(133,193,255,.08)),linear-gradient(180deg,rgba(255,255,255,.12),transparent 30%) !important;
+  opacity:.85 !important;
+}
+.lock-screen-wallpaper {transition:background-image .45s ease,filter .45s ease;will-change:background-position}
+.lock-screen.is-visible .lock-screen-wallpaper {animation:lockWallpaperDrift 32s ease-in-out infinite alternate}
+.lock-screen.is-visible .lock-screen-top {animation:lockHeaderIn .7s cubic-bezier(.2,.8,.2,1) both}
+.lock-screen.is-visible .lock-clock-block {animation:lockClockIn .9s cubic-bezier(.18,1,.32,1) .08s both}
+.lock-screen.is-visible .lock-time {
+  transform:scale(var(--lock-clock-scale,1));
+  transform-origin:center;
+  text-shadow:0 1px 0 rgba(255,255,255,.48),0 5px 18px rgba(5,18,42,.22),0 18px 46px rgba(0,0,0,.30),0 0 34px rgba(164,218,255,.12);
+  animation:lockTimeDepth 5.8s ease-in-out .8s infinite alternate;
+}
+.lock-screen.is-visible .lock-widget {animation:lockCardIn .7s cubic-bezier(.2,.8,.2,1) both}
+.lock-screen.is-visible .lock-widget:nth-child(2) {animation-delay:.12s}
+.lock-screen.is-visible .lock-widget:nth-child(3) {animation-delay:.2s}
+.lock-screen.is-visible .lock-account {animation:lockCardIn .7s cubic-bezier(.2,.8,.2,1) .22s both}
+.lock-screen.is-visible .lock-notification {animation:lockCardIn .72s cubic-bezier(.2,.8,.2,1) both}
+.lock-screen.is-visible .lock-notification:nth-of-type(2) {animation-delay:.12s}
+.lock-screen.is-visible .lock-quick-bar button {animation:lockQuickIn .65s cubic-bezier(.2,.8,.2,1) both}
+.lock-screen.is-visible .lock-quick-bar button:nth-child(2) {animation-delay:.1s}
+.lock-screen .lock-widget,
+.lock-screen .lock-account,
+.lock-screen .lock-notification,
+.lock-screen .lock-quick-bar button,
+.lock-screen .lock-screen-footer button {transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s ease,box-shadow .25s ease}
+.lock-screen .lock-widget:hover,
+.lock-screen .lock-account:hover,
+.lock-screen .lock-notification:hover,
+.lock-screen .lock-quick-bar button:hover,
+.lock-screen .lock-screen-footer button:hover {transform:translateY(-2px);border-color:rgba(255,255,255,.48)!important}
+.lock-customize-panel {
+  right:clamp(14px,3vw,34px) !important;
+  top:clamp(78px,11vh,104px) !important;
+  width:min(390px,calc(100vw - 28px)) !important;
+  max-height:calc(100dvh - 120px) !important;
+  overflow:auto;
+  box-sizing:border-box;
+}
+.lock-customize-panel,
+.lock-pin-panel {z-index:10130}
+.lock-clock-customize {display:grid;gap:13px}
+.lock-clock-customize > label {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lock-clock-customize label strong,.lock-clock-customize label small {display:block}
+.lock-clock-customize label strong {font-size:12px}
+.lock-clock-customize label small {font-size:10px;color:rgba(231,239,255,.64);margin-top:3px}
+.lock-clock-customize select {max-width:120px;padding:8px 10px;border:1px solid rgba(255,255,255,.22);border-radius:10px;color:white;background:rgba(255,255,255,.12)}
+.lock-clock-customize input[type="range"] {width:116px;accent-color:#e7f4ff}
+.lock-clock-customize input[type="checkbox"] {accent-color:#dceeff}
+.lock-screen.lock-animations-off *,
+.lock-screen.lock-animations-off *::before,
+.lock-screen.lock-animations-off *::after {animation:none !important;scroll-behavior:auto !important}
+@keyframes lockWallpaperDrift {from{background-position:48% 48%}to{background-position:52% 52%}}
+@keyframes lockHeaderIn {from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lockClockIn {from{opacity:0;transform:translateY(24px) scale(.96);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes lockCardIn {from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes lockQuickIn {from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes lockTimeDepth {from{text-shadow:0 1px 0 rgba(255,255,255,.42),0 8px 24px rgba(0,0,0,.22),0 0 24px rgba(164,218,255,.10)}to{text-shadow:0 2px 0 rgba(255,255,255,.60),0 16px 42px rgba(0,0,0,.34),0 0 42px rgba(164,218,255,.20)}}
+@media(prefers-reduced-motion:reduce) {
+  .lock-screen.is-visible *,
+  .lock-screen.is-visible *::before,
+  .lock-screen.is-visible *::after {animation:none !important;transition:none !important}
+}
+@media(max-width:700px) {
+  .lock-customize-panel {right:12px !important;top:72px !important}
+}
