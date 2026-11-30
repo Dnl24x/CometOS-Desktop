@@ -1243,6 +1243,7 @@ const lockPinPanel = $("#lockPinPanel");
 const lockPinEntry = $("#lockPinEntry");
 const lockPinKey = "cometos.lock-pin.v1";
 const lockPrefsKey = "cometos.lock-screen.v1";
+const lockAccountsKey = "cometos.lock-accounts.v1";
 let lockQuickRecording = false;
 let lockStartY = null;
 
@@ -1285,7 +1286,10 @@ function refreshLockPinStatus() {
   const label = credential?.type === "password" ? "password" : "PIN";
   $("#lockPinStatus").textContent = hasPin ? `A ${label} is enabled for this browser` : "No PIN or password is set · swipe or click to unlock";
   $("#lockPinEntry").placeholder = hasPin ? `Enter ${label}` : "No code required";
-  $("#lockPinPanel p").textContent = `Enter your ${label} to unlock`;
+  $("#lockCredentialPrompt").textContent = `Enter your ${label} to unlock`;
+  lockPinEntry.inputMode = credential?.type === "password" ? "text" : "numeric";
+  lockPinEntry.maxLength = credential?.type === "password" ? 32 : 8;
+  lockPinEntry.setAttribute("aria-label", `Enter ${label}`);
 }
 function openLockScreen() {
   closeSystemMenu();
@@ -1324,7 +1328,7 @@ function submitLockPin() {
   if (lockPinEntry.value === credential.value) {
     closeLockScreen();
   } else {
-    $("#lockPinError").textContent = "That PIN doesn't match. Try again.";
+    $("#lockPinError").textContent = "That entry doesn't match. Try again.";
     lockPinEntry.value = "";
     lockPinEntry.focus();
   }
@@ -1352,17 +1356,89 @@ $("#lockPowerButton").addEventListener("click", () => {
   $("#lockPowerButton").title = "Restart CometOS";
   $("#lockPowerButton").onclick = () => location.reload();
 });
+function readLockAccounts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(lockAccountsKey) || "null");
+    if (Array.isArray(saved) && saved.length) return [...new Set(saved.map(name => String(name).trim()).filter(Boolean))].slice(0, 20);
+  } catch {}
+  let defaultName = "Daniel";
+  try { defaultName = JSON.parse(localStorage.getItem("cometos.setup.v1") || "{}").name || defaultName; } catch {}
+  return [defaultName, "Guest"];
+}
+let lockAccounts = readLockAccounts();
+let activeLockAccount = localStorage.getItem("cometos.lock-account.v1") || lockAccounts[0];
+if (!lockAccounts.includes(activeLockAccount)) activeLockAccount = lockAccounts[0];
+function selectLockAccount(name) {
+  if (!lockAccounts.includes(name)) return;
+  activeLockAccount = name;
+  localStorage.setItem("cometos.lock-account.v1", name);
+  $("#lockAccountName").textContent = name;
+  $("#lockAvatar").textContent = name.slice(0, 1).toUpperCase();
+  $("#lockPinName").textContent = name;
+  $("#lockPinAvatar").textContent = name.slice(0, 1).toUpperCase();
+  $("#lockAccountMenu").hidden = true;
+}
+function renderLockAccounts() {
+  const menu = $("#lockAccountMenu");
+  const list = $("#lockAccountList");
+  menu.replaceChildren();
+  list.replaceChildren();
+  lockAccounts.forEach((name, index) => {
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.dataset.account = name;
+    choice.textContent = name;
+    menu.appendChild(choice);
+    const row = document.createElement("div");
+    row.className = "lock-account-row";
+    const label = document.createElement("span");
+    label.textContent = name + (name === activeLockAccount ? " · Current" : "");
+    row.appendChild(label);
+    if (lockAccounts.length > 1) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.dataset.removeAccount = String(index);
+      remove.textContent = "Remove";
+      row.appendChild(remove);
+    }
+    list.appendChild(row);
+  });
+  $("#lockAccountStatus").textContent = lockAccounts.length + " of 20 accounts";
+  selectLockAccount(activeLockAccount);
+}
 $("#lockAccountButton").addEventListener("click", () => {
   $("#lockAccountMenu").hidden = !$("#lockAccountMenu").hidden;
 });
-$$("[data-account]", lockScreen).forEach(button => button.addEventListener("click", () => {
-  const name = button.dataset.account;
-  $("#lockAccountName").textContent = name;
-  $("#lockAvatar").textContent = name.slice(0,1).toUpperCase();
-  $("#lockPinName").textContent = name;
-  $("#lockPinAvatar").textContent = name.slice(0,1).toUpperCase();
-  $("#lockAccountMenu").hidden = true;
-}));
+$("#lockAccountMenu").addEventListener("click", event => {
+  const choice = event.target.closest("[data-account]");
+  if (choice) selectLockAccount(choice.dataset.account);
+});
+$("#addLockAccount").addEventListener("click", () => {
+  const field = $("#lockAccountInput");
+  const name = field.value.trim();
+  if (!name) return showToast("Enter an account name.");
+  if (lockAccounts.length >= 20) return showToast("You can add up to 20 accounts.");
+  if (lockAccounts.some(item => item.toLowerCase() === name.toLowerCase())) return showToast("That account already exists.");
+  lockAccounts.push(name);
+  localStorage.setItem(lockAccountsKey, JSON.stringify(lockAccounts));
+  field.value = "";
+  selectLockAccount(name);
+  renderLockAccounts();
+  showToast("Account added.");
+});
+$("#lockAccountList").addEventListener("click", event => {
+  const remove = event.target.closest("[data-remove-account]");
+  if (!remove) return;
+  if (lockAccounts.length <= 1) return showToast("Keep at least one account.");
+  const index = Number(remove.dataset.removeAccount);
+  const removed = lockAccounts[index];
+  lockAccounts.splice(index, 1);
+  localStorage.setItem(lockAccountsKey, JSON.stringify(lockAccounts));
+  if (activeLockAccount === removed) activeLockAccount = lockAccounts[0];
+  renderLockAccounts();
+  showToast("Account removed.");
+});
+renderLockAccounts();
 $("#clearLockNotifications").addEventListener("click", () => {
   $$(".lock-notification", lockScreen).forEach(item => item.remove());
   $("#lockNotifications").insertAdjacentHTML("beforeend", '<p class="lock-empty-notifications">You’re all caught up.</p>');
