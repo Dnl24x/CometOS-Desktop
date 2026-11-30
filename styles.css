@@ -125,7 +125,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 /* Segmented top bar */
 .topbar {
   position: fixed;
-  z-index: 20;
+  z-index: 10001;
   top: 16px;
   left: 20px;
   right: 20px;
