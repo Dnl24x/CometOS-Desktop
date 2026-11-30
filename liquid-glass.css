@@ -1215,3 +1215,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
 .app-window > canvas.comet-optical-glass {
   display: none !important;
 }
+
+/* Keep app-window dragging on the compositor and temporarily lighten the live glass blur. */
+.app-window:has(.app-window-header.is-dragging) {
+  transition: none !important;
+  will-change: translate;
+  -webkit-backdrop-filter: blur(4px) saturate(125%) !important;
+  backdrop-filter: blur(4px) saturate(125%) !important;
+}
