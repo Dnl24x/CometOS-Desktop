@@ -1012,6 +1012,7 @@ brandButton.addEventListener("click", event => {
 });
 
 document.addEventListener("click", event => {
+  if (event.target.closest("#brandButton")) return;
   if (systemMenu && !systemMenu.contains(event.target)) closeSystemMenu();
 });
 
@@ -1507,5 +1508,5 @@ document.addEventListener("keydown", event => {
   if (lockPinPanel.hidden) requestUnlock();
 });
 
-// A configured lock credential brings up the integrated lock screen at startup.
-if (localStorage.getItem(lockPinKey)) openLockScreen();
+// Expose the integrated lock screen to the startup/setup flow.
+window.openCometLockScreen = openLockScreen;
