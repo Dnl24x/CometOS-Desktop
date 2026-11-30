@@ -1276,7 +1276,7 @@ try {
     $("#motionToggle").dispatchEvent(new Event("change", { bubbles: true }));
     liquidIconsToggle.checked = savedAppearance.liquidIcons !== false;
     liquidIconsToggle.dispatchEvent(new Event("change", { bubbles: true }));
-    if (["silver", "midnight"].includes(savedAppearance.wallpaper)) {
+    if (["silver", "midnight", "custom"].includes(savedAppearance.wallpaper)) {
       $("#wallpaperSelect").value = savedAppearance.wallpaper;
       $("#wallpaperSelect").dispatchEvent(new Event("change", { bubbles: true }));
     }
@@ -1320,6 +1320,7 @@ $("#desktopWallpaperUpload").addEventListener("change", event => {
       }
       context.drawImage(image, 0, 0, photo.width, photo.height);
       desktopWallpaperImage = photo.toDataURL("image/jpeg", .82);
+      $("#wallpaperSelect").value = "custom";
       if (typeof window.setDesktopWallpaperImage === "function") {
         window.setDesktopWallpaperImage(desktopWallpaperImage);
       }
