@@ -1,5 +1,18 @@
 const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+// Bind the lock-screen settings button at document level so an earlier
+// optional UI initialiser cannot leave the button without a click handler.
+document.addEventListener("click", event => {
+  const button = event.target.closest("#lockQuickSettings");
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const panel = $("#lockCustomizePanel");
+  if (!panel) return;
+  if (typeof syncLockCustomizePanel === "function") syncLockCustomizePanel();
+  panel.hidden = !panel.hidden;
+}, true);
  // CometOS UI sounds: lightweight synthesized effects, no external audio files.
 let uiAudioContext = null;
 let uiSoundsEnabled = localStorage.getItem("cometos.ui-sounds") !== "off";
@@ -1423,11 +1436,7 @@ function saveLockCustomizePanel() {
 function closeLockCustomizePanel() {
   $("#lockCustomizePanel").hidden = true;
 }
-$("#lockQuickSettings").addEventListener("click", event => {
-  event.preventDefault(); event.stopPropagation();
-  syncLockCustomizePanel();
-  $("#lockCustomizePanel").hidden = !$("#lockCustomizePanel").hidden;
-});
+// Lock-screen settings is handled by the early document-level click binding.
 $("#closeLockCustomize").addEventListener("click", closeLockCustomizePanel);
 $("#lockCustomizeDone").addEventListener("click", () => {
   saveLockCustomizePanel();
