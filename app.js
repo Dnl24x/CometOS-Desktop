@@ -896,11 +896,9 @@ appBackdrop.addEventListener("click", event => {
   if (event.target === appBackdrop) dismissAppWindow("close");
 });
 
-// CometOS system menu
-const brandButton = $("#brandButton");
-
-let systemMenu = null;
-let systemMenuClosing = false;
+// CometOS system menu — static HTML, delegated click handling.
+const brandButton = document.getElementById("brandButton");
+const systemMenu = document.getElementById("cometSystemMenu");
 
 function openCreditsPage() {
   playUISound("open");
@@ -937,103 +935,79 @@ $("#creditsScreen").addEventListener("click", event => {
   if (event.target.id === "creditsScreen") closeCreditsPage();
 });
 
-function closeSystemMenu() {
-  if (!systemMenu || systemMenuClosing) return;
-  systemMenuClosing = true;
-  const closingMenu = systemMenu;
-  systemMenu = null;
-  playUISound("close");
-  closingMenu.classList.add("is-closing");
-  window.setTimeout(() => {
-    closingMenu.remove();
-    systemMenuClosing = false;
-  }, 220);
+function setCometMenuOpen(open) {
+  if (!brandButton || !systemMenu) return;
+  systemMenu.hidden = !open;
+  systemMenu.classList.toggle("is-open", open);
+  brandButton.setAttribute("aria-expanded", String(open));
+  if (open) {
+    playUISound("open");
+    const firstItem = systemMenu.querySelector("button");
+    firstItem?.focus({ preventScroll: true });
+  } else {
+    systemMenu.classList.remove("is-open");
+  }
 }
 
-function toggleCometSystemMenu() {
-  if (systemMenu) {
-    closeSystemMenu();
-    return;
-  }
-  if (systemMenuClosing) return;
-  playUISound("open");
-  const menu = document.createElement("div");
-  menu.className = "comet-system-menu glass-panel";
-  menu.setAttribute("role", "menu");
-  menu.innerHTML = `
-    <div class="system-menu-heading">
-      <strong>CometOS</strong>
-      <small>System menu</small>
-    </div>
-    <button type="button" role="menuitem" data-action="settings">⚙ Settings</button>
-    <button type="button" role="menuitem" data-action="lock-screen">◉ Lock Screen</button>
-    <button type="button" role="menuitem" data-action="credits">✦ Credits <span class="menu-chevron" aria-hidden="true">↗</span></button>
-    <button type="button" role="menuitem" data-action="sleep">☾ Sleep</button>
-    <button type="button" role="menuitem" data-action="restart">↻ Restart</button>
-    <button type="button" role="menuitem" data-action="shutdown" class="shutdown-option">⏻ Shut down</button>
-  `;
-  document.body.appendChild(menu);
-  systemMenu = menu;
-  menu.addEventListener("click", event => {
-    const action = event.target.closest("[data-action]")?.dataset.action;
-    if (!action) return;
-    if (action === "settings") {
-      closeSystemMenu();
+function closeCometMenu() {
+  setCometMenuOpen(false);
+}
+
+function runCometMenuAction(action) {
+  closeCometMenu();
+  switch (action) {
+    case "settings":
       $("#openSettings").click();
-      return;
-    }
-    if (action === "lock-screen") {
+      break;
+    case "lock-screen":
       openLockScreen();
-      return;
-    }
-    if (action === "credits") {
-      closeSystemMenu();
+      break;
+    case "credits":
       openCreditsPage();
-      return;
-    }
-    if (action === "sleep") {
-      closeSystemMenu();
+      break;
+    case "sleep":
       showToast("CometOS is going to sleep...");
       openLockScreen();
-      return;
-    }
-    if (action === "restart") {
-      closeSystemMenu();
+      break;
+    case "restart":
       showToast("Restarting CometOS...");
-      setTimeout(() => location.reload(), 1000);
-      return;
-    }
-    if (action === "shutdown") {
-      closeSystemMenu();
+      window.setTimeout(() => location.reload(), 1000);
+      break;
+    case "shutdown":
       showToast("CometOS has shut down.");
       document.body.classList.add("shutdown-screen");
-    }
-  });
+      break;
+  }
 }
 
-brandButton.addEventListener("click", event => {
-  event.preventDefault();
-  event.stopPropagation();
-  toggleCometSystemMenu();
-});
-brandButton.addEventListener("keydown", event => {
-  if (event.key === "Enter" || event.key === " ") {
+// Capture the button click before other UI handlers can swallow it.
+document.addEventListener("click", event => {
+  const button = event.target.closest("#brandButton");
+  if (button) {
     event.preventDefault();
-    toggleCometSystemMenu();
+    event.stopPropagation();
+    setCometMenuOpen(systemMenu.hidden);
+    return;
   }
-});
-document.addEventListener("pointerdown", event => {
-  if (!systemMenu) return;
-  if (brandButton.contains(event.target) || systemMenu.contains(event.target)) return;
-  closeSystemMenu();
-});
+
+  const menuAction = event.target.closest("#cometSystemMenu [data-comet-action]");
+  if (menuAction) {
+    event.preventDefault();
+    event.stopPropagation();
+    runCometMenuAction(menuAction.dataset.cometAction);
+    return;
+  }
+
+  if (!systemMenu.hidden && !systemMenu.contains(event.target)) closeCometMenu();
+}, true);
+
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeCreditsPage();
     dismissAppWindow("close");
     if (!$("#settingsBackdrop").hidden) playUISound("close");
     $("#settingsBackdrop").hidden = true;
-    closeSystemMenu();
+    closeCometMenu();
   }
 });
 
