@@ -1314,3 +1314,22 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   margin-top: 3px;
   padding-top: 5px;
 }
+
+/* Lock-screen Liquid Glass should stay optically clear: the WebGL lens supplies
+   the refraction, so native backdrop blur is kept deliberately subtle. */
+.lock-screen .liquid-surface,
+.lock-screen .lock-status-bar,
+.lock-screen .lock-widget,
+.lock-screen .lock-account,
+.lock-screen .lock-notification,
+.lock-screen .lock-quick-bar button,
+.lock-screen .lock-screen-footer button {
+  -webkit-backdrop-filter: blur(6px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter: blur(6px) saturate(190%) contrast(1.06) !important;
+}
+.lock-screen .lock-customize-panel,
+.lock-screen .lock-account-menu,
+.lock-screen .lock-pin-panel {
+  -webkit-backdrop-filter: blur(10px) saturate(195%) contrast(1.06) !important;
+  backdrop-filter: blur(10px) saturate(195%) contrast(1.06) !important;
+}
