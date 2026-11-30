@@ -1252,7 +1252,7 @@ function saveLockPrefs() {
 }
 function applyLockPrefs(prefs = readLockPrefs()) {
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
-  ["moonlit", "midnight", "aurora", "blue"].forEach(name => lockScreen.classList.toggle("lock-wallpaper-" + name, (prefs.wallpaper || "moonlit") === name));
+  ["comet", "moonlit", "midnight", "aurora", "blue"].forEach(name => lockScreen.classList.toggle("lock-wallpaper-" + name, (prefs.wallpaper || "comet") === name));
   const wallpaper = $(".lock-screen-wallpaper");
   wallpaper.style.backgroundImage = prefs.backgroundImage
     ? "linear-gradient(rgba(3,12,34,.22),rgba(3,10,28,.34)),url('" + prefs.backgroundImage + "')"
@@ -1463,7 +1463,7 @@ $("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
 $("#lockWidgetsToggle").checked = initialLockPrefs.widgets !== false;
 $("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false;
 $("#lockGreetingInput").value = initialLockPrefs.greeting || "Welcome back";
-$("#lockWallpaperSelect").value = ["moonlit","midnight","aurora","blue"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "moonlit";
+$("#lockWallpaperSelect").value = ["comet","moonlit","midnight","aurora","blue"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "comet";
 applyLockPrefs(initialLockPrefs);
 
 // Custom lock-screen wallpaper: resize before saving so browser storage stays small.
