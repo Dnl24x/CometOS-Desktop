@@ -394,18 +394,37 @@
     "#lockCustomizePanel",
     "#lockPinPanel"
   ];
-  lockGlassSelectors.forEach(selector=>{
-    document.querySelectorAll(selector).forEach(surface=>{
-      surface.classList.add("comet-lock-glass");
-      const draw=installOpticalGlass(surface,surface,lockWallpaperCanvas);
-      if(draw) lockGlassDraws.push(draw);
+  const installLockGlassSurfaces=root=>{
+    if(!root) return;
+    lockGlassSelectors.forEach(selector=>{
+      const surfaces=[];
+      if(root.nodeType===1 && root.matches?.(selector)) surfaces.push(root);
+      root.querySelectorAll?.(selector).forEach(surface=>surfaces.push(surface));
+      surfaces.forEach(surface=>{
+        surface.classList.add("comet-lock-glass");
+        const draw=installOpticalGlass(surface,surface,lockWallpaperCanvas);
+        if(draw && !lockGlassDraws.includes(draw)) lockGlassDraws.push(draw);
+      });
     });
-  });
+  };
+  installLockGlassSurfaces(document);
   refreshLockWallpaperSource();
   window.addEventListener("comet:lock-wallpaper",refreshLockWallpaperSource);
   if(lockScreenElement) {
-    const lockWallpaperObserver=new MutationObserver(()=>requestAnimationFrame(refreshLockWallpaperSource));
-    lockWallpaperObserver.observe(lockScreenElement,{attributes:true,subtree:true,attributeFilter:["class","style"]});
+    const lockWallpaperObserver=new MutationObserver(records=>{
+      let wallpaperChanged=false;
+      records.forEach(record=>{
+        if(record.type==="childList") {
+          record.addedNodes.forEach(node=>{
+            if(node.nodeType===1) installLockGlassSurfaces(node);
+          });
+        } else if(record.type==="attributes") {
+          wallpaperChanged=true;
+        }
+      });
+      if(wallpaperChanged) requestAnimationFrame(refreshLockWallpaperSource);
+    });
+    lockWallpaperObserver.observe(lockScreenElement,{attributes:true,childList:true,subtree:true,attributeFilter:["class","style"]});
   }
 
   const settingsBackdrop=document.getElementById("settingsBackdrop");
