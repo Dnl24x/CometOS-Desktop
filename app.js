@@ -1374,7 +1374,7 @@ function syncLockCustomizePanel() {
   $("#lockScreenClockSize").value = String(Math.max(80, Math.min(140, Number(prefs.clockSize) || 100)));
   $("#lockScreenAnimationsToggle").checked = prefs.animations !== false;
   $("#lockScreenQuickActionsToggle").checked = prefs.quickActions !== false;
-  $("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
+  $$("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
 }
 function saveLockCustomizePanel() {
   const prefs = readLockPrefs();
@@ -1413,7 +1413,7 @@ $("#lockCustomizeDone").addEventListener("click", () => {
 ["lockScreenWidgetsToggle","lockWidgetWeather","lockWidgetNext","lockWidgetCalendar","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle"].forEach(id => {
   $("#"+id).addEventListener("change", saveLockCustomizePanel);
 });
-$$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
+$$$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
   const prefs = readLockPrefs();
   prefs.wallpaper = button.dataset.lockWallpaper;
   prefs.backgroundImage = "";
