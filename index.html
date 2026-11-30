@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="welcome.css?v=20261130-1">
   <script src="glass.js?v=20261130-1" defer></script>
   <script src="app.js?v=20261130-5" defer></script>
-  <script src="welcome.js?v=20261130-1" defer></script>
+  <script src="welcome.js?v=20261130-2" defer></script>
 </head>
 <body>
   <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
@@ -321,7 +321,7 @@
           <div id="lockAccountList" class="lock-account-list"></div>
         </div>
         <div class="lock-pin-settings">
-          <div><strong>Unlock PIN</strong><small id="lockPinStatus">No PIN is set · swipe or click to unlock</small></div>
+          <div><strong>Lock-screen security</strong><small id="lockPinStatus">No PIN is set · swipe or click to unlock</small></div>
           <div class="lock-pin-actions"><select id="lockCredentialType" aria-label="Unlock method"><option value="pin">PIN</option><option value="password">Password</option></select><input id="lockPinInput" type="password" maxlength="32" placeholder="New 4–8 digit PIN" aria-label="New unlock code"><button id="saveLockPin" type="button">Set</button><button id="removeLockPin" type="button">Remove</button></div>
           <small class="settings-note">Demo lock only: this PIN is stored in this browser and is not device-level security.</small>
         </div>
