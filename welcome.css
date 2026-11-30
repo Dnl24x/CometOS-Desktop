@@ -83,3 +83,8 @@ body.theme-light .home-indicator{background:rgba(255,255,255,.8)}
 @media(max-width:620px){.comet-onboarding{padding:12px}.onboarding-card{padding:24px 20px;border-radius:23px}.onboarding-brand{margin-bottom:32px}.comet-lock-screen{padding:20px 16px}.lock-date{max-width:55%;text-align:right}.lock-bottom span:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){.boot-brand,.boot-credit,.comet-onboarding,.comet-hello-screen,.comet-lock-screen{transition-duration:.01ms;animation-duration:.01ms}}
 .boot-sound-toggle{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);padding:9px 14px;border:1px solid rgba(225,239,255,.2);border-radius:999px;color:rgba(240,247,255,.72);background:rgba(255,255,255,.055);font:500 11px "DM Sans",sans-serif;letter-spacing:.03em;cursor:pointer;transition:color .2s ease,background .2s ease,border-color .2s ease}.boot-sound-toggle:hover:not(:disabled){color:#fff;background:rgba(255,255,255,.11);border-color:rgba(225,239,255,.4)}.boot-sound-toggle:disabled{cursor:default;opacity:.72}.boot-sound-toggle[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.boot-sound-toggle{transition:none}}
+.onboarding-lock-choice{display:flex;align-items:flex-start;gap:12px;margin:16px 0;padding:14px;border:1px solid rgba(169,207,255,.28);border-radius:14px;background:rgba(132,184,239,.08);cursor:pointer}
+.onboarding-lock-choice input{width:17px;height:17px;flex:0 0 auto;margin:2px 0 0;accent-color:#a9cfff}
+.onboarding-lock-choice span{display:grid;gap:5px}
+.onboarding-lock-choice strong{color:#f7f9ff;font-size:12px}
+.onboarding-lock-choice small{color:rgba(222,232,247,.68);font-size:11px;line-height:1.5;font-weight:400}
