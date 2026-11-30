@@ -1266,6 +1266,7 @@ function applyLockPrefs(prefs = readLockPrefs()) {
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
   lockScreen.classList.toggle("lock-wallpaper-midnight", prefs.wallpaper === "midnight");
   lockScreen.classList.toggle("lock-wallpaper-aurora", prefs.wallpaper === "aurora");
+  lockScreen.classList.toggle("lock-wallpaper-blue", !["midnight", "aurora"].includes(prefs.wallpaper));
   $("#lockWidgets").hidden = prefs.widgets === false;
   $("#lockNotifications").hidden = prefs.notifications === false;
   $("#lockGreeting").textContent = prefs.greeting || "Welcome back";
