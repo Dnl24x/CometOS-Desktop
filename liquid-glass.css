@@ -1630,3 +1630,312 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   -webkit-backdrop-filter:blur(26px) saturate(175%) !important;
   backdrop-filter:blur(26px) saturate(175%) !important;
 }
+
+
+/* Unified Lock Screen Liquid Glass: every visible control and floating surface.
+   The power dropdown receives its wallpaper-sampled optical canvas from glass.js. */
+.lock-screen .lock-screen-top > #lockTopDate {
+  padding:7px 11px !important;
+  border:1px solid rgba(235,246,255,.25) !important;
+  border-radius:999px !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.18),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),
+    rgba(17,35,62,.42) !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.22) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(180%) !important;
+  backdrop-filter:blur(20px) saturate(180%) !important;
+}
+.lock-screen .lock-status-toggle {
+  border:1px solid rgba(238,248,255,.15) !important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025)),
+    rgba(17,35,62,.22) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 8px rgba(0,0,0,.10) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(175%) !important;
+  backdrop-filter:blur(14px) saturate(175%) !important;
+}
+.lock-screen .lock-status-toggle.active {
+  border-color:rgba(242,249,255,.28) !important;
+  background:
+    radial-gradient(120% 100% at 20% 0%,rgba(255,255,255,.24),transparent 60%),
+    linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.055)),
+    rgba(95,148,205,.22) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 4px 12px rgba(0,0,0,.14) !important;
+}
+.lock-screen .lock-widget-icon,
+.lock-screen .lock-avatar,
+.lock-screen .notification-app-icon {
+  border:1px solid rgba(238,248,255,.25) !important;
+  background:
+    radial-gradient(130% 130% at 15% 0%,rgba(255,255,255,.25),transparent 55%),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.035)),
+    rgba(17,35,62,.42) !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.30) !important;
+  color:#fff !important;
+}
+.lock-screen .lock-notifications-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:7px 9px 7px 12px !important;
+  margin:0 0 9px !important;
+  border:1px solid rgba(235,246,255,.20) !important;
+  border-radius:999px !important;
+  background:
+    radial-gradient(130% 140% at 8% 0%,rgba(255,255,255,.15),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.02)),
+    rgba(17,35,62,.40) !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%) !important;
+  backdrop-filter:blur(18px) saturate(180%) !important;
+}
+.lock-screen .lock-notifications-heading > span {align-items:center}
+.lock-screen .lock-notifications-heading button,
+.lock-screen .lock-account-menu button,
+.lock-screen .lock-customize-panel button,
+.lock-screen .lock-pin-panel button {
+  position:relative;
+  isolation:isolate;
+  border:1px solid rgba(238,248,255,.23) !important;
+  border-radius:12px !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.18),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.025)),
+    rgba(17,35,62,.40) !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.12) !important;
+  color:rgba(250,252,255,.96) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%) !important;
+  backdrop-filter:blur(18px) saturate(180%) !important;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease !important;
+}
+.lock-screen .lock-notifications-heading button {
+  min-height:27px !important;
+  padding:4px 10px !important;
+  border-radius:999px !important;
+  font-size:10px !important;
+}
+.lock-screen .lock-account-menu button {
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-height:38px;
+  padding:8px 11px !important;
+  text-align:left;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),
+    rgba(17,35,62,.34) !important;
+}
+.lock-screen .lock-customize-panel button {
+  min-height:35px;
+  padding:8px 11px;
+}
+.lock-screen .lock-customize-panel .lock-wallpaper-choices button {
+  padding:5px !important;
+  border-radius:14px !important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),
+    rgba(17,35,62,.34) !important;
+}
+.lock-screen .lock-customize-panel .lock-wallpaper-choices button.selected {
+  border-color:rgba(240,249,255,.62) !important;
+  background:
+    radial-gradient(130% 120% at 12% 0%,rgba(255,255,255,.25),transparent 56%),
+    linear-gradient(145deg,rgba(130,190,255,.22),rgba(255,255,255,.06)),
+    rgba(17,35,62,.44) !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.38) !important;
+}
+.lock-screen .wallpaper-swatch {
+  border:1px solid rgba(240,248,255,.38) !important;
+  box-shadow:0 5px 13px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.38) !important;
+}
+.lock-screen .lock-customize-panel .lock-photo-choice {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 12px !important;
+  border:1px solid rgba(238,248,255,.22) !important;
+  border-radius:13px !important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025)),
+    rgba(17,35,62,.38) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 5px 14px rgba(0,0,0,.12) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(175%) !important;
+  backdrop-filter:blur(16px) saturate(175%) !important;
+}
+.lock-screen .lock-customize-panel input:not([type=range]):not([type=checkbox]),
+.lock-screen .lock-customize-panel select,
+.lock-screen .lock-pin-panel input {
+  min-height:36px;
+  padding:8px 11px !important;
+  color:#fff !important;
+  border:1px solid rgba(238,248,255,.25) !important;
+  border-radius:12px !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.12),transparent 56%),
+    linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.02)),
+    rgba(9,23,42,.40) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 15px rgba(0,0,0,.13) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%) !important;
+  backdrop-filter:blur(18px) saturate(180%) !important;
+}
+.lock-screen .lock-customize-panel input[type=range],
+.lock-screen .lock-customize-panel input[type=checkbox] {
+  accent-color:#e5f3ff;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.25));
+}
+.lock-screen .lock-customize-panel input[type=range] {
+  appearance:none;
+  height:18px;
+  border-radius:999px;
+  border:1px solid rgba(238,248,255,.22);
+  background:linear-gradient(90deg,rgba(244,250,255,.9),rgba(244,250,255,.9)) center/100% 5px no-repeat,rgba(17,35,62,.42);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(12px) saturate(150%);
+  backdrop-filter:blur(12px) saturate(150%);
+}
+.lock-screen .lock-customize-panel input[type=range]::-webkit-slider-thumb {
+  appearance:none;
+  width:16px;height:16px;
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:50%;
+  background:linear-gradient(145deg,#fff,rgba(205,230,255,.82));
+  box-shadow:0 2px 8px rgba(0,0,0,.32),inset 0 1px 1px #fff;
+}
+.lock-screen .lock-customize-panel input[type=checkbox] {
+  appearance:none;
+  width:40px;height:23px;
+  flex:0 0 40px;
+  border:1px solid rgba(238,248,255,.28);
+  border-radius:999px;
+  background:
+    radial-gradient(circle at 11px 50%,#f2f8ff 0 6px,transparent 7px),
+    linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025)),
+    rgba(8,19,36,.52);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18),0 4px 10px rgba(0,0,0,.13);
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.lock-screen .lock-customize-panel input[type=checkbox]:checked {
+  border-color:rgba(228,245,255,.52);
+  background:
+    radial-gradient(circle at calc(100% - 11px) 50%,#fff 0 6px,transparent 7px),
+    linear-gradient(145deg,rgba(150,205,255,.28),rgba(255,255,255,.055)),
+    rgba(46,105,167,.46);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.24),0 0 13px rgba(139,205,255,.14);
+}
+.lock-screen .lock-customize-panel input[type=file]::file-selector-button {
+  margin-right:8px;
+  padding:7px 10px;
+  border:1px solid rgba(238,248,255,.28);
+  border-radius:999px;
+  color:#fff;
+  background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.06)),rgba(17,35,62,.50);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 10px rgba(0,0,0,.15);
+  cursor:pointer;
+}
+.lock-screen .lock-customize-done,
+.lock-screen #lockPinSubmit {
+  width:100%;
+  min-height:42px !important;
+  border:1px solid rgba(235,247,255,.42) !important;
+  border-radius:14px !important;
+  background:
+    radial-gradient(130% 120% at 12% 0%,rgba(255,255,255,.30),transparent 55%),
+    linear-gradient(145deg,rgba(135,196,255,.30),rgba(62,126,210,.17)),
+    rgba(28,70,124,.56) !important;
+  box-shadow:0 9px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.16) !important;
+}
+.lock-screen #closeLockCustomize,
+.lock-screen .lock-pin-back {
+  width:36px;
+  min-width:36px;
+  min-height:36px !important;
+  padding:0 !important;
+  border-radius:50% !important;
+}
+.lock-screen .lock-notifications-heading button:hover,
+.lock-screen .lock-account-menu button:hover,
+.lock-screen .lock-customize-panel button:hover,
+.lock-screen .lock-pin-panel button:hover {
+  transform:translateY(-1px);
+  border-color:rgba(244,250,255,.48) !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.23),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),
+    rgba(41,75,113,.55) !important;
+  box-shadow:0 9px 20px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.34) !important;
+}
+.lock-screen #lockPowerButton,
+.lock-screen #lockQuickSettings {
+  border:1px solid rgba(242,249,255,.38) !important;
+  background:
+    radial-gradient(135% 150% at 12% 0%,rgba(255,255,255,.30),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.045) 56%,rgba(120,190,255,.10)),
+    rgba(17,35,62,.48) !important;
+  box-shadow:0 16px 38px rgba(0,0,0,.28),inset 0 1.4px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(0,0,0,.18) !important;
+  -webkit-backdrop-filter:blur(8px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(8px) saturate(190%) contrast(1.06) !important;
+}
+.lock-screen #lockPowerButton:hover,
+.lock-screen #lockQuickSettings:hover {
+  border-color:rgba(248,252,255,.62) !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.32),inset 0 1.4px 0 rgba(255,255,255,.62) !important;
+}
+#cometSystemMenu.lock-menu-open {
+  z-index:10120 !important;
+  width:226px !important;
+  padding:11px !important;
+  border:1px solid rgba(238,248,255,.38) !important;
+  border-radius:22px !important;
+  color:#fff !important;
+  background:
+    radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.18),transparent 48%),
+    linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 55%,rgba(255,255,255,.055)),
+    rgba(17,35,62,.48) !important;
+  box-shadow:0 26px 76px rgba(0,0,0,.36),inset 0 1.4px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.18) !important;
+  -webkit-backdrop-filter:blur(7px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(7px) saturate(190%) contrast(1.06) !important;
+}
+#cometSystemMenu.lock-menu-open .system-menu-heading {
+  position:relative;z-index:2;
+  padding:10px 11px 12px !important;
+  border-bottom:1px solid rgba(238,248,255,.18) !important;
+}
+#cometSystemMenu.lock-menu-open .system-menu-heading strong {
+  color:#fff !important;
+  font-size:14px !important;
+  text-shadow:0 2px 12px rgba(0,0,0,.24);
+}
+#cometSystemMenu.lock-menu-open .system-menu-heading small {color:rgba(236,245,255,.68) !important}
+#cometSystemMenu.lock-menu-open > button[data-comet-action="sleep"],
+#cometSystemMenu.lock-menu-open > button[data-comet-action="restart"],
+#cometSystemMenu.lock-menu-open > button[data-comet-action="shutdown"] {
+  position:relative;
+  z-index:2;
+  min-height:42px !important;
+  border:1px solid rgba(238,248,255,.24) !important;
+  border-radius:13px !important;
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.18),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.025)),
+    rgba(17,35,62,.38) !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.25) !important;
+  color:#f8fbff !important;
+  -webkit-backdrop-filter:blur(14px) saturate(175%) !important;
+  backdrop-filter:blur(14px) saturate(175%) !important;
+}
+#cometSystemMenu.lock-menu-open > button[data-comet-action="shutdown"] {
+  color:#ffd0d0 !important;
+  border-color:rgba(255,214,214,.25) !important;
+}
+#cometSystemMenu.lock-menu-open > button:hover {
+  background:
+    radial-gradient(130% 150% at 10% 0%,rgba(255,255,255,.25),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),
+    rgba(42,79,119,.58) !important;
+  border-color:rgba(245,251,255,.52) !important;
+  box-shadow:0 10px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35) !important;
+}
