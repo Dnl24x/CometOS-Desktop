@@ -535,6 +535,9 @@ wifiButton.addEventListener("click", toggleWifi);
 bluetoothStatusButton.addEventListener("click", toggleBluetooth);
 controlWifiToggle.addEventListener("click", toggleWifi);
 $("#bluetoothToggle").addEventListener("click", toggleBluetooth);
+// Lock-screen connectivity controls share the same state and actions as Control Centre.
+$("#lockWifiToggle").addEventListener("click", toggleWifi);
+$("#lockBluetoothToggle").addEventListener("click", toggleBluetooth);
 renderWifi();
 renderBluetooth();
 controlCentreButton.addEventListener("click", event => {
