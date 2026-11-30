@@ -223,7 +223,7 @@
 
   function installOpticalGlass(surface, watchTarget=surface, sourceOverride=null) {
     if(!surface||opticalInstallations.has(surface)) return opticalSurfaces.get(surface);
-    const backdropSource=sourceOverride||backdropSource;
+    const backdropSource=sourceOverride||wallpaperSource;
     // Mark before inserting the canvas: the body observer also sees that insertion.
     // Failed WebGL setup must not trigger an endless retry/insertion loop.
     opticalInstallations.add(surface);
@@ -283,7 +283,7 @@
       const rect=surface.getBoundingClientRect();
       const layoutWidth=surface.offsetWidth, layoutHeight=surface.offsetHeight;
       if(layoutWidth<2||layoutHeight<2) return;
-      if(uploadedBackdropWidth!==backdropSource.width||uploadedBackdropHeight!==backdropSource.height) { if(!uploadBackdrop()) return; }
+      if(sourceOverride||uploadedBackdropWidth!==backdropSource.width||uploadedBackdropHeight!==backdropSource.height) { if(!uploadBackdrop()) return; }
       // Render at the window's full layout size, not its temporarily scaled animation size.
       // Keep one fixed pixel density during opening, dragging, and resting.
       const dpr=Math.min(window.devicePixelRatio||1,1.75);
@@ -356,7 +356,7 @@
   function refreshLockWallpaperSource() {
     const wallpaper=document.querySelector(".lock-screen-wallpaper");
     if(!wallpaper) return;
-    const imageMatch=getComputedStyle(wallpaper).backgroundImage.match(/url\\(["']?(.*?)["']?\\)/);
+    const imageMatch=getComputedStyle(wallpaper).backgroundImage.match(/url\(["']?(.*?)["']?\)/);
     const imageUrl=imageMatch?.[1]||"";
     if(imageUrl) {
       if(imageUrl!==lockWallpaperImageUrl) {
@@ -395,6 +395,7 @@
   ];
   lockGlassSelectors.forEach(selector=>{
     document.querySelectorAll(selector).forEach(surface=>{
+      surface.classList.add("comet-lock-glass");
       const draw=installOpticalGlass(surface,surface,lockWallpaperCanvas);
       if(draw) lockGlassDraws.push(draw);
     });
