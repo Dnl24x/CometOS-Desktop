@@ -233,7 +233,7 @@
 
   <section class="lock-screen" id="lockScreen" aria-label="CometOS lock screen" aria-hidden="true">
     <div class="lock-screen-wallpaper" aria-hidden="true"></div>
-    <header class="lock-screen-top">
+    <header class="lock-screen-top liquid-surface">
       <span class="lock-brand"><span class="comet-mark">✦</span> CometOS</span>
       <span id="lockTopDate"></span>
       <span class="lock-status"><span>◉</span> <span>⌁</span> <span>▰</span></span>
@@ -249,26 +249,26 @@
         <div class="lock-greeting" id="lockGreeting">Welcome back</div>
       </div>
       <div class="lock-widgets" id="lockWidgets">
-        <article class="lock-widget lock-weather"><span class="lock-widget-icon">☀</span><div><strong>18°</strong><small>Clear skies</small></div></article>
-        <article class="lock-widget"><span class="lock-widget-icon">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
+        <article class="lock-widget glass-panel liquid-surface lock-weather"><span class="lock-widget-icon">☀</span><div><strong>18°</strong><small>Clear skies</small></div></article>
+        <article class="lock-widget glass-panel liquid-surface"><span class="lock-widget-icon">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
         <article class="lock-widget"><span class="lock-widget-icon">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
       </div>
       <div class="lock-account-area">
-        <button class="lock-account" id="lockAccountButton" type="button" aria-label="Choose account">
+        <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Choose account">
           <span class="lock-avatar" id="lockAvatar">D</span><span><strong id="lockAccountName">Daniel</strong><small>CometOS account</small></span><span class="lock-account-chevron">⌄</span>
         </button>
         <div class="lock-account-menu" id="lockAccountMenu" hidden></div>
       </div>
       <section class="lock-notifications" id="lockNotifications">
         <div class="lock-notifications-heading">NOTIFICATIONS <button id="clearLockNotifications" type="button">Clear</button></div>
-        <article class="lock-notification"><span class="notification-app-icon">✦</span><div><strong>CometOS</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
+        <article class="lock-notification liquid-surface"><span class="notification-app-icon">✦</span><div><strong>CometOS</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
         <article class="lock-notification"><span class="notification-app-icon">▣</span><div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div></article>
       </section>
     </main>
     <footer class="lock-screen-footer">
-      <button id="lockQuickSettings" type="button" aria-label="Open lock-screen settings">⚙</button>
-      <button class="lock-unlock-button" id="lockUnlockButton" type="button">Click or press any key to unlock <span>↑</span></button>
-      <button id="lockPowerButton" type="button" aria-label="Power options">⏻</button>
+      <button class="liquid-surface" id="lockQuickSettings" type="button" aria-label="Open lock-screen settings">⚙</button>
+      <button class="lock-unlock-button liquid-surface" id="lockUnlockButton" type="button">Click or press any key to unlock <span>↑</span></button>
+      <button class="liquid-surface" id="lockPowerButton" type="button" aria-label="Power options">⏻</button>
     </footer>
     <div class="lock-pin-panel" id="lockPinPanel" hidden>
       <button class="lock-pin-back" id="lockPinBack" type="button">← Back</button>
@@ -327,7 +327,7 @@
         <label class="setting-row"><span><strong>Depth effect</strong><small>Layer the clock over your wallpaper</small></span><input id="lockDepthToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Show widgets</strong><small>Display your lock-screen widget cards</small></span><input id="lockWidgetsToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Show notifications</strong><small>Show stacked notification cards</small></span><input id="lockNotificationsToggle" type="checkbox" checked></label>
-        <label class="setting-row"><span><strong>Lock-screen wallpaper</strong><small>Choose the background mood</small></span><select id="lockWallpaperSelect"><option value="moonlit">Moonlit lake · Default</option><option value="midnight">Midnight</option><option value="aurora">Aurora</option><option value="blue">Blue glow</option></select></label>
+        <label class="setting-row"><span><strong>Lock-screen wallpaper</strong><small>Choose the background mood</small></span><select id="lockWallpaperSelect"><option value="comet">CometOS Aurora · Default</option><option value="moonlit">Moonlit lake</option><option value="midnight">Midnight</option><option value="aurora">Aurora</option><option value="blue">Blue glow</option></select></label>
         <label class="setting-row"><span><strong>Use your own photo</strong><small>Choose a picture for the lock screen only</small></span><input id="lockWallpaperUpload" type="file" accept="image/*"></label>
         <div class="lock-wallpaper-reset-row"><span>Custom wallpaper</span><button id="clearLockWallpaper" type="button">Restore default</button></div>
         <label class="setting-row"><span><strong>Lock-screen greeting</strong><small>Personalise the welcome message</small></span><input id="lockGreetingInput" type="text" maxlength="32" value="Welcome back"></label>
