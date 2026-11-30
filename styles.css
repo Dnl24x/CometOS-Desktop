@@ -2072,3 +2072,130 @@ body.credits-open { overflow: hidden; }
 .desktop-icon:nth-child(2) { top: 118px; right: 20px; }
 .desktop-icon:active,
 .desktop-icon.desktop-icon-dragging { cursor: grabbing; }
+
+/* CometOS lock screen — based on Daniel's notebook layout. */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(69,155,255,.72), transparent 43%),
+    radial-gradient(ellipse at 82% 78%, rgba(100,83,220,.48), transparent 48%),
+    linear-gradient(145deg,#0a2b65 0%,#1252a0 48%,#091b48 100%);
+  transition: opacity .42s ease, visibility .42s ease;
+  isolation: isolate;
+}
+.lock-screen.is-visible { opacity:1; visibility:visible; pointer-events:auto; }
+.lock-screen-wallpaper {
+  position:absolute; inset:0; z-index:-2;
+  background:
+    radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.12),transparent 38%),
+    linear-gradient(120deg,transparent 20%,rgba(255,255,255,.045) 48%,transparent 72%);
+}
+.lock-screen::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,12,34,.2),transparent 34%,rgba(3,10,28,.3));
+}
+.lock-screen-top {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  gap:20px; padding:24px clamp(22px,4vw,64px); color:rgba(255,255,255,.86);
+  font-size:13px; letter-spacing:.02em;
+}
+.lock-brand {display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.08em}
+.lock-brand .comet-mark {font-size:21px}
+.lock-status {justify-self:end;display:flex;gap:12px;font-size:16px}
+.lock-main {
+  width:min(100%,1040px); margin:auto; padding:30px 28px 48px;
+  display:flex; flex-direction:column; align-items:center; gap:26px;
+}
+.lock-clock-block {text-align:center; position:relative; padding:8px 24px 0}
+.lock-date {font-size:clamp(15px,2vw,20px);font-weight:600;letter-spacing:.045em;color:rgba(255,255,255,.88)}
+.lock-time {
+  font-family:Manrope,"DM Sans",sans-serif;
+  font-size:clamp(84px,15vw,164px);line-height:.98;font-weight:500;
+  letter-spacing:-.085em;text-shadow:0 12px 42px rgba(0,0,0,.22);
+  font-variant-numeric:tabular-nums;
+}
+.lock-greeting {font-size:clamp(17px,2vw,23px);font-weight:600;letter-spacing:.015em;margin-top:14px}
+.lock-depth-off .lock-time {text-shadow:none}
+.lock-widgets {display:flex;justify-content:center;flex-wrap:wrap;gap:12px;width:min(100%,760px)}
+.lock-widget {
+  min-width:175px;min-height:82px;padding:14px 18px;display:flex;align-items:center;gap:13px;
+  border:1px solid rgba(255,255,255,.22);border-radius:20px;
+  background:rgba(255,255,255,.12);backdrop-filter:blur(22px) saturate(145%);
+  box-shadow:0 12px 30px rgba(0,0,0,.10),inset 0 1px rgba(255,255,255,.2);
+}
+.lock-widget-icon {font-size:26px;color:#fff}
+.lock-widget strong,.lock-widget small {display:block}
+.lock-widget strong {font-size:17px}
+.lock-widget small {font-size:12px;color:rgba(255,255,255,.72);margin-top:3px}
+.lock-account-area {position:relative}
+.lock-account {
+  display:flex;align-items:center;gap:12px;padding:9px 17px 9px 9px;
+  border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#fff;
+  background:rgba(255,255,255,.12);backdrop-filter:blur(20px);text-align:left;cursor:pointer;
+}
+.lock-avatar {width:43px;height:43px;border-radius:50%;display:grid;place-items:center;
+  font-size:19px;font-weight:700;background:linear-gradient(145deg,#dceeff,#7caee7);color:#18365f}
+.lock-account strong,.lock-account small {display:block}
+.lock-account strong {font-size:14px}.lock-account small {font-size:11px;color:rgba(255,255,255,.7);margin-top:2px}
+.lock-account-chevron {margin-left:14px}
+.lock-account-menu {position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  min-width:180px;padding:7px;border:1px solid rgba(255,255,255,.2);border-radius:14px;
+  background:rgba(13,30,59,.88);backdrop-filter:blur(20px);z-index:3}
+.lock-account-menu button {display:block;width:100%;padding:10px;border:0;border-radius:9px;background:transparent;color:white;text-align:left;cursor:pointer}
+.lock-account-menu button:hover {background:rgba(255,255,255,.12)}
+.lock-notifications {width:min(100%,540px);display:flex;flex-direction:column;gap:9px}
+.lock-notifications-heading {display:flex;justify-content:space-between;align-items:center;
+  font-size:10px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.7);padding:0 5px}
+.lock-notifications-heading button {border:0;background:transparent;color:rgba(255,255,255,.8);cursor:pointer;font-size:11px}
+.lock-notification {display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid rgba(255,255,255,.17);
+  border-radius:16px;background:rgba(255,255,255,.13);backdrop-filter:blur(22px)}
+.notification-app-icon {width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.2)}
+.lock-notification strong {font-size:12px}.lock-notification p {margin:3px 0;font-size:13px;color:rgba(255,255,255,.9)}
+.lock-notification small {font-size:10px;color:rgba(255,255,255,.62)}
+.lock-empty-notifications {text-align:center;color:rgba(255,255,255,.7);font-size:13px}
+.lock-screen-footer {display:flex;align-items:center;justify-content:space-between;padding:18px clamp(22px,4vw,64px) 25px}
+.lock-screen-footer button {border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:white;border-radius:999px;cursor:pointer}
+#lockQuickSettings,#lockPowerButton {width:42px;height:42px;font-size:18px}
+.lock-unlock-button {padding:12px 20px;font-size:13px;backdrop-filter:blur(14px)}
+.lock-unlock-button span {margin-left:12px;font-size:17px}
+.lock-quick-bar {position:absolute;left:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.lock-quick-bar button {display:flex;align-items:center;gap:9px;padding:11px 13px;border:1px solid rgba(255,255,255,.2);
+  border-radius:14px;background:rgba(255,255,255,.12);color:white;cursor:pointer;backdrop-filter:blur(18px)}
+.lock-quick-bar button span {font-size:11px}.lock-quick-bar button.is-active {background:rgba(74,195,145,.32)}
+.lock-pin-panel {position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:13px;background:rgba(5,16,39,.72);backdrop-filter:blur(28px)}
+.lock-pin-panel[hidden] {display:none}
+.lock-pin-back {position:absolute;top:28px;left:30px;border:0;background:transparent;color:white;font-size:14px;cursor:pointer}
+.lock-pin-avatar {width:74px;height:74px;font-size:30px}
+.lock-pin-panel h2 {margin:0;font-size:22px}.lock-pin-panel p {margin:0;color:rgba(255,255,255,.72);font-size:13px}
+#lockPinEntry {width:220px;padding:13px 16px;border:1px solid rgba(255,255,255,.35);border-radius:13px;
+  background:rgba(255,255,255,.12);color:white;text-align:center;font-size:20px;letter-spacing:.3em;outline:none}
+#lockPinEntry::placeholder {color:rgba(255,255,255,.6);letter-spacing:.1em}
+#lockPinSubmit {padding:11px 28px;border:0;border-radius:999px;background:#fff;color:#17345d;font-weight:700;cursor:pointer}
+#lockPinError {min-height:16px;color:#ffd3d3;font-size:12px}
+.lock-settings-group {margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+.lock-pin-settings {padding:16px 0 5px}
+.lock-pin-settings > div:first-child strong,.lock-pin-settings > div:first-child small {display:block}
+.lock-pin-settings > div:first-child small {font-size:11px;color:var(--muted,#aab5c5);margin-top:4px}
+.lock-pin-actions {display:flex;gap:7px;margin:12px 0;flex-wrap:wrap}
+.lock-pin-actions input {min-width:130px;flex:1;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:inherit}
+.lock-pin-actions button {padding:9px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:inherit;cursor:pointer}
+.settings-modal {max-height:min(86vh,820px);overflow:auto}
+.lock-settings-group .setting-row input[type="text"] {max-width:190px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit}
+@media(max-width:700px) {
+  .lock-screen-top {padding:16px;grid-template-columns:1fr auto}.lock-screen-top > span:nth-child(2) {display:none}
+  .lock-main {padding:18px 16px 30px;gap:18px}.lock-time {font-size:clamp(78px,20vw,130px)}
+  .lock-widgets {gap:8px}.lock-widget {min-width:calc(50% - 8px);flex:1;padding:11px}
+  .lock-quick-bar {position:static;transform:none;flex-direction:row;justify-content:center;padding:0 10px}
+  .lock-quick-bar button {padding:8px 10px}.lock-screen-footer {padding:12px 16px 18px}
+}
+
