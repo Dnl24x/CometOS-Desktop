@@ -12,6 +12,7 @@
   if (!gl) {
     console.warn("Desktop: WebGL 2 unavailable. Using fallback wallpaper.");
     const ctx = canvas.getContext("2d");
+    let fallbackWallpaperPhoto = null;
     const paintFallback = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       canvas.width = Math.round(innerWidth * dpr);
@@ -23,6 +24,23 @@
       gradient.addColorStop(1, "#bcbcbc");
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, innerWidth, innerHeight);
+      if (fallbackWallpaperPhoto) {
+        const scale = Math.max(innerWidth / fallbackWallpaperPhoto.width, innerHeight / fallbackWallpaperPhoto.height);
+        const width = fallbackWallpaperPhoto.width * scale;
+        const height = fallbackWallpaperPhoto.height * scale;
+        ctx.drawImage(fallbackWallpaperPhoto, (innerWidth - width) / 2, (innerHeight - height) / 2, width, height);
+      }
+    };
+    window.setDesktopWallpaperImage = source => {
+      if (!source) {
+        fallbackWallpaperPhoto = null;
+        paintFallback();
+        return;
+      }
+      const image = new Image();
+      image.onload = () => { fallbackWallpaperPhoto = image; paintFallback(); };
+      image.onerror = () => console.warn("Desktop: custom wallpaper photo could not be loaded.");
+      image.src = source;
     };
     paintFallback();
     window.addEventListener("resize", paintFallback);
@@ -43,6 +61,9 @@
     out vec4 outColor;
     uniform vec2 resolution;
     uniform int midnight;
+    uniform sampler2D wallpaperPhoto;
+    uniform int photoEnabled;
+    uniform vec2 photoResolution;
 
     float waveField(vec2 p) {
       float a = sin(p.x * 9.0 + sin(p.y * 4.0) * 1.8);
@@ -52,6 +73,17 @@
     }
 
     vec3 wallpaper(vec2 p) {
+      if (photoEnabled == 1) {
+        float screenAspect = resolution.x / resolution.y;
+        float photoAspect = photoResolution.x / photoResolution.y;
+        vec2 photoUv = p;
+        if (screenAspect > photoAspect) {
+          photoUv.y = (p.y - .5) * (photoAspect / screenAspect) + .5;
+        } else {
+          photoUv.x = (p.x - .5) * (screenAspect / photoAspect) + .5;
+        }
+        return texture(wallpaperPhoto, clamp(photoUv, 0.0, 1.0)).rgb;
+      }
       float wave = waveField(p);
       float bands = smoothstep(-.18, .22, wave);
       float glowA = exp(-distance(p, vec2(.20,.78)) * 3.2);
@@ -108,8 +140,45 @@
   gl.useProgram(program);
   const uniforms = {
     resolution: gl.getUniformLocation(program, "resolution"),
-    midnight: gl.getUniformLocation(program, "midnight")
+    midnight: gl.getUniformLocation(program, "midnight"),
+    wallpaperPhoto: gl.getUniformLocation(program, "wallpaperPhoto"),
+    photoEnabled: gl.getUniformLocation(program, "photoEnabled"),
+    photoResolution: gl.getUniformLocation(program, "photoResolution")
   };
+
+  const wallpaperPhotoTexture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, wallpaperPhotoTexture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  let wallpaperPhotoEnabled = 0;
+  let wallpaperPhotoWidth = canvas.width || 1;
+  let wallpaperPhotoHeight = canvas.height || 1;
+
+  function setDesktopWallpaperImage(source) {
+    if (!source) {
+      wallpaperPhotoEnabled = 0;
+      resizeAndDraw();
+      return;
+    }
+    const image = new Image();
+    image.onload = () => {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, wallpaperPhotoTexture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      wallpaperPhotoWidth = image.naturalWidth || image.width;
+      wallpaperPhotoHeight = image.naturalHeight || image.height;
+      wallpaperPhotoEnabled = 1;
+      resizeAndDraw();
+    };
+    image.onerror = () => console.warn("Desktop: custom wallpaper photo could not be loaded.");
+    image.src = source;
+  }
+  window.setDesktopWallpaperImage = setDesktopWallpaperImage;
 
   let midnight = 0;
 
@@ -917,6 +986,11 @@
       gl.viewport(0, 0, width, height);
     }
     gl.useProgram(program);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, wallpaperPhotoTexture);
+    gl.uniform1i(uniforms.wallpaperPhoto, 0);
+    gl.uniform1i(uniforms.photoEnabled, wallpaperPhotoEnabled);
+    gl.uniform2f(uniforms.photoResolution, wallpaperPhotoWidth, wallpaperPhotoHeight);
     gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
     gl.uniform1i(uniforms.midnight, midnight);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
