@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="liquid-glass.css?v=20261130-2">
   <link rel="stylesheet" href="welcome.css?v=20261130-2">
   <script src="glass.js?v=20261130-1" defer></script>
-  <script src="app.js?v=20261130-8" defer></script>
-  <script src="welcome.js?v=20261130-5" defer></script>
+  <script src="app.js?v=20261130-9" defer></script>
+  <script src="welcome.js?v=20261130-6" defer></script>
 </head>
 <body>
   <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
@@ -310,6 +310,7 @@
 
       <div class="lock-settings-group">
         <span class="eyebrow">LOCK SCREEN</span>
+        <label class="setting-row"><span><strong>Show lock screen at startup</strong><small>Open the lock screen before the desktop</small></span><input id="startupLockToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Depth effect</strong><small>Layer the clock over your wallpaper</small></span><input id="lockDepthToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Show widgets</strong><small>Display your lock-screen widget cards</small></span><input id="lockWidgetsToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Show notifications</strong><small>Show stacked notification cards</small></span><input id="lockNotificationsToggle" type="checkbox" checked></label>
