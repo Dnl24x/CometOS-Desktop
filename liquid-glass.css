@@ -1223,3 +1223,94 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   -webkit-backdrop-filter: blur(4px) saturate(125%) !important;
   backdrop-filter: blur(4px) saturate(125%) !important;
 }
+
+
+/* CometOS system menu: explicit, independent hit targets and dropdown layer. */
+.topbar,
+.topbar .top-cluster,
+#brandButton {
+  pointer-events: auto !important;
+}
+.topbar {
+  z-index: 10040 !important;
+}
+#brandButton {
+  position: relative !important;
+  z-index: 10042 !important;
+  cursor: pointer !important;
+  touch-action: manipulation;
+}
+#cometSystemMenu.comet-system-menu {
+  position: fixed !important;
+  top: 76px !important;
+  left: 22px !important;
+  z-index: 10060 !important;
+  width: 246px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid rgba(230,242,255,.24);
+  border-radius: 19px;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  transform-origin: top left;
+  pointer-events: auto !important;
+  background: rgba(17,35,62,.82);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 22px 60px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.16);
+}
+#cometSystemMenu[hidden] {
+  display: none !important;
+}
+#cometSystemMenu .system-menu-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 11px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  margin-bottom: 3px;
+}
+#cometSystemMenu .system-menu-heading strong {
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+}
+#cometSystemMenu .system-menu-heading small {
+  color: rgba(235,244,255,.58);
+  font-size: 10px;
+}
+#cometSystemMenu > button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 39px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 11px;
+  color: rgba(255,255,255,.94);
+  background: transparent;
+  font: 600 12px/1.2 "DM Sans", sans-serif;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
+#cometSystemMenu > button:hover,
+#cometSystemMenu > button:focus-visible {
+  outline: none;
+  background: rgba(255,255,255,.14);
+}
+#cometSystemMenu > button .menu-chevron {
+  margin-left: auto;
+  opacity: .65;
+}
+#cometSystemMenu > button.shutdown-option {
+  color: #ffaaaa;
+  border-top: 1px solid rgba(255,255,255,.1);
+  border-radius: 0 0 11px 11px;
+  margin-top: 3px;
+  padding-top: 5px;
+}
