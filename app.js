@@ -322,6 +322,8 @@ desktopIcons.forEach((icon, index) => {
   // Use pointer-based dragging instead of HTML drag-and-drop. This works
   // reliably on button icons and doesn't depend on the browser drag payload.
   icon.draggable = false;
+  icon.querySelectorAll("*").forEach(child => { if ("draggable" in child) child.draggable = false; });
+  icon.addEventListener("dragstart", event => { event.preventDefault(); }, true);
   let pointerStart = null;
   let moved = false;
 
