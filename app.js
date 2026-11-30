@@ -457,7 +457,7 @@ $("#recycleBin").addEventListener("dragover", event => {
 $("#recycleBin").addEventListener("drop", event => {
   event.preventDefault();
   const id = event.dataTransfer.getData("cometos-widget-id");
-  const card = $(".placed-widget", placedWidgets).find(item => item.dataset.id === id);
+  const card = $$(".placed-widget", placedWidgets).find(item => item.dataset.id === id);
   if (card) recycleWidget(card);
 });
 
