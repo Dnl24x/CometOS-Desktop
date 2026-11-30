@@ -2199,3 +2199,5 @@ body.credits-open { overflow: hidden; }
   .lock-quick-bar button {padding:8px 10px}.lock-screen-footer {padding:12px 16px 18px}
 }
 
+
+.lock-widgets[hidden], .lock-notifications[hidden], .lock-account-menu[hidden] { display:none !important; }
