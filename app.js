@@ -1238,11 +1238,13 @@ function readLockPrefs() {
   catch { return {}; }
 }
 function saveLockPrefs() {
+  const previous = readLockPrefs();
   const prefs = {
     depth: $("#lockDepthToggle").checked,
     widgets: $("#lockWidgetsToggle").checked,
     notifications: $("#lockNotificationsToggle").checked,
     wallpaper: $("#lockWallpaperSelect").value,
+    backgroundImage: previous.backgroundImage || "",
     greeting: $("#lockGreetingInput").value.trim() || "Welcome back"
   };
   localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
@@ -1250,9 +1252,11 @@ function saveLockPrefs() {
 }
 function applyLockPrefs(prefs = readLockPrefs()) {
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
-  lockScreen.classList.toggle("lock-wallpaper-midnight", prefs.wallpaper === "midnight");
-  lockScreen.classList.toggle("lock-wallpaper-aurora", prefs.wallpaper === "aurora");
-  lockScreen.classList.toggle("lock-wallpaper-blue", !["midnight", "aurora"].includes(prefs.wallpaper));
+  ["moonlit", "midnight", "aurora", "blue"].forEach(name => lockScreen.classList.toggle("lock-wallpaper-" + name, (prefs.wallpaper || "moonlit") === name));
+  const wallpaper = $(".lock-screen-wallpaper");
+  wallpaper.style.backgroundImage = prefs.backgroundImage
+    ? "linear-gradient(rgba(3,12,34,.22),rgba(3,10,28,.34)),url('" + prefs.backgroundImage + "')"
+    : "";
   $("#lockWidgets").hidden = prefs.widgets === false;
   $("#lockNotifications").hidden = prefs.notifications === false;
   $("#lockGreeting").textContent = prefs.greeting || "Welcome back";
@@ -1279,7 +1283,7 @@ function refreshLockPinStatus() {
   lockPinEntry.setAttribute("aria-label", `Enter ${label}`);
 }
 function openLockScreen() {
-  closeSystemMenu();
+  closeCometMenu();
   lockScreen.classList.add("is-visible");
   lockScreen.setAttribute("aria-hidden", "false");
   lockPinPanel.hidden = true;
@@ -1459,8 +1463,46 @@ $("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
 $("#lockWidgetsToggle").checked = initialLockPrefs.widgets !== false;
 $("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false;
 $("#lockGreetingInput").value = initialLockPrefs.greeting || "Welcome back";
-$("#lockWallpaperSelect").value = ["midnight","aurora"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "blue";
+$("#lockWallpaperSelect").value = ["moonlit","midnight","aurora","blue"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "moonlit";
 applyLockPrefs(initialLockPrefs);
+
+// Custom lock-screen wallpaper: resize before saving so browser storage stays small.
+$("#lockWallpaperUpload").addEventListener("change", event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showToast("Choose an image file.");
+    event.target.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1, 1600 / image.width, 1000 / image.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      const prefs = readLockPrefs();
+      prefs.backgroundImage = canvas.toDataURL("image/jpeg", .82);
+      localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+      applyLockPrefs(prefs);
+      showToast("Lock-screen wallpaper updated.");
+    };
+    image.onerror = () => showToast("That image could not be opened.");
+    image.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+$("#clearLockWallpaper").addEventListener("click", () => {
+  const prefs = readLockPrefs();
+  prefs.backgroundImage = "";
+  localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+  applyLockPrefs(prefs);
+  $("#lockWallpaperUpload").value = "";
+  showToast("Default lock-screen wallpaper restored.");
+});
 $("#saveLockPin").addEventListener("click", () => {
   const code = $("#lockPinInput").value;
   const type = $("#lockCredentialType").value;
