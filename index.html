@@ -244,7 +244,7 @@
         <button class="lock-account" id="lockAccountButton" type="button" aria-label="Choose account">
           <span class="lock-avatar" id="lockAvatar">D</span><span><strong id="lockAccountName">Daniel</strong><small>CometOS account</small></span><span class="lock-account-chevron">⌄</span>
         </button>
-        <div class="lock-account-menu" id="lockAccountMenu" hidden><button type="button" data-account="Daniel">Daniel</button><button type="button" data-account="Guest">Guest</button></div>
+        <div class="lock-account-menu" id="lockAccountMenu" hidden></div>
       </div>
       <section class="lock-notifications" id="lockNotifications">
         <div class="lock-notifications-heading">NOTIFICATIONS <button id="clearLockNotifications" type="button">Clear</button></div>
@@ -260,8 +260,8 @@
     <div class="lock-pin-panel" id="lockPinPanel" hidden>
       <button class="lock-pin-back" id="lockPinBack" type="button">← Back</button>
       <span class="lock-avatar lock-pin-avatar" id="lockPinAvatar">D</span>
-      <h2 id="lockPinName">Daniel</h2><p>Enter your PIN to unlock</p>
-      <input id="lockPinEntry" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" aria-label="Enter PIN">
+      <h2 id="lockPinName">Daniel</h2><p id="lockCredentialPrompt">Enter your PIN to unlock</p>
+      <input id="lockPinEntry" type="password" inputmode="numeric" maxlength="32" autocomplete="current-password" placeholder="••••" aria-label="Enter PIN">
       <button id="lockPinSubmit" type="button">Unlock</button>
       <small id="lockPinError" role="status"></small>
     </div>
@@ -313,7 +313,13 @@
         <label class="setting-row"><span><strong>Depth effect</strong><small>Layer the clock over your wallpaper</small></span><input id="lockDepthToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Show widgets</strong><small>Display your lock-screen widget cards</small></span><input id="lockWidgetsToggle" type="checkbox" checked></label>
         <label class="setting-row"><span><strong>Show notifications</strong><small>Show stacked notification cards</small></span><input id="lockNotificationsToggle" type="checkbox" checked></label>
+        <label class="setting-row"><span><strong>Lock-screen wallpaper</strong><small>Choose the background mood</small></span><select id="lockWallpaperSelect"><option value="blue">Blue glow</option><option value="midnight">Midnight</option><option value="aurora">Aurora</option></select></label>
         <label class="setting-row"><span><strong>Lock-screen greeting</strong><small>Personalise the welcome message</small></span><input id="lockGreetingInput" type="text" maxlength="32" value="Welcome back"></label>
+        <div class="lock-account-settings">
+          <div><strong>Accounts</strong><small id="lockAccountStatus">Manage up to 20 lock-screen accounts</small></div>
+          <div class="lock-account-add"><input id="lockAccountInput" type="text" maxlength="24" placeholder="New account name" aria-label="New account name"><button id="addLockAccount" type="button">Add account</button></div>
+          <div id="lockAccountList" class="lock-account-list"></div>
+        </div>
         <div class="lock-pin-settings">
           <div><strong>Unlock PIN</strong><small id="lockPinStatus">No PIN is set · swipe or click to unlock</small></div>
           <div class="lock-pin-actions"><select id="lockCredentialType" aria-label="Unlock method"><option value="pin">PIN</option><option value="password">Password</option></select><input id="lockPinInput" type="password" maxlength="32" placeholder="New 4–8 digit PIN" aria-label="New unlock code"><button id="saveLockPin" type="button">Set</button><button id="removeLockPin" type="button">Remove</button></div>
