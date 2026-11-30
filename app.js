@@ -950,7 +950,10 @@ function closeSystemMenu() {
   }, 220);
 }
 
-brandButton.addEventListener("click", event => {
+document.addEventListener("click", event => {
+  const brandTrigger = event.target.closest("#brandButton");
+  if (!brandTrigger) return;
+  event.preventDefault();
   event.stopPropagation();
 
   if (systemMenu) {
@@ -968,6 +971,7 @@ brandButton.addEventListener("click", event => {
       <small>System menu</small>
     </div>
     <button data-action="settings">⚙ Settings</button>
+    <button data-action="lock-screen">◉ Lock Screen</button>
     <button data-action="credits">✦ Credits <span class="menu-chevron" aria-hidden="true">↗</span></button>
     <button data-action="sleep">☾ Sleep</button>
     <button data-action="restart">↻ Restart</button>
@@ -984,6 +988,11 @@ brandButton.addEventListener("click", event => {
 
     if (action === "settings") {
       $("#openSettings").click();
+    }
+
+    if (action === "lock-screen") {
+      openLockScreen();
+      return;
     }
 
     if (action === "credits") {
@@ -1499,6 +1508,24 @@ $("#removeLockPin").addEventListener("click", () => {
   showToast("Lock-screen PIN removed.");
 });
 refreshLockPinStatus();
+
+// Keep the startup lock-screen choice available after the setup guide.
+const startupLockToggle = $("#startupLockToggle");
+let savedSetup = {};
+try { savedSetup = JSON.parse(localStorage.getItem("cometos.setup.v1") || "{}") || {}; } catch {}
+startupLockToggle.checked = savedSetup.lockScreen !== false;
+startupLockToggle.addEventListener("change", () => {
+  let currentSetup = {};
+  try { currentSetup = JSON.parse(localStorage.getItem("cometos.setup.v1") || "{}") || {}; } catch {}
+  currentSetup.lockScreen = startupLockToggle.checked;
+  try {
+    localStorage.setItem("cometos.setup.v1", JSON.stringify(currentSetup));
+    showToast(startupLockToggle.checked ? "Lock screen will appear at startup." : "Startup lock screen disabled.");
+  } catch {
+    startupLockToggle.checked = !startupLockToggle.checked;
+    showToast("Could not save the startup preference.");
+  }
+});
 
 
 document.addEventListener("keydown", event => {
