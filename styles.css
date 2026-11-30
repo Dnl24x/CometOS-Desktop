@@ -2047,3 +2047,22 @@ body.credits-open { overflow: hidden; }
     max-width: 110px;
   }
 }
+
+
+/* Freely movable desktop shortcuts */
+.desktop-icons {
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.desktop-icon {
+  position: absolute;
+  right: auto;
+  pointer-events: auto;
+  cursor: grab;
+  -webkit-user-drag: element;
+}
+.desktop-icon:nth-child(1) { top: 20px; right: 20px; }
+.desktop-icon:nth-child(2) { top: 118px; right: 20px; }
+.desktop-icon:active,
+.desktop-icon.desktop-icon-dragging { cursor: grabbing; }

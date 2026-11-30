@@ -261,6 +261,22 @@ workspace.addEventListener("dragover", event => {
 workspace.addEventListener("drop", event => {
   event.preventDefault();
 
+  // Desktop shortcuts can be dropped anywhere on the wallpaper.
+  const desktopIconId = event.dataTransfer.getData("cometos-desktop-icon");
+  if (desktopIconId) {
+    const icon = desktopIcons.find(item => item.dataset.desktopIcon === desktopIconId);
+    if (icon) {
+      const bounds = workspace.getBoundingClientRect();
+      const x = Math.max(8, Math.min(event.clientX - bounds.left - icon.offsetWidth / 2, bounds.width - icon.offsetWidth - 8));
+      const y = Math.max(8, Math.min(event.clientY - bounds.top - icon.offsetHeight / 2, bounds.height - icon.offsetHeight - 8));
+      icon.style.left = `${x}px`;
+      icon.style.top = `${y}px`;
+      icon.style.right = "auto";
+      saveDesktopIcons();
+    }
+    return;
+  }
+
   const { x, y } = getDropPosition(event);
 
   // Moving an existing widget
@@ -287,6 +303,42 @@ workspace.addEventListener("drop", event => {
     showToast(`${widgetInfo[kind].title} added.`);
   }
 });
+
+
+// Desktop shortcuts: freely movable and remembered independently of widgets.
+const desktopIconStorageKey = "cometos.desktop-icons.v1";
+const desktopIcons = $(".desktop-icon", workspace);
+function saveDesktopIcons() {
+  const positions = desktopIcons.map(icon => ({
+    id: icon.dataset.desktopIcon,
+    x: parseFloat(icon.style.left),
+    y: parseFloat(icon.style.top)
+  })).filter(item => Number.isFinite(item.x) && Number.isFinite(item.y));
+  try { localStorage.setItem(desktopIconStorageKey, JSON.stringify(positions)); }
+  catch (error) { console.warn("CometOS could not save desktop icon positions.", error); }
+}
+desktopIcons.forEach((icon, index) => {
+  icon.dataset.desktopIcon = icon.dataset.open || icon.id || `desktop-icon-${index}`;
+  icon.draggable = true;
+  icon.addEventListener("dragstart", event => {
+    event.dataTransfer.setData("cometos-desktop-icon", icon.dataset.desktopIcon);
+    event.dataTransfer.effectAllowed = "move";
+    icon.classList.add("desktop-icon-dragging");
+  });
+  icon.addEventListener("dragend", () => icon.classList.remove("desktop-icon-dragging"));
+});
+try {
+  const savedPositions = JSON.parse(localStorage.getItem(desktopIconStorageKey) || "[]");
+  savedPositions.forEach(item => {
+    const icon = desktopIcons.find(candidate => candidate.dataset.desktopIcon === item.id);
+    if (!icon || !Number.isFinite(item.x) || !Number.isFinite(item.y)) return;
+    icon.style.left = `${item.x}px`;
+    icon.style.top = `${item.y}px`;
+    icon.style.right = "auto";
+  });
+} catch {
+  localStorage.removeItem(desktopIconStorageKey);
+}
 
 // Recycling Bin: deleted widgets are recoverable until permanently cleared.
 const trashStorageKey = "cometos.recycle-bin.v1";
