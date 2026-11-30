@@ -950,81 +950,83 @@ function closeSystemMenu() {
   }, 220);
 }
 
-document.addEventListener("click", event => {
-  const brandTrigger = event.target.closest("#brandButton");
-  if (!brandTrigger) return;
-  event.preventDefault();
-  event.stopPropagation();
-
+function toggleCometSystemMenu() {
   if (systemMenu) {
     closeSystemMenu();
     return;
   }
-
+  if (systemMenuClosing) return;
   playUISound("open");
-  systemMenu = document.createElement("div");
-  systemMenu.className = "comet-system-menu glass-panel";
-
-  systemMenu.innerHTML = `
+  const menu = document.createElement("div");
+  menu.className = "comet-system-menu glass-panel";
+  menu.setAttribute("role", "menu");
+  menu.innerHTML = `
     <div class="system-menu-heading">
       <strong>CometOS</strong>
       <small>System menu</small>
     </div>
-    <button data-action="settings">⚙ Settings</button>
-    <button data-action="lock-screen">◉ Lock Screen</button>
-    <button data-action="credits">✦ Credits <span class="menu-chevron" aria-hidden="true">↗</span></button>
-    <button data-action="sleep">☾ Sleep</button>
-    <button data-action="restart">↻ Restart</button>
-    <button data-action="shutdown" class="shutdown-option">⏻ Shut down</button>
+    <button type="button" role="menuitem" data-action="settings">⚙ Settings</button>
+    <button type="button" role="menuitem" data-action="lock-screen">◉ Lock Screen</button>
+    <button type="button" role="menuitem" data-action="credits">✦ Credits <span class="menu-chevron" aria-hidden="true">↗</span></button>
+    <button type="button" role="menuitem" data-action="sleep">☾ Sleep</button>
+    <button type="button" role="menuitem" data-action="restart">↻ Restart</button>
+    <button type="button" role="menuitem" data-action="shutdown" class="shutdown-option">⏻ Shut down</button>
   `;
-
-
-
-  document.body.appendChild(systemMenu);
-
-  systemMenu.addEventListener("click", event => {
+  document.body.appendChild(menu);
+  systemMenu = menu;
+  menu.addEventListener("click", event => {
     const action = event.target.closest("[data-action]")?.dataset.action;
     if (!action) return;
-
     if (action === "settings") {
+      closeSystemMenu();
       $("#openSettings").click();
+      return;
     }
-
     if (action === "lock-screen") {
       openLockScreen();
       return;
     }
-
     if (action === "credits") {
       closeSystemMenu();
       openCreditsPage();
       return;
     }
-
     if (action === "sleep") {
+      closeSystemMenu();
       showToast("CometOS is going to sleep...");
       openLockScreen();
+      return;
     }
-
     if (action === "restart") {
+      closeSystemMenu();
       showToast("Restarting CometOS...");
       setTimeout(() => location.reload(), 1000);
+      return;
     }
-
     if (action === "shutdown") {
+      closeSystemMenu();
       showToast("CometOS has shut down.");
       document.body.classList.add("shutdown-screen");
     }
-
-    closeSystemMenu();
   });
-});
+}
 
-document.addEventListener("click", event => {
-  if (event.target.closest("#brandButton")) return;
-  if (systemMenu && !systemMenu.contains(event.target)) closeSystemMenu();
+brandButton.addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  toggleCometSystemMenu();
 });
-
+brandButton.addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    toggleCometSystemMenu();
+  }
+});
+document.addEventListener("pointerdown", event => {
+  if (!systemMenu) return;
+  if (brandButton.contains(event.target) || systemMenu.contains(event.target)) return;
+  closeSystemMenu();
+});
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeCreditsPage();
