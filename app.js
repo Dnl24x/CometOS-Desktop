@@ -1252,11 +1252,20 @@ function saveLockPrefs() {
 }
 function applyLockPrefs(prefs = readLockPrefs()) {
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
-  ["comet", "moonlit", "midnight", "aurora", "blue"].forEach(name => lockScreen.classList.toggle("lock-wallpaper-" + name, (prefs.wallpaper || "comet") === name));
+  ["desktop", "comet", "moonlit", "midnight", "aurora", "blue"].forEach(name => lockScreen.classList.toggle("lock-wallpaper-" + name, (prefs.wallpaper || "desktop") === name));
   const wallpaper = $(".lock-screen-wallpaper");
+  let desktopWallpaper = "";
+  if (!prefs.backgroundImage && (prefs.wallpaper || "desktop") === "desktop") {
+    const desktopCanvas = document.getElementById("wallpaperCanvas");
+    try { if (desktopCanvas) desktopWallpaper = desktopCanvas.toDataURL("image/png"); } catch {}
+  }
   wallpaper.style.backgroundImage = prefs.backgroundImage
-    ? "linear-gradient(rgba(3,12,34,.22),rgba(3,10,28,.34)),url('" + prefs.backgroundImage + "')"
-    : "";
+    ? "linear-gradient(rgba(3,12,34,.18),rgba(3,10,28,.26)),url('" + prefs.backgroundImage + "')"
+    : desktopWallpaper
+      ? "linear-gradient(rgba(3,12,34,.08),rgba(3,10,28,.16)),url('" + desktopWallpaper + "')"
+      : "";
+  wallpaper.style.backgroundSize = "cover";
+  wallpaper.style.backgroundPosition = "center";
   $("#lockWidgets").hidden = prefs.widgets === false;
   $("#lockNotifications").hidden = prefs.notifications === false;
   $("#lockGreeting").textContent = prefs.greeting || "Welcome back";
@@ -1337,10 +1346,76 @@ lockScreen.addEventListener("keydown", event => {
     if (lockPinPanel.hidden) requestUnlock();
   }
 });
+function syncLockCustomizePanel() {
+  const prefs = readLockPrefs();
+  $("#lockScreenWidgetsToggle").checked = prefs.widgets !== false;
+  $("#lockScreenNotificationsToggle").checked = prefs.notifications !== false;
+  $("#lockScreenDepthToggle").checked = prefs.depth !== false;
+  $("#lockScreenGreetingInput").value = prefs.greeting || "Welcome back";
+  $("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (prefs.wallpaper || "desktop")));
+}
+function saveLockCustomizePanel() {
+  const prefs = readLockPrefs();
+  prefs.widgets = $("#lockScreenWidgetsToggle").checked;
+  prefs.notifications = $("#lockScreenNotificationsToggle").checked;
+  prefs.depth = $("#lockScreenDepthToggle").checked;
+  prefs.greeting = $("#lockScreenGreetingInput").value.trim() || "Welcome back";
+  localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+  applyLockPrefs(prefs);
+  $("#lockWidgetsToggle").checked = prefs.widgets;
+  $("#lockNotificationsToggle").checked = prefs.notifications;
+  $("#lockDepthToggle").checked = prefs.depth;
+  $("#lockGreetingInput").value = prefs.greeting;
+}
+function closeLockCustomizePanel() {
+  $("#lockCustomizePanel").hidden = true;
+}
 $("#lockQuickSettings").addEventListener("click", () => {
-  closeLockScreen();
-  $("#openSettings").click();
-  $("#settingsBackdrop").scrollTop = 0;
+  syncLockCustomizePanel();
+  $("#lockCustomizePanel").hidden = !$("#lockCustomizePanel").hidden;
+});
+$("#closeLockCustomize").addEventListener("click", closeLockCustomizePanel);
+$("#lockCustomizeDone").addEventListener("click", () => {
+  saveLockCustomizePanel();
+  closeLockCustomizePanel();
+  showToast("Lock screen updated.");
+});
+["lockScreenWidgetsToggle","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput"].forEach(id => {
+  $("#"+id).addEventListener("change", saveLockCustomizePanel);
+});
+$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
+  const prefs = readLockPrefs();
+  prefs.wallpaper = button.dataset.lockWallpaper;
+  prefs.backgroundImage = "";
+  localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+  $("#lockWallpaperSelect").value = prefs.wallpaper;
+  $("#lockWallpaperUpload").value = "";
+  applyLockPrefs(prefs);
+  syncLockCustomizePanel();
+}));
+$("#lockScreenPhotoInput").addEventListener("change", event => {
+  const file = event.target.files?.[0];
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1,1600/image.width,1000/image.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width*scale);
+      canvas.height = Math.round(image.height*scale);
+      canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+      const prefs = readLockPrefs();
+      prefs.backgroundImage = canvas.toDataURL("image/jpeg",.82);
+      prefs.wallpaper = "desktop";
+      localStorage.setItem(lockPrefsKey,JSON.stringify(prefs));
+      applyLockPrefs(prefs);
+      syncLockCustomizePanel();
+      showToast("Lock-screen photo applied.");
+    };
+    image.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 });
 $("#lockPowerButton").addEventListener("click", () => {
   $("#lockPowerButton").textContent = "↻";
@@ -1463,7 +1538,7 @@ $("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
 $("#lockWidgetsToggle").checked = initialLockPrefs.widgets !== false;
 $("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false;
 $("#lockGreetingInput").value = initialLockPrefs.greeting || "Welcome back";
-$("#lockWallpaperSelect").value = ["comet","moonlit","midnight","aurora","blue"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "comet";
+$("#lockWallpaperSelect").value = ["desktop","comet","moonlit","midnight","aurora","blue"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "desktop";
 applyLockPrefs(initialLockPrefs);
 
 // Custom lock-screen wallpaper: resize before saving so browser storage stays small.
