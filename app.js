@@ -1251,11 +1251,12 @@ function saveLockPrefs() {
   applyLockPrefs(prefs);
 }
 function applyLockPrefs(prefs = readLockPrefs()) {
+  const wallpaperMode = !prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper;
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
-  ["desktop", "comet", "moonlit", "midnight", "aurora", "blue"].forEach(name => lockScreen.classList.toggle("lock-wallpaper-" + name, (prefs.wallpaper || "desktop") === name));
+  ["desktop", "comet", "moonlit", "midnight", "aurora", "blue"].forEach(name => lockScreen.classList.toggle("lock-wallpaper-" + name, wallpaperMode === name));
   const wallpaper = $(".lock-screen-wallpaper");
   let desktopWallpaper = "";
-  if (!prefs.backgroundImage && (prefs.wallpaper || "desktop") === "desktop") {
+  if (!prefs.backgroundImage && wallpaperMode === "desktop") {
     const desktopCanvas = document.getElementById("wallpaperCanvas");
     try { if (desktopCanvas) desktopWallpaper = desktopCanvas.toDataURL("image/png"); } catch {}
   }
@@ -1293,6 +1294,7 @@ function refreshLockPinStatus() {
 }
 function openLockScreen() {
   closeCometMenu();
+  applyLockPrefs();
   lockScreen.classList.add("is-visible");
   lockScreen.setAttribute("aria-hidden", "false");
   lockPinPanel.hidden = true;
@@ -1352,7 +1354,7 @@ function syncLockCustomizePanel() {
   $("#lockScreenNotificationsToggle").checked = prefs.notifications !== false;
   $("#lockScreenDepthToggle").checked = prefs.depth !== false;
   $("#lockScreenGreetingInput").value = prefs.greeting || "Welcome back";
-  $("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (prefs.wallpaper || "desktop")));
+  $("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
 }
 function saveLockCustomizePanel() {
   const prefs = readLockPrefs();
@@ -1538,7 +1540,7 @@ $("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
 $("#lockWidgetsToggle").checked = initialLockPrefs.widgets !== false;
 $("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false;
 $("#lockGreetingInput").value = initialLockPrefs.greeting || "Welcome back";
-$("#lockWallpaperSelect").value = ["desktop","comet","moonlit","midnight","aurora","blue"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "desktop";
+$("#lockWallpaperSelect").value = ["desktop","moonlit","midnight","aurora","blue"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "desktop";
 applyLockPrefs(initialLockPrefs);
 
 // Custom lock-screen wallpaper: resize before saving so browser storage stays small.
