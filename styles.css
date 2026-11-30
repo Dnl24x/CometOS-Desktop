@@ -2654,3 +2654,7 @@ html, body {
  .lock-screen-footer #lockQuickSettings {left:12px;bottom:12px}
  .lock-screen-footer #lockPowerButton {right:12px;bottom:12px}
 }
+
+.lock-status-bar.one-active .lock-status-toggle {width:25px;height:25px}
+.lock-status-bar.one-active .lock-status-toggle:not(.active) {opacity:.45;transform:scale(.88)}
+.lock-status-toggle:not(.active) {opacity:.48}

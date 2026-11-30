@@ -1274,6 +1274,7 @@ function applyLockPrefs(prefs = readLockPrefs()) {
   $("#lockBluetoothToggle").classList.toggle("active", bluetoothEnabled);
   $("#lockBluetoothToggle").setAttribute("aria-pressed", String(bluetoothEnabled));
   $("#lockStatusBar").classList.toggle("is-empty", !wifiEnabled && !bluetoothEnabled);
+  $("#lockStatusBar").classList.toggle("one-active", wifiEnabled !== bluetoothEnabled);
   wallpaper.style.backgroundSize = "cover";
   wallpaper.style.backgroundPosition = "center";
   $("#lockWidgets").hidden = prefs.widgets !== true;
@@ -1541,7 +1542,7 @@ $("#clearLockNotifications").addEventListener("click", () => {
   $$(".lock-notification", lockScreen).forEach(item => item.remove());
   $("#lockNotifications").insertAdjacentHTML("beforeend", '<p class="lock-empty-notifications">You’re all caught up.</p>');
 });
-$("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
+$$("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
   if (button.dataset.lockQuick === "record") {
     lockQuickRecording = !lockQuickRecording;
     button.hidden = !lockQuickRecording;
@@ -1553,7 +1554,7 @@ $("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("cl
       button.hidden = false;
       $("#lockQuickBar").hidden = false;
       const card = document.createElement("article");
-      card.className = "lock-notification";
+      card.className = "lock-notification liquid-surface";
       card.innerHTML = '<span class="notification-app-icon">✉</span><div><strong>Quick message</strong><p></p><small>Just now</small></div>';
       card.querySelector("p").textContent = message.trim();
       $("#lockNotifications").appendChild(card);
@@ -1574,6 +1575,14 @@ $("#lockCredentialType").addEventListener("change", () => {
   $("#lockPinInput").placeholder = $("#lockCredentialType").value === "password" ? "New password (4–32 characters)" : "New 4–8 digit PIN";
 });
 const initialLockPrefs = readLockPrefs();
+if (!initialLockPrefs.widgetDefaultsMigrated) {
+  initialLockPrefs.widgets = false;
+  initialLockPrefs.widgetWeather = false;
+  initialLockPrefs.widgetNext = false;
+  initialLockPrefs.widgetCalendar = false;
+  initialLockPrefs.widgetDefaultsMigrated = true;
+  try { localStorage.setItem(lockPrefsKey, JSON.stringify(initialLockPrefs)); } catch {}
+}
 if (!initialLockPrefs.defaultWallpaperMigrated) {
   if (!initialLockPrefs.backgroundImage) initialLockPrefs.wallpaper = "desktop";
   initialLockPrefs.widgets = false;
