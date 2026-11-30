@@ -307,7 +307,7 @@ workspace.addEventListener("drop", event => {
 
 // Desktop shortcuts: freely movable and remembered independently of widgets.
 const desktopIconStorageKey = "cometos.desktop-icons.v1";
-const desktopIcons = $(".desktop-icon", workspace);
+const desktopIcons = $$(".desktop-icon", workspace);
 function saveDesktopIcons() {
   const positions = desktopIcons.map(icon => ({
     id: icon.dataset.desktopIcon,
