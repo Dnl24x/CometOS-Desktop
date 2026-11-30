@@ -1548,6 +1548,11 @@ $("#lockCredentialType").addEventListener("change", () => {
   $("#lockPinInput").placeholder = $("#lockCredentialType").value === "password" ? "New password (4–32 characters)" : "New 4–8 digit PIN";
 });
 const initialLockPrefs = readLockPrefs();
+if (!initialLockPrefs.defaultWallpaperMigrated) {
+  if (!initialLockPrefs.backgroundImage) initialLockPrefs.wallpaper = "desktop";
+  initialLockPrefs.defaultWallpaperMigrated = true;
+  try { localStorage.setItem(lockPrefsKey, JSON.stringify(initialLockPrefs)); } catch {}
+}
 $("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
 $("#lockWidgetsToggle").checked = initialLockPrefs.widgets !== false;
 $("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false;

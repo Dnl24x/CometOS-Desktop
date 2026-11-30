@@ -2594,3 +2594,5 @@ html, body {
 @media(max-width:700px) {
   .lock-customize-panel {right:12px !important;top:72px !important}
 }
+
+.lock-quick-bar[hidden] {display:none !important}
