@@ -2108,9 +2108,12 @@ body.credits-open { overflow: hidden; }
   position: fixed;
   inset: 0;
   z-index: 10060;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
   color: #fff;
   opacity: 0;
   visibility: hidden;
@@ -2142,8 +2145,10 @@ body.credits-open { overflow: hidden; }
 .lock-brand .comet-mark {font-size:21px}
 .lock-status {justify-self:end;display:flex;gap:12px;font-size:16px}
 .lock-main {
-  width:min(100%,1040px); margin:auto; padding:30px 28px 48px;
-  display:flex; flex-direction:column; align-items:center; gap:26px;
+  width:min(100%,1040px); min-height:0; min-width:0; margin:0 auto;
+  padding:clamp(8px,2.2vh,24px) 28px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:clamp(10px,2vh,22px); overflow:hidden;
 }
 .lock-clock-block {text-align:center; position:relative; padding:8px 24px 0}
 .lock-date {font-size:clamp(15px,2vw,20px);font-weight:600;letter-spacing:.045em;color:rgba(255,255,255,.88)}
@@ -2248,6 +2253,9 @@ body.credits-open { overflow: hidden; }
 .lock-screen .lock-time { position:relative; z-index:1; }
 .lock-screen.lock-depth-off .lock-time { text-shadow:none; }
 .lock-screen-wallpaper { transition:background .35s ease,filter .35s ease; }
+.lock-wallpaper-comet .lock-screen-wallpaper {
+  background: #071a35 url("assets/lockscreen-aurora-default.svg") center center / cover no-repeat;
+}
 .lock-wallpaper-moonlit .lock-screen-wallpaper {
   background: #061a38 url("assets/lockscreen-moonlit.svg") center center / cover no-repeat;
 }
@@ -2276,3 +2284,68 @@ body.credits-open { overflow: hidden; }
   padding:8px 11px; color:inherit; background:rgba(255,255,255,.08); cursor:pointer;
 }
 #lockWallpaperUpload { max-width:210px; min-width:0; color:inherit; font-size:11px; }
+
+
+/* CometOS lock screen: compact, non-scrolling layout with real Liquid Glass. */
+html, body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+.desktop-shell {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.lock-screen {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: pan-x;
+}
+.lock-screen-top,
+.lock-widget,
+.lock-account,
+.lock-notification,
+.lock-quick-bar button,
+.lock-screen-footer button,
+.lock-pin-panel,
+.lock-pin-panel input,
+.lock-pin-panel button {
+  -webkit-backdrop-filter: blur(24px) saturate(190%) contrast(1.06);
+  backdrop-filter: blur(24px) saturate(190%) contrast(1.06);
+}
+.lock-widget,
+.lock-account,
+.lock-notification,
+.lock-quick-bar button,
+.lock-screen-footer button,
+.lock-pin-panel {
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,.24),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.025) 48%,rgba(100,175,255,.07)),
+    rgba(15,28,47,.25);
+  border: 1px solid rgba(255,255,255,.30);
+  box-shadow: 0 12px 34px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.16);
+}
+.lock-screen-footer { min-height:68px; padding-top:10px; padding-bottom:14px; }
+.lock-screen-footer button { min-height:42px; min-width:42px; }
+.lock-screen-footer .lock-unlock-button { min-width:0; padding:12px 20px; }
+.lock-notification { flex:0 1 auto; }
+@media (max-height: 780px) {
+  .lock-screen-top { padding-top:10px; padding-bottom:8px; }
+  .lock-main { gap:10px; padding-top:4px; padding-bottom:4px; }
+  .lock-time { font-size:clamp(68px,11vh,112px); }
+  .lock-date { font-size:14px; }
+  .lock-greeting { margin-top:5px; font-size:16px; }
+  .lock-widget { min-height:58px; padding:8px 12px; }
+  .lock-widget-icon { font-size:21px; }
+  .lock-widget strong { font-size:14px; }
+  .lock-widget small { font-size:10px; }
+  .lock-notifications { gap:6px; }
+  .lock-notification { padding:8px 11px; }
+  .lock-screen-footer { min-height:56px; padding-top:5px; padding-bottom:8px; }
+}
+@media (max-height: 620px) {
+  .lock-widgets { display:none; }
+  .lock-notifications .lock-notification:nth-of-type(n+3) { display:none; }
+  .lock-quick-bar { top:auto; bottom:68px; transform:none; }
+}
