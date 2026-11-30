@@ -383,6 +383,7 @@
   }
   const lockScreenElement=document.getElementById("lockScreen");
   const lockGlassSelectors=[
+    "#cometSystemMenu",
     "#lockStatusBar",
     "#lockWidgets .lock-widget",
     "#lockAccountButton",
@@ -472,6 +473,43 @@
         position:relative; z-index:1;
       }
       .lock-screen .comet-lock-glass { position:relative; isolation:isolate; overflow:hidden; }
+      /* The lock-screen power dropdown uses the same wallpaper-sampled optical
+         layer as the other lock-screen surfaces. Keep it off in desktop-menu mode. */
+      #cometSystemMenu:not(.lock-menu-open) > canvas.comet-optical-glass {
+        display:none !important;
+      }
+      #cometSystemMenu.lock-menu-open {
+        position:fixed !important;
+        isolation:isolate !important;
+        overflow:hidden !important;
+        background:
+          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.18),transparent 48%),
+          linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 55%,rgba(255,255,255,.055)),
+          rgba(17,35,62,.48) !important;
+        border:1px solid rgba(238,248,255,.38) !important;
+        box-shadow:
+          0 26px 76px rgba(0,0,0,.36),
+          inset 0 1.4px 0 rgba(255,255,255,.55),
+          inset 0 -1px 0 rgba(0,0,0,.18) !important;
+        -webkit-backdrop-filter:blur(7px) saturate(190%) contrast(1.06) !important;
+        backdrop-filter:blur(7px) saturate(190%) contrast(1.06) !important;
+      }
+      #cometSystemMenu.lock-menu-open > canvas.comet-optical-glass {
+        position:absolute !important;
+        inset:0 !important;
+        z-index:0 !important;
+        display:block !important;
+        width:100% !important;
+        height:100% !important;
+        pointer-events:none !important;
+      }
+      #cometSystemMenu.lock-menu-open > :not(canvas.comet-optical-glass) {
+        position:relative !important;
+        z-index:2 !important;
+      }
+      #cometSystemMenu.lock-menu-open::before { z-index:1 !important; }
+      #cometSystemMenu.lock-menu-open::after { z-index:3 !important; }
+
       .dock > canvas.comet-optical-glass {
         position:absolute;
         inset:0;
