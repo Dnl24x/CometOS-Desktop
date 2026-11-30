@@ -2596,3 +2596,61 @@ html, body {
 }
 
 .lock-quick-bar[hidden] {display:none !important}
+
+
+/* Lock screen: compact shared status controls, user-first unlock, expandable glass notifications. */
+.lock-screen-top {
+  display:flex !important;align-items:center;justify-content:flex-end !important;
+  width:auto !important;min-height:0 !important;margin:14px 22px 0 auto !important;
+  padding:0 !important;border:0 !important;background:transparent !important;
+  box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+}
+.lock-screen-top > #lockTopDate {margin-right:12px;font-size:11px;color:rgba(255,255,255,.76)}
+.lock-status-bar {
+  display:flex;align-items:center;gap:3px;padding:5px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.28);
+  background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.045)),rgba(18,32,52,.25);
+  box-shadow:0 9px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.42);
+  -webkit-backdrop-filter:blur(25px) saturate(190%);backdrop-filter:blur(25px) saturate(190%);
+  overflow:hidden;max-width:120px;transition:max-width .35s cubic-bezier(.2,.8,.2,1),padding .35s ease,opacity .25s ease;
+}
+.lock-status-toggle {width:30px;height:28px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.62);display:grid;place-items:center;cursor:pointer;transition:background .25s,color .25s,transform .25s}
+.lock-status-toggle svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lock-status-toggle.active {color:#fff;background:rgba(255,255,255,.19);box-shadow:inset 0 1px rgba(255,255,255,.25)}
+.lock-status-bar.is-empty {max-width:0;padding-left:0;padding-right:0;border-color:transparent;opacity:0;pointer-events:none}
+.lock-quick-bar {left:22px;top:24px;transform:none;display:flex;flex-direction:row;gap:7px;z-index:4}
+.lock-quick-bar[hidden],.lock-quick-bar button[hidden] {display:none !important}
+.lock-quick-bar button {width:34px;height:34px;padding:0;justify-content:center;border-radius:50%;font-size:14px;animation:lockQuickIn .35s ease both}
+.lock-account {min-height:0 !important;padding:6px 12px 6px 6px !important;gap:9px !important;border-radius:999px !important}
+.lock-avatar {width:34px !important;height:34px !important;font-size:15px !important}
+.lock-account strong {font-size:12px !important}
+.lock-account small {font-size:10px !important}
+.lock-account-chevron {margin-left:5px !important}
+.lock-account-area {cursor:pointer}
+.lock-account-area::after {content:"";display:block;position:absolute;inset:-7px;border-radius:999px;pointer-events:none}
+.lock-notifications {position:relative;width:min(100%,520px);gap:0 !important;isolation:isolate}
+.lock-notifications-heading {margin-bottom:8px}
+.lock-notifications-heading > span {display:flex;gap:12px}
+.lock-notifications:not(.notifications-expanded) .lock-notification {position:relative;transform-origin:center top;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s ease}
+.lock-notifications:not(.notifications-expanded) .lock-notification:nth-of-type(2) {transform:translateY(-5px) scale(.985);z-index:-1;opacity:.82}
+.lock-notifications:not(.notifications-expanded) .lock-notification:nth-of-type(n+3) {display:none}
+.lock-notifications:not(.notifications-expanded) .lock-notification:first-of-type {z-index:2}
+.lock-notifications.notifications-expanded {gap:7px !important}
+.lock-notifications.notifications-expanded .lock-notification {transform:none;opacity:1;z-index:auto;animation:lockCardIn .35s ease both}
+.lock-screen-footer {justify-content:center !important;gap:12px}
+#lockQuickSettings,#lockPowerButton {flex:none}
+.lock-screen-footer #lockQuickSettings {position:absolute;left:24px;bottom:22px;z-index:8}
+.lock-screen-footer #lockPowerButton {position:absolute;right:24px;bottom:22px;z-index:8}
+.lock-unlock-button {display:none !important}
+.lock-widget-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0}
+.lock-widget-choices label {display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.82)}
+.lock-widget-choices input {accent-color:#e7f4ff}
+.lock-widget[hidden] {display:none !important}
+#lockCustomizePanel {z-index:10140 !important}
+#lockQuickSettings {pointer-events:auto !important}
+@media(max-width:700px) {
+ .lock-screen-top {margin:10px 12px 0 auto !important}
+ .lock-quick-bar {left:12px;top:12px}
+ .lock-screen-footer #lockQuickSettings {left:12px;bottom:12px}
+ .lock-screen-footer #lockPowerButton {right:12px;bottom:12px}
+}

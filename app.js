@@ -1231,6 +1231,7 @@ const lockPinKey = "cometos.lock-pin.v1";
 const lockPrefsKey = "cometos.lock-screen.v1";
 const lockAccountsKey = "cometos.lock-accounts.v1";
 let lockQuickRecording = false;
+let lockQuickMessageActive = false;
 let lockStartY = null;
 
 function readLockPrefs() {
@@ -1267,10 +1268,17 @@ function applyLockPrefs(prefs = readLockPrefs()) {
       : "";
   lockScreen.style.setProperty("--lock-clock-scale", String(Math.max(.8, Math.min(1.4, (Number(prefs.clockSize) || 100) / 100))));
   lockScreen.classList.toggle("lock-animations-off", prefs.animations === false);
-  $("#lockQuickBar").hidden = prefs.quickActions === false;
+  $("#lockQuickBar").hidden = !(lockQuickRecording || lockQuickMessageActive);
+  $("#lockWifiToggle").classList.toggle("active", wifiEnabled);
+  $("#lockWifiToggle").setAttribute("aria-pressed", String(wifiEnabled));
+  $("#lockBluetoothToggle").classList.toggle("active", bluetoothEnabled);
+  $("#lockBluetoothToggle").setAttribute("aria-pressed", String(bluetoothEnabled));
+  $("#lockStatusBar").classList.toggle("is-empty", !wifiEnabled && !bluetoothEnabled);
   wallpaper.style.backgroundSize = "cover";
   wallpaper.style.backgroundPosition = "center";
-  $("#lockWidgets").hidden = prefs.widgets === false;
+  $("#lockWidgets").hidden = prefs.widgets !== true;
+  const lockWidgetCards = $("#lockWidgets .lock-widget");
+  [prefs.widgetWeather === true, prefs.widgetNext === true, prefs.widgetCalendar === true].forEach((visible, index) => { if (lockWidgetCards[index]) lockWidgetCards[index].hidden = !visible; });
   $("#lockNotifications").hidden = prefs.notifications === false;
   $("#lockGreeting").textContent = prefs.greeting || "Welcome back";
 }
@@ -1325,7 +1333,7 @@ function requestUnlock() {
     closeLockScreen();
   }
 }
-$("#lockUnlockButton").addEventListener("click", requestUnlock);
+
 $("#lockPinBack").addEventListener("click", () => { lockPinPanel.hidden = true; });
 function submitLockPin() {
   let credential = null;
@@ -1354,7 +1362,10 @@ lockScreen.addEventListener("keydown", event => {
 });
 function syncLockCustomizePanel() {
   const prefs = readLockPrefs();
-  $("#lockScreenWidgetsToggle").checked = prefs.widgets !== false;
+  $("#lockScreenWidgetsToggle").checked = prefs.widgets === true;
+  $("#lockWidgetWeather").checked = prefs.widgetWeather === true;
+  $("#lockWidgetNext").checked = prefs.widgetNext === true;
+  $("#lockWidgetCalendar").checked = prefs.widgetCalendar === true;
   $("#lockScreenNotificationsToggle").checked = prefs.notifications !== false;
   $("#lockScreenDepthToggle").checked = prefs.depth !== false;
   $("#lockScreenGreetingInput").value = prefs.greeting || "Welcome back";
@@ -1367,6 +1378,9 @@ function syncLockCustomizePanel() {
 function saveLockCustomizePanel() {
   const prefs = readLockPrefs();
   prefs.widgets = $("#lockScreenWidgetsToggle").checked;
+  prefs.widgetWeather = $("#lockWidgetWeather").checked;
+  prefs.widgetNext = $("#lockWidgetNext").checked;
+  prefs.widgetCalendar = $("#lockWidgetCalendar").checked;
   prefs.notifications = $("#lockScreenNotificationsToggle").checked;
   prefs.depth = $("#lockScreenDepthToggle").checked;
   prefs.greeting = $("#lockScreenGreetingInput").value.trim() || "Welcome back";
@@ -1376,7 +1390,7 @@ function saveLockCustomizePanel() {
   prefs.quickActions = $("#lockScreenQuickActionsToggle").checked;
   localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
   applyLockPrefs(prefs);
-  $("#lockWidgetsToggle").checked = prefs.widgets;
+  $("#lockWidgetsToggle").checked = prefs.widgets === true;
   $("#lockNotificationsToggle").checked = prefs.notifications;
   $("#lockDepthToggle").checked = prefs.depth;
   $("#lockGreetingInput").value = prefs.greeting;
@@ -1384,7 +1398,8 @@ function saveLockCustomizePanel() {
 function closeLockCustomizePanel() {
   $("#lockCustomizePanel").hidden = true;
 }
-$("#lockQuickSettings").addEventListener("click", () => {
+$("#lockQuickSettings").addEventListener("click", event => {
+  event.preventDefault(); event.stopPropagation();
   syncLockCustomizePanel();
   $("#lockCustomizePanel").hidden = !$("#lockCustomizePanel").hidden;
 });
@@ -1394,7 +1409,7 @@ $("#lockCustomizeDone").addEventListener("click", () => {
   closeLockCustomizePanel();
   showToast("Lock screen updated.");
 });
-["lockScreenWidgetsToggle","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle"].forEach(id => {
+["lockScreenWidgetsToggle","lockWidgetWeather","lockWidgetNext","lockWidgetCalendar","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle"].forEach(id => {
   $("#"+id).addEventListener("change", saveLockCustomizePanel);
 });
 $$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
@@ -1486,9 +1501,7 @@ function renderLockAccounts() {
   $("#lockAccountStatus").textContent = lockAccounts.length + " of 20 accounts";
   selectLockAccount(activeLockAccount);
 }
-$("#lockAccountButton").addEventListener("click", () => {
-  $("#lockAccountMenu").hidden = !$("#lockAccountMenu").hidden;
-});
+$("#lockAccountButton").addEventListener("click", requestUnlock);
 $("#lockAccountMenu").addEventListener("click", event => {
   const choice = event.target.closest("[data-account]");
   if (choice) selectLockAccount(choice.dataset.account);
@@ -1519,26 +1532,39 @@ $("#lockAccountList").addEventListener("click", event => {
   showToast("Account removed.");
 });
 renderLockAccounts();
+$("#expandLockNotifications").addEventListener("click", event => {
+  const expanded = lockScreen.classList.toggle("notifications-expanded");
+  event.currentTarget.setAttribute("aria-expanded", String(expanded));
+  event.currentTarget.textContent = expanded ? "Show less" : "Show all";
+});
 $("#clearLockNotifications").addEventListener("click", () => {
   $$(".lock-notification", lockScreen).forEach(item => item.remove());
   $("#lockNotifications").insertAdjacentHTML("beforeend", '<p class="lock-empty-notifications">You’re all caught up.</p>');
 });
-$$("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
+$("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
   if (button.dataset.lockQuick === "record") {
     lockQuickRecording = !lockQuickRecording;
-    button.classList.toggle("is-active", lockQuickRecording);
-    button.querySelector("span").textContent = lockQuickRecording ? "Recording on" : "Recording";
+    button.hidden = !lockQuickRecording;
+    $("#lockQuickBar").hidden = !(lockQuickRecording || lockQuickMessageActive);
   } else {
     const message = prompt("Quick message");
     if (message && message.trim()) {
+      lockQuickMessageActive = true;
+      button.hidden = false;
+      $("#lockQuickBar").hidden = false;
       const card = document.createElement("article");
       card.className = "lock-notification";
       card.innerHTML = '<span class="notification-app-icon">✉</span><div><strong>Quick message</strong><p></p><small>Just now</small></div>';
       card.querySelector("p").textContent = message.trim();
       $("#lockNotifications").appendChild(card);
+      button.setAttribute("aria-label", "Quick message sent");
+      setTimeout(() => { lockQuickMessageActive = false; button.hidden = true; $("#lockQuickBar").hidden = !lockQuickRecording; }, 3500);
     }
   }
 }));
+$("#lockWifiToggle").addEventListener("click", toggleWifi);
+$("#lockBluetoothToggle").addEventListener("click", toggleBluetooth);
+window.addEventListener("storage", event => { if (event.key === "cometos.wifi") { wifiEnabled = event.newValue !== "off"; renderWifi(); applyLockPrefs(); } if (event.key === "cometos.bluetooth") { bluetoothEnabled = event.newValue !== "off"; renderBluetooth(); applyLockPrefs(); } });
 $("#lockDepthToggle").addEventListener("change", saveLockPrefs);
 $("#lockWidgetsToggle").addEventListener("change", saveLockPrefs);
 $("#lockNotificationsToggle").addEventListener("change", saveLockPrefs);
@@ -1550,11 +1576,15 @@ $("#lockCredentialType").addEventListener("change", () => {
 const initialLockPrefs = readLockPrefs();
 if (!initialLockPrefs.defaultWallpaperMigrated) {
   if (!initialLockPrefs.backgroundImage) initialLockPrefs.wallpaper = "desktop";
+  initialLockPrefs.widgets = false;
+  initialLockPrefs.widgetWeather = false;
+  initialLockPrefs.widgetNext = false;
+  initialLockPrefs.widgetCalendar = false;
   initialLockPrefs.defaultWallpaperMigrated = true;
   try { localStorage.setItem(lockPrefsKey, JSON.stringify(initialLockPrefs)); } catch {}
 }
 $("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
-$("#lockWidgetsToggle").checked = initialLockPrefs.widgets !== false;
+$("#lockWidgetsToggle").checked = initialLockPrefs.widgets === true;
 $("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false;
 $("#lockGreetingInput").value = initialLockPrefs.greeting || "Welcome back";
 $("#lockWallpaperSelect").value = ["desktop","moonlit","midnight","aurora","blue"].includes(initialLockPrefs.wallpaper) ? initialLockPrefs.wallpaper : "desktop";

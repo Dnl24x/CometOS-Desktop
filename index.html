@@ -233,14 +233,16 @@
 
   <section class="lock-screen" id="lockScreen" aria-label="CometOS lock screen" aria-hidden="true">
     <div class="lock-screen-wallpaper" aria-hidden="true"></div>
-    <header class="lock-screen-top liquid-surface">
-      <span class="lock-brand"><span class="comet-mark">✦</span> CometOS</span>
+    <header class="lock-screen-top" aria-label="Lock-screen status">
       <span id="lockTopDate"></span>
-      <span class="lock-status"><span>◉</span> <span>⌁</span> <span>▰</span></span>
+      <div class="lock-status-bar liquid-surface" id="lockStatusBar" aria-label="Connectivity controls">
+        <button class="lock-status-toggle" id="lockWifiToggle" type="button" aria-label="Toggle Wi-Fi" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a8.5 8.5 0 0 1 11 0M10 16.5a3.2 3.2 0 0 1 4 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></button>
+        <button class="lock-status-toggle" id="lockBluetoothToggle" type="button" aria-label="Toggle Bluetooth" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg></button>
+      </div>
     </header>
-    <aside class="lock-quick-bar" id="lockQuickBar" aria-label="Quick actions">
-      <button class="liquid-surface" type="button" data-lock-quick="record">◉ <span>Recording</span></button>
-      <button class="liquid-surface" type="button" data-lock-quick="message">✉ <span>Quick message</span></button>
+    <aside class="lock-quick-bar" id="lockQuickBar" aria-label="Active quick actions" hidden>
+      <button class="liquid-surface" type="button" data-lock-quick="record" hidden aria-label="Recording active">◉</button>
+      <button class="liquid-surface" type="button" data-lock-quick="message" hidden aria-label="Quick message active">✉</button>
     </aside>
     <main class="lock-main">
       <div class="lock-clock-block">
@@ -254,20 +256,20 @@
         <article class="lock-widget glass-panel liquid-surface"><span class="lock-widget-icon">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
       </div>
       <div class="lock-account-area">
-        <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Choose account">
+        <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Unlock as selected account">
           <span class="lock-avatar" id="lockAvatar">D</span><span><strong id="lockAccountName">Daniel</strong><small>CometOS account</small></span><span class="lock-account-chevron">⌄</span>
         </button>
         <div class="lock-account-menu" id="lockAccountMenu" hidden></div>
       </div>
       <section class="lock-notifications" id="lockNotifications">
-        <div class="lock-notifications-heading">NOTIFICATIONS <button id="clearLockNotifications" type="button">Clear</button></div>
+        <div class="lock-notifications-heading">NOTIFICATIONS <span><button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button> <button id="clearLockNotifications" type="button">Clear</button></span></div>
         <article class="lock-notification liquid-surface"><span class="notification-app-icon">✦</span><div><strong>CometOS</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
         <article class="lock-notification liquid-surface"><span class="notification-app-icon">▣</span><div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div></article>
       </section>
     </main>
     <footer class="lock-screen-footer">
-      <button class="liquid-surface" id="lockQuickSettings" type="button" aria-label="Open lock-screen settings">⚙</button>
-      <button class="lock-unlock-button liquid-surface" id="lockUnlockButton" type="button">Click or press any key to unlock <span>↑</span></button>
+      <button class="liquid-surface" id="lockQuickSettings" type="button" aria-label="Customise lock screen" title="Customise lock screen">⚙</button>
+      
       <button class="liquid-surface" id="lockPowerButton" type="button" aria-label="Power options">⏻</button>
     </footer>
     <section class="lock-customize-panel liquid-surface" id="lockCustomizePanel" aria-label="Personalise lock screen" hidden>
@@ -293,7 +295,8 @@
         <label><span><strong>Quick actions</strong><small>Show recording and quick message controls</small></span><input id="lockScreenQuickActionsToggle" type="checkbox" checked></label>
       </div>
       <div class="lock-customize-section lock-customize-toggles">
-        <label><span><strong>Widgets</strong><small>Show your glanceable cards</small></span><input id="lockScreenWidgetsToggle" type="checkbox" checked></label>
+        <label><span><strong>Widgets</strong><small>Show your glanceable cards</small></span><input id="lockScreenWidgetsToggle" type="checkbox"></label>
+        <div class="lock-widget-choices"><label><span>Weather</span><input id="lockWidgetWeather" type="checkbox"></label><label><span>Next up</span><input id="lockWidgetNext" type="checkbox"></label><label><span>Calendar</span><input id="lockWidgetCalendar" type="checkbox"></label></div>
         <label><span><strong>Notifications</strong><small>Show recent alerts</small></span><input id="lockScreenNotificationsToggle" type="checkbox" checked></label>
         <label><span><strong>Depth effect</strong><small>Layer the clock over the wallpaper</small></span><input id="lockScreenDepthToggle" type="checkbox" checked></label>
       </div>
