@@ -618,7 +618,7 @@ button.top-island, .top-action {
 /* Settings */
 .modal-backdrop {
   position: fixed;
-  z-index: 50;
+  z-index: 10080;
   inset: 0;
   padding: 20px;
   background: rgba(0,0,0,.35);
@@ -1330,7 +1330,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .credits-screen {
   position: fixed;
   inset: 0;
-  z-index: 10020;
+  z-index: 10070;
   display: grid;
   place-items: center;
   padding: 28px 18px;
@@ -2107,7 +2107,7 @@ body.credits-open { overflow: hidden; }
 .lock-screen {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 10060;
   display: flex;
   flex-direction: column;
   overflow: auto;
