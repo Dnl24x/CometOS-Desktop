@@ -994,7 +994,7 @@ brandButton.addEventListener("click", event => {
 
     if (action === "sleep") {
       showToast("CometOS is going to sleep...");
-      document.body.classList.add("sleeping");
+      openLockScreen();
     }
 
     if (action === "restart") {
@@ -1236,3 +1236,171 @@ liquidIconsToggle.addEventListener("change", event => {
 $("#glassSlider").addEventListener("input", saveAppearance);
 $("#motionToggle").addEventListener("change", saveAppearance);
 $("#wallpaperSelect").addEventListener("change", saveAppearance);
+
+// CometOS lock screen: visual lock, optional local demo PIN, and personalisation.
+const lockScreen = $("#lockScreen");
+const lockPinPanel = $("#lockPinPanel");
+const lockPinEntry = $("#lockPinEntry");
+const lockPinKey = "cometos.lock-pin.v1";
+const lockPrefsKey = "cometos.lock-screen.v1";
+let lockQuickRecording = false;
+let lockStartY = null;
+
+function readLockPrefs() {
+  try { return JSON.parse(localStorage.getItem(lockPrefsKey) || "{}"); }
+  catch { return {}; }
+}
+function saveLockPrefs() {
+  const prefs = {
+    depth: $("#lockDepthToggle").checked,
+    widgets: $("#lockWidgetsToggle").checked,
+    notifications: $("#lockNotificationsToggle").checked,
+    greeting: $("#lockGreetingInput").value.trim() || "Welcome back"
+  };
+  localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+  applyLockPrefs(prefs);
+}
+function applyLockPrefs(prefs = readLockPrefs()) {
+  lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
+  $("#lockWidgets").hidden = prefs.widgets === false;
+  $("#lockNotifications").hidden = prefs.notifications === false;
+  $("#lockGreeting").textContent = prefs.greeting || "Welcome back";
+}
+function updateLockClock() {
+  const now = new Date();
+  $("#lockTime").textContent = new Intl.DateTimeFormat(undefined, {hour:"2-digit",minute:"2-digit",hour12:false}).format(now);
+  $("#lockDate").textContent = new Intl.DateTimeFormat(undefined, {weekday:"long",month:"long",day:"numeric"}).format(now);
+  $("#lockTopDate").textContent = new Intl.DateTimeFormat(undefined, {weekday:"short",month:"short",day:"numeric"}).format(now);
+}
+updateLockClock();
+setInterval(updateLockClock, 1000);
+applyLockPrefs();
+function refreshLockPinStatus() {
+  const hasPin = Boolean(localStorage.getItem(lockPinKey));
+  $("#lockPinStatus").textContent = hasPin ? "A PIN is enabled for this browser" : "No PIN is set · swipe or click to unlock";
+  $("#lockPinEntry").placeholder = hasPin ? "Enter PIN" : "No PIN required";
+}
+function openLockScreen() {
+  closeSystemMenu();
+  lockScreen.classList.add("is-visible");
+  lockScreen.setAttribute("aria-hidden", "false");
+  lockPinPanel.hidden = true;
+  lockPinEntry.value = "";
+  $("#lockPinError").textContent = "";
+  refreshLockPinStatus();
+  updateLockClock();
+  playUISound("close");
+}
+function closeLockScreen() {
+  lockScreen.classList.remove("is-visible");
+  lockScreen.setAttribute("aria-hidden", "true");
+  lockPinPanel.hidden = true;
+  lockPinEntry.value = "";
+  playUISound("open");
+}
+function requestUnlock() {
+  if (localStorage.getItem(lockPinKey)) {
+    lockPinPanel.hidden = false;
+    lockPinEntry.value = "";
+    $("#lockPinError").textContent = "";
+    setTimeout(() => lockPinEntry.focus(), 80);
+  } else {
+    closeLockScreen();
+  }
+}
+$("#lockUnlockButton").addEventListener("click", requestUnlock);
+$("#lockPinBack").addEventListener("click", () => { lockPinPanel.hidden = true; });
+function submitLockPin() {
+  const expected = localStorage.getItem(lockPinKey);
+  if (!expected) { closeLockScreen(); return; }
+  if (lockPinEntry.value === expected) {
+    closeLockScreen();
+  } else {
+    $("#lockPinError").textContent = "That PIN doesn't match. Try again.";
+    lockPinEntry.value = "";
+    lockPinEntry.focus();
+  }
+}
+$("#lockPinSubmit").addEventListener("click", submitLockPin);
+lockPinEntry.addEventListener("keydown", event => { if (event.key === "Enter") submitLockPin(); });
+lockScreen.addEventListener("pointerdown", event => { lockStartY = event.clientY; });
+lockScreen.addEventListener("pointerup", event => {
+  if (lockStartY !== null && lockStartY - event.clientY > 55 && !event.target.closest("button,input")) requestUnlock();
+  lockStartY = null;
+});
+lockScreen.addEventListener("keydown", event => {
+  if (event.key === "Escape") return;
+  if (event.key.length === 1 || event.key === "Enter") {
+    if (lockPinPanel.hidden) requestUnlock();
+  }
+});
+$("#lockQuickSettings").addEventListener("click", () => {
+  closeLockScreen();
+  $("#openSettings").click();
+  $("#settingsBackdrop").scrollTop = 0;
+});
+$("#lockPowerButton").addEventListener("click", () => {
+  $("#lockPowerButton").textContent = "↻";
+  $("#lockPowerButton").title = "Restart CometOS";
+  $("#lockPowerButton").onclick = () => location.reload();
+});
+$("#lockAccountButton").addEventListener("click", () => {
+  $("#lockAccountMenu").hidden = !$("#lockAccountMenu").hidden;
+});
+$$("[data-account]", lockScreen).forEach(button => button.addEventListener("click", () => {
+  const name = button.dataset.account;
+  $("#lockAccountName").textContent = name;
+  $("#lockAvatar").textContent = name.slice(0,1).toUpperCase();
+  $("#lockPinName").textContent = name;
+  $("#lockPinAvatar").textContent = name.slice(0,1).toUpperCase();
+  $("#lockAccountMenu").hidden = true;
+}));
+$("#clearLockNotifications").addEventListener("click", () => {
+  $$(".lock-notification", lockScreen).forEach(item => item.remove());
+  $("#lockNotifications").insertAdjacentHTML("beforeend", '<p class="lock-empty-notifications">You’re all caught up.</p>');
+});
+$$("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
+  if (button.dataset.lockQuick === "record") {
+    lockQuickRecording = !lockQuickRecording;
+    button.classList.toggle("is-active", lockQuickRecording);
+    button.querySelector("span").textContent = lockQuickRecording ? "Recording on" : "Recording";
+  } else {
+    const message = prompt("Quick message");
+    if (message && message.trim()) {
+      const card = document.createElement("article");
+      card.className = "lock-notification";
+      card.innerHTML = '<span class="notification-app-icon">✉</span><div><strong>Quick message</strong><p></p><small>Just now</small></div>';
+      card.querySelector("p").textContent = message.trim();
+      $("#lockNotifications").appendChild(card);
+    }
+  }
+}));
+$("#lockDepthToggle").addEventListener("change", saveLockPrefs);
+$("#lockWidgetsToggle").addEventListener("change", saveLockPrefs);
+$("#lockNotificationsToggle").addEventListener("change", saveLockPrefs);
+$("#lockGreetingInput").addEventListener("change", saveLockPrefs);
+const initialLockPrefs = readLockPrefs();
+$("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
+$("#lockWidgetsToggle").checked = initialLockPrefs.widgets !== false;
+$("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false;
+$("#lockGreetingInput").value = initialLockPrefs.greeting || "Welcome back";
+applyLockPrefs(initialLockPrefs);
+$("#saveLockPin").addEventListener("click", () => {
+  const pin = $("#lockPinInput").value.trim();
+  if (!/^\\d{4,8}$/.test(pin)) {
+    showToast("Choose a PIN with 4–8 digits.");
+    return;
+  }
+  localStorage.setItem(lockPinKey, pin);
+  $("#lockPinInput").value = "";
+  refreshLockPinStatus();
+  showToast("Lock-screen PIN set.");
+});
+$("#removeLockPin").addEventListener("click", () => {
+  localStorage.removeItem(lockPinKey);
+  $("#lockPinInput").value = "";
+  refreshLockPinStatus();
+  showToast("Lock-screen PIN removed.");
+});
+refreshLockPinStatus();
+
