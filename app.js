@@ -1214,6 +1214,9 @@ $("#motionToggle").addEventListener("change", event => {
 });
 
 $("#wallpaperSelect").addEventListener("change", event => {
+  // Selecting a built-in wallpaper returns from any uploaded photo to the shader background.
+  desktopWallpaperImage = "";
+  if (typeof window.setDesktopWallpaperImage === "function") window.setDesktopWallpaperImage("");
   const midnight = event.target.value === "midnight";
   document.body.classList.toggle("midnight", midnight);
   window.dispatchEvent(new CustomEvent("comet:wallpaper", { detail: event.target.value }));
@@ -1245,15 +1248,22 @@ cometForm.addEventListener("submit", event => {
 
 // Persist appearance settings between visits
 const appearanceStorageKey = "desktop.appearance.v1";
+let desktopWallpaperImage = "";
 function saveAppearance() {
   const appearance = {
     glass: $("#glassSlider").value,
     reduceMotion: $("#motionToggle").checked,
     wallpaper: $("#wallpaperSelect").value,
+    wallpaperImage: desktopWallpaperImage,
     liquidIcons: liquidIconsToggle.checked
   };
-  try { localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance)); }
-  catch (error) { console.warn("Desktop could not save appearance settings.", error); }
+  try {
+    localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance));
+    return true;
+  } catch (error) {
+    console.warn("Desktop could not save appearance settings.", error);
+    return false;
+  }
 }
 try {
   const savedAppearance = JSON.parse(localStorage.getItem(appearanceStorageKey) || "null");
@@ -1270,6 +1280,10 @@ try {
       $("#wallpaperSelect").value = savedAppearance.wallpaper;
       $("#wallpaperSelect").dispatchEvent(new Event("change", { bubbles: true }));
     }
+    desktopWallpaperImage = typeof savedAppearance.wallpaperImage === "string" ? savedAppearance.wallpaperImage : "";
+    if (desktopWallpaperImage && typeof window.setDesktopWallpaperImage === "function") {
+      window.setDesktopWallpaperImage(desktopWallpaperImage);
+    }
   }
 } catch (error) {
   console.warn("Desktop appearance settings could not be restored.", error);
@@ -1281,6 +1295,54 @@ liquidIconsToggle.addEventListener("change", event => {
 $("#glassSlider").addEventListener("input", saveAppearance);
 $("#motionToggle").addEventListener("change", saveAppearance);
 $("#wallpaperSelect").addEventListener("change", saveAppearance);
+
+$("#desktopWallpaperUpload").addEventListener("change", event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showToast("Choose an image file for the home-screen wallpaper.");
+    event.target.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onerror = () => showToast("That wallpaper photo could not be read.");
+  reader.onload = () => {
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1, 1600 / image.width, 1000 / image.height);
+      const photo = document.createElement("canvas");
+      photo.width = Math.max(1, Math.round(image.width * scale));
+      photo.height = Math.max(1, Math.round(image.height * scale));
+      const context = photo.getContext("2d");
+      if (!context) {
+        showToast("This browser could not prepare that wallpaper photo.");
+        return;
+      }
+      context.drawImage(image, 0, 0, photo.width, photo.height);
+      desktopWallpaperImage = photo.toDataURL("image/jpeg", .82);
+      if (typeof window.setDesktopWallpaperImage === "function") {
+        window.setDesktopWallpaperImage(desktopWallpaperImage);
+      }
+      if (saveAppearance()) {
+        showToast("Home-screen wallpaper updated.");
+      } else {
+        showToast("Wallpaper applied, but could not be saved. Try a smaller photo.");
+      }
+    };
+    image.onerror = () => showToast("That wallpaper photo could not be opened.");
+    image.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+$("#clearDesktopWallpaper").addEventListener("click", () => {
+  desktopWallpaperImage = "";
+  $("#desktopWallpaperUpload").value = "";
+  $("#wallpaperSelect").value = "silver";
+  $("#wallpaperSelect").dispatchEvent(new Event("change", { bubbles: true }));
+  saveAppearance();
+  showToast("Default home-screen wallpaper restored.");
+});
 
 // Desktop lock screen: visual lock, optional local demo PIN, and personalisation.
 const lockScreen = $("#lockScreen");
