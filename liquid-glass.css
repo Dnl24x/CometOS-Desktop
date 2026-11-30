@@ -1451,3 +1451,182 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   z-index: 10120 !important;
   pointer-events: auto !important;
 }
+
+
+/* Lock-screen power menu: expose only the three actions that belong here. */
+#cometSystemMenu.lock-menu-open > button[data-comet-action="settings"],
+#cometSystemMenu.lock-menu-open > button[data-comet-action="lock-screen"],
+#cometSystemMenu.lock-menu-open > button[data-comet-action="credits"] {
+  display:none !important;
+}
+#cometSystemMenu.lock-menu-open {
+  width:226px !important;
+  padding:11px !important;
+  border-radius:22px !important;
+  background:
+    radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.16),transparent 48%),
+    linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),
+    rgba(17,35,62,.90) !important;
+  border:1px solid rgba(230,242,255,.26) !important;
+  box-shadow:0 24px 64px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(175%) !important;
+  backdrop-filter:blur(26px) saturate(175%) !important;
+}
+
+/* Complete lock-screen Liquid Glass pass: notification stack, labels, text,
+   quick controls, account area and every floating surface share one material. */
+.lock-screen .lock-notifications {
+  padding:0;
+  color:rgba(247,250,255,.94);
+}
+.lock-screen .lock-notifications-heading {
+  color:rgba(239,246,255,.82) !important;
+  font-size:10px !important;
+  font-weight:750 !important;
+  letter-spacing:.16em !important;
+  text-shadow:0 2px 12px rgba(0,0,0,.28);
+}
+.lock-screen .lock-notifications-heading button {
+  min-height:27px;
+  padding:4px 9px !important;
+  border:1px solid rgba(230,242,255,.18) !important;
+  border-radius:999px !important;
+  background:rgba(17,35,62,.48) !important;
+  color:rgba(247,250,255,.9) !important;
+  font-size:10px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  backdrop-filter:blur(16px) saturate(160%);
+}
+.lock-screen .lock-notification {
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:13px 15px !important;
+  min-height:68px;
+  border:1px solid rgba(230,242,255,.25) !important;
+  border-radius:19px !important;
+  background:
+    radial-gradient(120% 150% at 8% 0%,rgba(255,255,255,.17),transparent 50%),
+    linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),
+    rgba(17,35,62,.58) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.12) !important;
+  color:#f7faff !important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%) !important;
+  backdrop-filter:blur(22px) saturate(180%) !important;
+}
+.lock-screen .lock-notification > div {min-width:0;flex:1}
+.lock-screen .lock-notification strong {
+  display:block;
+  color:#fff !important;
+  font-size:11px !important;
+  font-weight:750 !important;
+  letter-spacing:.01em;
+}
+.lock-screen .lock-notification p {
+  margin:4px 0 3px !important;
+  color:rgba(242,247,255,.88) !important;
+  font-size:12px !important;
+  line-height:1.4 !important;
+}
+.lock-screen .lock-notification small {
+  color:rgba(223,236,252,.58) !important;
+  font-size:9px !important;
+}
+.lock-screen .notification-app-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  border:1px solid rgba(230,242,255,.24) !important;
+  border-radius:12px !important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06)),
+    rgba(17,35,62,.55) !important;
+  color:#fff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 14px rgba(0,0,0,.16) !important;
+}
+.lock-screen .lock-empty-notifications {
+  padding:15px 18px;
+  border:1px solid rgba(230,242,255,.2);
+  border-radius:17px;
+  background:rgba(17,35,62,.52);
+  color:rgba(245,249,255,.8);
+  font-size:12px;
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+}
+.lock-screen .lock-widget,
+.lock-screen .lock-account,
+.lock-screen .lock-quick-bar button,
+.lock-screen .lock-screen-footer button,
+.lock-screen .lock-status-bar {
+  border:1px solid rgba(230,242,255,.25) !important;
+  background:
+    radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.17),transparent 48%),
+    linear-gradient(155deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 55%,rgba(255,255,255,.05)),
+    rgba(17,35,62,.52) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.2) !important;
+  color:#fff !important;
+}
+.lock-screen .lock-widget strong,
+.lock-screen .lock-account strong {color:#fff !important}
+.lock-screen .lock-widget small,
+.lock-screen .lock-account small {color:rgba(232,241,255,.72) !important}
+.lock-screen .lock-clock-block,
+.lock-screen .lock-date,
+.lock-screen .lock-time,
+.lock-screen .lock-greeting,
+.lock-screen-top > #lockTopDate {
+  color:#fff;
+  text-shadow:0 3px 18px rgba(0,0,0,.38);
+}
+.lock-screen .lock-greeting {color:rgba(244,248,255,.84)}
+.lock-screen .lock-screen-footer button {
+  width:48px !important;
+  height:48px !important;
+  border-radius:50% !important;
+  color:#fff !important;
+  font-size:18px !important;
+}
+.lock-screen .lock-screen-footer button:hover,
+.lock-screen .lock-notification:hover,
+.lock-screen .lock-widget:hover,
+.lock-screen .lock-quick-bar button:hover,
+.lock-screen .lock-account:hover {
+  border-color:rgba(240,248,255,.48) !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+.lock-screen .lock-account-menu {
+  border:1px solid rgba(230,242,255,.26) !important;
+  border-radius:18px !important;
+  background:rgba(17,35,62,.92) !important;
+  box-shadow:0 22px 55px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.18) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(175%) !important;
+  backdrop-filter:blur(24px) saturate(175%) !important;
+}
+.lock-screen .lock-account-menu button {
+  width:100%;
+  min-height:38px;
+  padding:8px 11px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:#fff !important;
+  text-align:left;
+}
+.lock-screen .lock-account-menu button:hover {background:rgba(255,255,255,.12) !important}
+.lock-screen .lock-customize-panel,
+.lock-screen .lock-pin-panel {
+  border:1px solid rgba(230,242,255,.27) !important;
+  border-radius:24px !important;
+  background:
+    radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.17),transparent 48%),
+    linear-gradient(155deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 55%),
+    rgba(17,35,62,.92) !important;
+  box-shadow:0 24px 65px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(175%) !important;
+  backdrop-filter:blur(26px) saturate(175%) !important;
+}
