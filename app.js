@@ -1398,7 +1398,7 @@ function syncLockCustomizePanel() {
   $("#lockScreenClockSize").value = String(Math.max(80, Math.min(140, Number(prefs.clockSize) || 100)));
   $("#lockScreenAnimationsToggle").checked = prefs.animations !== false;
   $("#lockScreenQuickActionsToggle").checked = prefs.quickActions !== false;
-  $$$("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
+  $$("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
 }
 function saveLockCustomizePanel() {
   const prefs = readLockPrefs();
