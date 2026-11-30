@@ -2248,6 +2248,9 @@ body.credits-open { overflow: hidden; }
 .lock-screen .lock-time { position:relative; z-index:1; }
 .lock-screen.lock-depth-off .lock-time { text-shadow:none; }
 .lock-screen-wallpaper { transition:background .35s ease,filter .35s ease; }
+.lock-wallpaper-moonlit .lock-screen-wallpaper {
+  background: #061a38 url("assets/lockscreen-moonlit.svg") center center / cover no-repeat;
+}
 .lock-wallpaper-midnight .lock-screen-wallpaper {
   background: radial-gradient(ellipse at 50% 18%,rgba(69,111,188,.55),transparent 48%),linear-gradient(145deg,#07152d 0%,#102b56 48%,#050b1a 100%);
 }
@@ -2261,3 +2264,15 @@ body.credits-open { overflow: hidden; }
   .lock-account-add { flex-wrap:wrap; }
   .lock-account-add input { flex-basis:100%; }
 }
+
+
+/* Lock-screen photo controls */
+.lock-wallpaper-reset-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:8px 0 4px; color:var(--muted,#aab5c5); font-size:11px;
+}
+.lock-wallpaper-reset-row button {
+  border:1px solid rgba(255,255,255,.16); border-radius:9px;
+  padding:8px 11px; color:inherit; background:rgba(255,255,255,.08); cursor:pointer;
+}
+#lockWallpaperUpload { max-width:210px; min-width:0; color:inherit; font-size:11px; }
