@@ -2349,3 +2349,147 @@ html, body {
   .lock-notifications .lock-notification:nth-of-type(n+3) { display:none; }
   .lock-quick-bar { top:auto; bottom:68px; transform:none; }
 }
+
+
+/* Refined CometOS lock screen — same desktop wallpaper and the same Liquid Glass language. */
+.lock-screen-wallpaper {
+  z-index:-2;
+  background-color:#071426;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.lock-screen-top {
+  width:calc(100% - 44px);
+  min-height:58px;
+  margin:16px 22px 0;
+  padding:9px 24px;
+  border:1px solid rgba(255,255,255,.30);
+  border-radius:22px;
+  background:
+    radial-gradient(120% 180% at 10% -45%,rgba(255,255,255,.34),transparent 55%),
+    linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 48%,rgba(100,175,255,.08)),
+    rgba(15,28,47,.30);
+  -webkit-backdrop-filter:blur(28px) saturate(190%) contrast(1.06);
+  backdrop-filter:blur(28px) saturate(190%) contrast(1.06);
+  box-shadow:0 16px 44px rgba(0,0,0,.24),inset 0 1px 1px rgba(255,255,255,.52),inset 0 -1px 0 rgba(0,0,0,.18);
+}
+.lock-screen-top::before {
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,.18),transparent 26%,transparent 74%,rgba(133,193,255,.12));
+}
+.lock-main {
+  width:min(100%,980px);
+  padding:clamp(8px,1.6vh,16px) 24px;
+  gap:clamp(8px,1.25vh,13px);
+  justify-content:center;
+}
+.lock-clock-block {padding:0 20px;text-shadow:0 8px 36px rgba(0,0,0,.18)}
+.lock-date {font-size:clamp(13px,1.4vw,17px);letter-spacing:.07em}
+.lock-time {font-size:clamp(76px,12.5vh,138px);font-weight:550;letter-spacing:-.075em;line-height:.92}
+.lock-greeting {font-size:clamp(16px,1.6vw,21px);margin-top:7px}
+.lock-widgets {gap:12px;width:min(100%,740px)}
+.lock-widget {
+  min-width:175px;min-height:76px;padding:13px 17px;border-radius:20px;
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,.30),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.025) 48%,rgba(100,175,255,.08)),
+    rgba(15,28,47,.28) !important;
+  border:1px solid rgba(255,255,255,.32) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+  box-shadow:0 15px 38px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.48),inset 0 -1px 0 rgba(0,0,0,.16) !important;
+}
+.lock-account {
+  min-height:70px;padding:9px 20px 9px 10px;border-radius:24px;
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,.34),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.025) 48%,rgba(100,175,255,.09)),
+    rgba(15,28,47,.30) !important;
+  border:1px solid rgba(255,255,255,.34) !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.25),inset 0 1.3px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.18) !important;
+}
+.lock-notifications {width:min(100%,600px);gap:8px}
+.lock-notification {
+  padding:11px 14px;border-radius:17px;
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,.30),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.025) 48%,rgba(100,175,255,.08)),
+    rgba(15,28,47,.30) !important;
+  border:1px solid rgba(255,255,255,.32) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.20),inset 0 1px 1px rgba(255,255,255,.46) !important;
+}
+.lock-notifications-heading {text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lock-quick-bar button {
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,.30),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.025) 48%,rgba(100,175,255,.08)),
+    rgba(15,28,47,.30) !important;
+  border:1px solid rgba(255,255,255,.32) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.20),inset 0 1px 1px rgba(255,255,255,.46) !important;
+}
+.lock-screen-footer {padding:8px 26px 15px}
+.lock-screen-footer button {
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,.30),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.025) 48%,rgba(100,175,255,.08)),
+    rgba(15,28,47,.30) !important;
+  border:1px solid rgba(255,255,255,.32) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+  backdrop-filter:blur(28px) saturate(190%) contrast(1.06) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.20),inset 0 1px 1px rgba(255,255,255,.46) !important;
+}
+.lock-customize-panel {
+  position:absolute;z-index:8;right:26px;top:88px;width:min(360px,calc(100vw - 32px));
+  max-height:calc(100dvh - 170px);overflow:auto;padding:19px;border-radius:24px;
+  color:#f4f7ff;
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,.34),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.035) 48%,rgba(100,175,255,.10)),
+    rgba(12,27,50,.76);
+  border:1px solid rgba(255,255,255,.34);
+  -webkit-backdrop-filter:blur(34px) saturate(195%) contrast(1.08);
+  backdrop-filter:blur(34px) saturate(195%) contrast(1.08);
+  box-shadow:0 24px 70px rgba(0,0,0,.38),inset 0 1px 1px rgba(255,255,255,.52);
+}
+.lock-customize-panel[hidden] {display:none !important}
+.lock-customize-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.lock-customize-heading h2 {margin:4px 0 0;font:700 21px Manrope,sans-serif;letter-spacing:-.04em}
+.lock-customize-heading > button {width:32px;height:32px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(255,255,255,.12);color:white;font-size:21px;cursor:pointer}
+.lock-customize-section {padding:13px 0;border-top:1px solid rgba(255,255,255,.13)}
+.lock-customize-section > strong,.lock-customize-greeting > strong {display:block;font-size:12px;margin-bottom:11px}
+.lock-wallpaper-choices {display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lock-wallpaper-choices button {min-width:0;padding:4px;border:1px solid transparent;border-radius:12px;background:transparent;color:white;cursor:pointer}
+.lock-wallpaper-choices button.selected {border-color:rgba(190,225,255,.95);background:rgba(255,255,255,.12)}
+.wallpaper-swatch {display:block;height:48px;border-radius:8px;border:1px solid rgba(255,255,255,.2)}
+.wallpaper-swatch-desktop {background:radial-gradient(ellipse at 75% 55%,#2876e8,#10285c 50%,#07152d)}
+.wallpaper-swatch-moonlit {background:linear-gradient(145deg,#0a2447,#2376a3 55%,#020b20)}
+.wallpaper-swatch-midnight {background:linear-gradient(145deg,#07152d,#102b56 55%,#050b1a)}
+.wallpaper-swatch-aurora {background:radial-gradient(ellipse at 20% 30%,#20a88f,transparent 50%),linear-gradient(145deg,#081b35,#182f70)}
+.lock-wallpaper-choices small {display:block;margin-top:5px;font-size:10px}
+.lock-photo-choice {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:11px;color:rgba(239,246,255,.84)}
+.lock-photo-choice input {max-width:170px;font-size:10px}
+.lock-customize-toggles {display:grid;gap:13px}
+.lock-customize-toggles label {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lock-customize-toggles strong,.lock-customize-toggles small {display:block}
+.lock-customize-toggles strong {font-size:12px}
+.lock-customize-toggles small {font-size:10px;color:rgba(231,239,255,.64);margin-top:2px}
+.lock-customize-greeting {display:block;padding:13px 0;border-top:1px solid rgba(255,255,255,.13)}
+.lock-customize-greeting input {display:block;width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(255,255,255,.09);color:white;outline:none}
+.lock-customize-done {width:100%;padding:11px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:linear-gradient(120deg,rgba(65,136,255,.8),rgba(30,86,190,.85));color:white;font-weight:700;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.34),0 8px 24px rgba(0,0,0,.18)}
+@media(max-height:760px) {
+ .lock-time {font-size:clamp(70px,10vh,110px)}
+ .lock-widget {min-height:62px;padding:9px 12px}
+ .lock-notification {padding:8px 11px}
+ .lock-screen-footer {padding-bottom:9px}
+}
+@media(max-width:700px) {
+ .lock-screen-top {width:calc(100% - 24px);margin:10px 12px 0;padding:8px 14px;border-radius:18px}
+ .lock-customize-panel {right:12px;top:74px}
+ .lock-main {padding:8px 12px;gap:9px}
+ .lock-time {font-size:clamp(72px,17vw,112px)}
+}
