@@ -1,5 +1,5 @@
 const $ = (selector, root = document) => root.querySelector(selector);
-const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const queryAll = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 // Migrate saved preferences from the previous internal namespace.
 const previousStoragePrefix = ["come", "tos."].join("");
@@ -180,7 +180,7 @@ const widgetInfo = {
 };
 
 function saveWidgets() {
-  const widgets = $$(".placed-widget", placedWidgets).map(card => ({
+  const widgets = queryAll(".placed-widget", placedWidgets).map(card => ({
     id: card.dataset.id,
     kind: card.dataset.kind,
     x: parseFloat(card.style.left) || 0,
@@ -245,7 +245,7 @@ try {
 }
 
 // Tray cards are always draggable
-$$(".tray-card", widgetTray).forEach(card => {
+queryAll(".tray-card", widgetTray).forEach(card => {
   card.draggable = true;
 });
 
@@ -303,7 +303,7 @@ workspace.addEventListener("drop", event => {
   const widgetId = event.dataTransfer.getData("desktop-widget-id");
 
   if (widgetId) {
-    const card = $$(".placed-widget", placedWidgets)
+    const card = queryAll(".placed-widget", placedWidgets)
       .find(item => item.dataset.id === widgetId);
 
     if (card) {
@@ -327,7 +327,7 @@ workspace.addEventListener("drop", event => {
 
 // Desktop shortcuts: freely movable and remembered independently of widgets.
 const desktopIconStorageKey = "desktop.desktop-icons.v1";
-const desktopIcons = $$(".desktop-icon", workspace);
+const desktopIcons = queryAll(".desktop-icon", workspace);
 function saveDesktopIcons() {
   const positions = desktopIcons.map(icon => ({
     id: icon.dataset.desktopIcon,
@@ -457,7 +457,7 @@ function openRecycleBin() {
     openRecycleBin();
     showToast("Recycling Bin emptied.");
   });
-  $$(".bin-item [data-restore-bin]").forEach(button => button.addEventListener("click", () => {
+  queryAll(".bin-item [data-restore-bin]").forEach(button => button.addEventListener("click", () => {
     const item = recycledWidgets[Number(button.dataset.restoreBin)];
     if (!item) return;
     addWidget(item.kind, item.x, item.y, item.id);
@@ -477,7 +477,7 @@ $("#recycleBin").addEventListener("dragover", event => {
 $("#recycleBin").addEventListener("drop", event => {
   event.preventDefault();
   const id = event.dataTransfer.getData("desktop-widget-id");
-  const card = $$(".placed-widget", placedWidgets).find(item => item.dataset.id === id);
+  const card = queryAll(".placed-widget", placedWidgets).find(item => item.dataset.id === id);
   if (card) recycleWidget(card);
 });
 
@@ -757,7 +757,7 @@ function openApp(name, sourceElement) {
   }
 }
 
-$$("[data-open]").forEach(button => {
+queryAll("[data-open]").forEach(button => {
   button.addEventListener("click", () => openApp(button.dataset.open, button));
 });
 
@@ -845,7 +845,7 @@ function openStartMenu() {
     }
   });
   const search = $("#startMenuSearch", startMenuPanel);
-  const items = $$("[data-start-item]", startMenuPanel);
+  const items = queryAll("[data-start-item]", startMenuPanel);
   const emptyState = $(".start-menu-empty", startMenuPanel);
   search.addEventListener("input", () => {
     const query = search.value.trim().toLowerCase();
@@ -1443,7 +1443,7 @@ function syncLockCustomizePanel() {
   $("#lockScreenClockSize").value = String(Math.max(80, Math.min(140, Number(prefs.clockSize) || 100)));
   $("#lockScreenAnimationsToggle").checked = prefs.animations !== false;
   $("#lockScreenQuickActionsToggle").checked = prefs.quickActions !== false;
-  $$("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
+  queryAll("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
 }
 function saveLockCustomizePanel() {
   const prefs = readLockPrefs();
@@ -1482,7 +1482,7 @@ $("#lockCustomizeDone").addEventListener("click", () => {
 ["lockScreenWidgetsToggle","lockWidgetWeather","lockWidgetNext","lockWidgetCalendar","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle"].forEach(id => {
   $("#"+id).addEventListener("change", saveLockCustomizePanel);
 });
-$$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
+queryAll("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
   const prefs = readLockPrefs();
   prefs.wallpaper = button.dataset.lockWallpaper;
   prefs.backgroundImage = "";
@@ -1612,10 +1612,10 @@ $("#lockNotifications").addEventListener("click", event => {
   }
 });
 $("#clearLockNotifications").addEventListener("click", () => {
-  $$(".lock-notification", lockScreen).forEach(item => item.remove());
+  queryAll(".lock-notification", lockScreen).forEach(item => item.remove());
   $("#lockNotifications").insertAdjacentHTML("beforeend", '<p class="lock-empty-notifications">You’re all caught up.</p>');
 });
-$$("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
+queryAll("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
   if (button.dataset.lockQuick === "record") {
     lockQuickRecording = !lockQuickRecording;
     button.hidden = !lockQuickRecording;
