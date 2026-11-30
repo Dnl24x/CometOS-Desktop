@@ -1293,7 +1293,37 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .credits-content a:hover { text-decoration: underline; }
 .comet-system-menu .menu-credits-panel { margin: -3px 3px 4px; border-top: 1px solid rgba(255,255,255,.12); }
 .comet-system-menu .credits-content { padding: 11px 8px 8px; font-size: 9px; }
-.settings-modal { max-height: calc(100vh - 40px); overflow-y: auto; }
+.settings-modal {
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 36px);
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: rgba(235,245,255,.72) rgba(255,255,255,.08);
+}
+.settings-modal::-webkit-scrollbar { width: 11px; }
+.settings-modal::-webkit-scrollbar-track {
+  margin: 18px 5px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.08);
+}
+.settings-modal::-webkit-scrollbar-thumb {
+  min-height: 38px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(235,245,255,.72);
+  background-clip: padding-box;
+}
+.settings-modal::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,.95);
+  background-clip: padding-box;
+}
+.comet-system-menu {
+  z-index: 10050;
+  pointer-events: auto;
+}
+#brandButton { position: relative; z-index: 10051; pointer-events: auto; cursor: pointer; }
 
 
 /* Full-screen Minecraft-style credits page */
