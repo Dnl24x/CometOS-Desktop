@@ -2417,3 +2417,32 @@ body .topbar .top-island.glass-panel.liquid-surface::before {
     radial-gradient(120% 72% at 10% -8%,rgba(255,255,255,.10),transparent 58%) !important;
   opacity:.72 !important;
 }
+
+/* Settings: only show a scrollbar when the panel content needs to scroll. */
+#settingsBackdrop .settings-modal {
+  max-height:calc(100dvh - 32px) !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  scrollbar-gutter:auto !important;
+  scrollbar-width:thin !important;
+  scrollbar-color:rgba(245,250,255,.82) rgba(255,255,255,.10) !important;
+}
+#settingsBackdrop .settings-modal::-webkit-scrollbar {
+  width:10px;
+}
+#settingsBackdrop .settings-modal::-webkit-scrollbar-track {
+  margin:14px 3px;
+  border-radius:999px;
+  background:rgba(255,255,255,.10);
+}
+#settingsBackdrop .settings-modal::-webkit-scrollbar-thumb {
+  min-height:40px;
+  border:2px solid transparent;
+  border-radius:999px;
+  background:rgba(245,250,255,.82);
+  background-clip:padding-box;
+}
+#settingsBackdrop .settings-modal::-webkit-scrollbar-thumb:hover {
+  background:rgba(255,255,255,.98);
+  background-clip:padding-box;
+}
