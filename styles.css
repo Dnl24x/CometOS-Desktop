@@ -2686,3 +2686,32 @@ html, body {
  .lock-screen,.lock-screen.is-unlocking {transition:opacity .12s linear !important;transform:none !important;filter:none !important}
  .lock-screen.is-unlocking * {animation:none !important}
 }
+
+/* Keep lock-screen personalisation fully visible and centred on every display. */
+.lock-screen:has(#lockCustomizePanel:not([hidden])) {overflow:visible}
+#lockCustomizePanel {
+  position:fixed !important;
+  left:50% !important;
+  top:50% !important;
+  right:auto !important;
+  bottom:auto !important;
+  transform:translate(-50%,-50%) !important;
+  width:min(520px,calc(100vw - 32px)) !important;
+  max-width:calc(100vw - 32px) !important;
+  max-height:calc(100dvh - 32px) !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  box-sizing:border-box;
+  z-index:10140 !important;
+}
+@media(max-width:700px) {
+  #lockCustomizePanel {
+    left:50% !important;
+    top:50% !important;
+    right:auto !important;
+    width:calc(100vw - 24px) !important;
+    max-width:calc(100vw - 24px) !important;
+    max-height:calc(100dvh - 24px) !important;
+  }
+}
