@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const KEY = "cometos.setup.v1";
+  const KEY = "desktop.setup.v1";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));

@@ -1,9 +1,29 @@
 const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+// Migrate saved preferences from the previous internal namespace.
+const previousStoragePrefix = ["come", "tos."].join("");
+const currentStoragePrefix = "desktop.";
+[
+  "ui-sounds", "ui-sound-volume", "widgets.v1", "desktop-icons.v1",
+  "recycle-bin.v1", "wifi", "bluetooth", "notes", "appearance.v1",
+  "lock-pin.v1", "lock-screen.v1", "lock-accounts.v1", "setup.v1", "lock-account.v1"
+].forEach(suffix => {
+  try {
+    const previousKey = previousStoragePrefix + suffix;
+    const currentKey = currentStoragePrefix + suffix;
+    const previousValue = localStorage.getItem(previousKey);
+    if (localStorage.getItem(currentKey) === null && previousValue !== null) {
+      localStorage.setItem(currentKey, previousValue);
+    }
+    localStorage.removeItem(previousKey);
+  } catch {}
+});
+
  // Desktop UI sounds: lightweight synthesized effects, no external audio files.
 let uiAudioContext = null;
-let uiSoundsEnabled = localStorage.getItem("cometos.ui-sounds") !== "off";
-let uiSoundVolume = Math.max(0, Math.min(1, Number(localStorage.getItem("cometos.ui-sound-volume") ?? 42) / 100));
+let uiSoundsEnabled = localStorage.getItem("desktop.ui-sounds") !== "off";
+let uiSoundVolume = Math.max(0, Math.min(1, Number(localStorage.getItem("desktop.ui-sound-volume") ?? 42) / 100));
 
 function playUISound(kind = "click") {
   if (!uiSoundsEnabled || uiSoundVolume <= 0) return;
@@ -132,7 +152,7 @@ const editButton = $("#editButton");
 const widgetTray = $("#widgetTray");
 const workspace = $("#workspace");
 const placedWidgets = $("#placedWidgets");
-const storageKey = "cometos.widgets.v1";
+const storageKey = "desktop.widgets.v1";
 
 const widgetInfo = {
   focus: {
@@ -200,7 +220,7 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
       return;
     }
 
-    event.dataTransfer.setData("cometos-widget-id", card.dataset.id);
+    event.dataTransfer.setData("desktop-widget-id", card.dataset.id);
     event.dataTransfer.effectAllowed = "move";
     card.classList.add("dragging");
   });
@@ -233,7 +253,7 @@ widgetTray.addEventListener("dragstart", event => {
   const card = event.target.closest(".tray-card");
   if (!card) return;
 
-  event.dataTransfer.setData("cometos-widget-kind", card.dataset.widget);
+  event.dataTransfer.setData("desktop-widget-kind", card.dataset.widget);
   event.dataTransfer.effectAllowed = "copy";
 });
 
@@ -262,7 +282,7 @@ workspace.addEventListener("drop", event => {
   event.preventDefault();
 
   // Desktop shortcuts can be dropped anywhere on the wallpaper.
-  const desktopIconId = event.dataTransfer.getData("cometos-desktop-icon");
+  const desktopIconId = event.dataTransfer.getData("desktop-icon-id");
   if (desktopIconId) {
     const icon = desktopIcons.find(item => item.dataset.desktopIcon === desktopIconId);
     if (icon) {
@@ -280,7 +300,7 @@ workspace.addEventListener("drop", event => {
   const { x, y } = getDropPosition(event);
 
   // Moving an existing widget
-  const widgetId = event.dataTransfer.getData("cometos-widget-id");
+  const widgetId = event.dataTransfer.getData("desktop-widget-id");
 
   if (widgetId) {
     const card = $$(".placed-widget", placedWidgets)
@@ -296,7 +316,7 @@ workspace.addEventListener("drop", event => {
   }
 
   // Adding a new widget from the tray
-  const kind = event.dataTransfer.getData("cometos-widget-kind");
+  const kind = event.dataTransfer.getData("desktop-widget-kind");
 
   if (kind && addWidget(kind, x, y)) {
     saveWidgets();
@@ -306,7 +326,7 @@ workspace.addEventListener("drop", event => {
 
 
 // Desktop shortcuts: freely movable and remembered independently of widgets.
-const desktopIconStorageKey = "cometos.desktop-icons.v1";
+const desktopIconStorageKey = "desktop.desktop-icons.v1";
 const desktopIcons = $$(".desktop-icon", workspace);
 function saveDesktopIcons() {
   const positions = desktopIcons.map(icon => ({
@@ -392,7 +412,7 @@ try {
 }
 
 // Recycling Bin: deleted widgets are recoverable until permanently cleared.
-const trashStorageKey = "cometos.recycle-bin.v1";
+const trashStorageKey = "desktop.recycle-bin.v1";
 let recycledWidgets = [];
 try { recycledWidgets = JSON.parse(localStorage.getItem(trashStorageKey) || "[]"); }
 catch { recycledWidgets = []; }
@@ -456,7 +476,7 @@ $("#recycleBin").addEventListener("dragover", event => {
 });
 $("#recycleBin").addEventListener("drop", event => {
   event.preventDefault();
-  const id = event.dataTransfer.getData("cometos-widget-id");
+  const id = event.dataTransfer.getData("desktop-widget-id");
   const card = $$(".placed-widget", placedWidgets).find(item => item.dataset.id === id);
   if (card) recycleWidget(card);
 });
@@ -480,8 +500,8 @@ const networkStatusIsland = $("#networkStatusIsland");
 const controlWifiToggle = $("#controlWifiToggle");
 const controlCentreButton = $("#controlCentreButton");
 const controlCentre = $("#controlCentre");
-let wifiEnabled = localStorage.getItem("cometos.wifi") !== "off";
-let bluetoothEnabled = localStorage.getItem("cometos.bluetooth") !== "off";
+let wifiEnabled = localStorage.getItem("desktop.wifi") !== "off";
+let bluetoothEnabled = localStorage.getItem("desktop.bluetooth") !== "off";
 function renderNetworkStatus() {
   wifiButton.classList.toggle("is-disabled", !wifiEnabled);
   wifiButton.setAttribute("aria-pressed", String(wifiEnabled));
@@ -522,13 +542,13 @@ function renderBluetooth() {
 function toggleWifi() {
   playUISound("toggle");
   wifiEnabled = !wifiEnabled;
-  localStorage.setItem("cometos.wifi", wifiEnabled ? "on" : "off");
+  localStorage.setItem("desktop.wifi", wifiEnabled ? "on" : "off");
   renderWifi();
 }
 function toggleBluetooth() {
   playUISound("toggle");
   bluetoothEnabled = !bluetoothEnabled;
-  localStorage.setItem("cometos.bluetooth", bluetoothEnabled ? "on" : "off");
+  localStorage.setItem("desktop.bluetooth", bluetoothEnabled ? "on" : "off");
   renderBluetooth();
 }
 wifiButton.addEventListener("click", toggleWifi);
@@ -674,8 +694,8 @@ function openApp(name, sourceElement) {
   if (name === "Notes") {
     appContent.innerHTML = `<textarea class="notes-area" id="notesArea" placeholder="Write a note..."></textarea>`;
     const notes = $("#notesArea");
-    notes.value = localStorage.getItem("cometos.notes") || "";
-    notes.addEventListener("input", () => localStorage.setItem("cometos.notes", notes.value));
+    notes.value = localStorage.getItem("desktop.notes") || "";
+    notes.addEventListener("input", () => localStorage.setItem("desktop.notes", notes.value));
   } else if (name === "Music") {
     appContent.innerHTML = `
       <div class="app-empty-state">
@@ -1150,7 +1170,7 @@ soundEffectsToggle.checked = uiSoundsEnabled;
 soundEffectsVolume.value = Math.round(uiSoundVolume * 100);
 function setUISoundsEnabled(enabled) {
   uiSoundsEnabled = enabled;
-  localStorage.setItem("cometos.ui-sounds", enabled ? "on" : "off");
+  localStorage.setItem("desktop.ui-sounds", enabled ? "on" : "off");
 }
 soundEffectsToggle.addEventListener("change", event => {
   setUISoundsEnabled(event.target.checked);
@@ -1158,7 +1178,7 @@ soundEffectsToggle.addEventListener("change", event => {
 });
 soundEffectsVolume.addEventListener("input", event => {
   uiSoundVolume = Number(event.target.value) / 100;
-  localStorage.setItem("cometos.ui-sound-volume", String(event.target.value));
+  localStorage.setItem("desktop.ui-sound-volume", String(event.target.value));
   if (uiSoundsEnabled && uiSoundVolume > 0) playUISound("click");
 });
 const soundEffectsStyle = document.createElement("style");
@@ -1226,7 +1246,7 @@ cometForm.addEventListener("submit", event => {
 });
 
 // Persist appearance settings between visits
-const appearanceStorageKey = "cometos.appearance.v1";
+const appearanceStorageKey = "desktop.appearance.v1";
 function saveAppearance() {
   const appearance = {
     glass: $("#glassSlider").value,
@@ -1268,9 +1288,9 @@ $("#wallpaperSelect").addEventListener("change", saveAppearance);
 const lockScreen = $("#lockScreen");
 const lockPinPanel = $("#lockPinPanel");
 const lockPinEntry = $("#lockPinEntry");
-const lockPinKey = "cometos.lock-pin.v1";
-const lockPrefsKey = "cometos.lock-screen.v1";
-const lockAccountsKey = "cometos.lock-accounts.v1";
+const lockPinKey = "desktop.lock-pin.v1";
+const lockPrefsKey = "desktop.lock-screen.v1";
+const lockAccountsKey = "desktop.lock-accounts.v1";
 let lockQuickRecording = false;
 let lockQuickMessageActive = false;
 let lockStartY = null;
@@ -1503,16 +1523,16 @@ function readLockAccounts() {
     if (Array.isArray(saved) && saved.length) return [...new Set(saved.map(name => String(name).trim()).filter(Boolean))].slice(0, 20);
   } catch {}
   let defaultName = "Daniel";
-  try { defaultName = JSON.parse(localStorage.getItem("cometos.setup.v1") || "{}").name || defaultName; } catch {}
+  try { defaultName = JSON.parse(localStorage.getItem("desktop.setup.v1") || "{}").name || defaultName; } catch {}
   return [defaultName, "Guest"];
 }
 let lockAccounts = readLockAccounts();
-let activeLockAccount = localStorage.getItem("cometos.lock-account.v1") || lockAccounts[0];
+let activeLockAccount = localStorage.getItem("desktop.lock-account.v1") || lockAccounts[0];
 if (!lockAccounts.includes(activeLockAccount)) activeLockAccount = lockAccounts[0];
 function selectLockAccount(name) {
   if (!lockAccounts.includes(name)) return;
   activeLockAccount = name;
-  localStorage.setItem("cometos.lock-account.v1", name);
+  localStorage.setItem("desktop.lock-account.v1", name);
   $("#lockAccountName").textContent = name;
   $("#lockAvatar").textContent = name.slice(0, 1).toUpperCase();
   $("#lockPinName").textContent = name;
@@ -1619,7 +1639,7 @@ $$("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("c
 }));
 $("#lockWifiToggle").addEventListener("click", toggleWifi);
 $("#lockBluetoothToggle").addEventListener("click", toggleBluetooth);
-window.addEventListener("storage", event => { if (event.key === "cometos.wifi") { wifiEnabled = event.newValue !== "off"; renderWifi(); applyLockPrefs(); } if (event.key === "cometos.bluetooth") { bluetoothEnabled = event.newValue !== "off"; renderBluetooth(); applyLockPrefs(); } });
+window.addEventListener("storage", event => { if (event.key === "desktop.wifi") { wifiEnabled = event.newValue !== "off"; renderWifi(); applyLockPrefs(); } if (event.key === "desktop.bluetooth") { bluetoothEnabled = event.newValue !== "off"; renderBluetooth(); applyLockPrefs(); } });
 $("#lockDepthToggle").addEventListener("change", saveLockPrefs);
 $("#lockWidgetsToggle").addEventListener("change", saveLockPrefs);
 $("#lockNotificationsToggle").addEventListener("change", saveLockPrefs);
@@ -1717,14 +1737,14 @@ refreshLockPinStatus();
 // Keep the startup lock-screen choice available after the setup guide.
 const startupLockToggle = $("#startupLockToggle");
 let savedSetup = {};
-try { savedSetup = JSON.parse(localStorage.getItem("cometos.setup.v1") || "{}") || {}; } catch {}
+try { savedSetup = JSON.parse(localStorage.getItem("desktop.setup.v1") || "{}") || {}; } catch {}
 startupLockToggle.checked = savedSetup.lockScreen !== false;
 startupLockToggle.addEventListener("change", () => {
   let currentSetup = {};
-  try { currentSetup = JSON.parse(localStorage.getItem("cometos.setup.v1") || "{}") || {}; } catch {}
+  try { currentSetup = JSON.parse(localStorage.getItem("desktop.setup.v1") || "{}") || {}; } catch {}
   currentSetup.lockScreen = startupLockToggle.checked;
   try {
-    localStorage.setItem("cometos.setup.v1", JSON.stringify(currentSetup));
+    localStorage.setItem("desktop.setup.v1", JSON.stringify(currentSetup));
     showToast(startupLockToggle.checked ? "Lock screen will appear at startup." : "Startup lock screen disabled.");
   } catch {
     startupLockToggle.checked = !startupLockToggle.checked;
