@@ -2207,4 +2207,207 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
 }
 
 /* Preserve the wallpaper and the existing optical renderers; no extra WebGL
-   contexts, canvas insertion, or changes to wallpaper source/selection. */
+   contexts, canvas insertion, or changes to wallpaper source/selection. */\n
+/* Shared optical Liquid Glass material: same clear shell as the Desktop dropdown. */
+/* Replace older dark fills with a continuous low-tint body and broad edge reflections.
+   Wallpaper, wallpaper selection and all WebGL renderers remain untouched. */
+:root {
+  --desktop-glass-border: rgba(245,251,255,.38);
+  --desktop-glass-shadow: 0 22px 58px rgba(0,0,0,.22),
+    inset 0 1.2px 0 rgba(255,255,255,.58),
+    inset 0 -1px 0 rgba(0,0,0,.16),
+    inset 1px 0 0 rgba(255,255,255,.12),
+    inset -1px 0 0 rgba(175,220,255,.09);
+  --desktop-glass-body:
+    radial-gradient(140% 175% at 7% -8%,rgba(255,255,255,.14) 0%,rgba(255,255,255,.055) 34%,transparent 68%),
+    radial-gradient(135% 165% at 100% 110%,rgba(145,200,248,.075) 0%,transparent 70%),
+    linear-gradient(125deg,rgba(255,255,255,.055),rgba(255,255,255,.022) 52%,rgba(205,230,255,.045)),
+    rgba(220,238,255,.035);
+}
+
+/* Main desktop glass: sidebar, clock, tray, placed widgets, dock and search. */
+.desktop-shell .widget-sidebar,
+.desktop-shell .clock-widget,
+.desktop-shell .tray-card,
+.desktop-shell .placed-widget,
+.desktop-shell .dock,
+.desktop-shell .comet-search {
+  position:relative;
+  isolation:isolate;
+  border:1px solid var(--desktop-glass-border) !important;
+  background:var(--desktop-glass-body) !important;
+  box-shadow:var(--desktop-glass-shadow) !important;
+  -webkit-backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+  backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+}
+.desktop-shell .widget-sidebar,
+.desktop-shell .dock {
+  box-shadow:
+    0 26px 76px rgba(0,0,0,.26),
+    inset 0 1.2px 0 rgba(255,255,255,.58),
+    inset 0 -1px 0 rgba(0,0,0,.16),
+    inset 1px 0 0 rgba(255,255,255,.12),
+    inset -1px 0 0 rgba(175,220,255,.09) !important;
+}
+.desktop-shell .widget-sidebar::before,
+.desktop-shell .clock-widget::before,
+.desktop-shell .tray-card::before,
+.desktop-shell .placed-widget::before,
+.desktop-shell .dock::before,
+.desktop-shell .comet-search::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.16),transparent 19% 70%,rgba(175,220,255,.055)),
+    radial-gradient(120% 72% at 10% -8%,rgba(255,255,255,.10),transparent 58%);
+  opacity:.72;
+}
+.desktop-shell .widget-sidebar > *,
+.desktop-shell .clock-widget > *,
+.desktop-shell .tray-card > *,
+.desktop-shell .placed-widget > *,
+.desktop-shell .dock > *,
+.desktop-shell .comet-search > * {
+  position:relative;
+  z-index:1;
+}
+
+/* Top islands use the same lighter base and regain the soft reflection layer. */
+.topbar .top-island {
+  border:1px solid var(--desktop-glass-border) !important;
+  background:var(--desktop-glass-body) !important;
+  box-shadow:var(--desktop-glass-shadow) !important;
+  -webkit-backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+  backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+}
+body .topbar .top-island.glass-panel.liquid-surface::before {
+  content:"" !important;
+  display:block !important;
+  position:absolute;
+  inset:0;
+  z-index:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.16),transparent 19% 70%,rgba(175,220,255,.055)),
+    radial-gradient(120% 72% at 10% -8%,rgba(255,255,255,.10),transparent 58%);
+  opacity:.72;
+}
+.topbar .top-island > * {
+  position:relative;
+  z-index:1;
+}
+
+/* Lock screen now uses the same clear glass shell as the Desktop dropdown. */
+#lockScreen .lock-clock-block,
+#lockScreen .lock-screen-top > #lockTopDate,
+#lockScreen .lock-status-bar,
+#lockScreen .lock-widget,
+#lockScreen .lock-account,
+#lockScreen .lock-notification,
+#lockScreen .lock-quick-bar button,
+#lockScreen .lock-screen-footer button,
+#lockScreen .lock-account-menu,
+#lockScreen #lockCustomizePanel {
+  position:relative;
+  isolation:isolate;
+  border:1px solid var(--desktop-glass-border) !important;
+  background:var(--desktop-glass-body) !important;
+  box-shadow:var(--desktop-glass-shadow) !important;
+  -webkit-backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+  backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+}
+#lockScreen .lock-clock-block { border-radius:30px !important; }
+#lockScreen .lock-screen-top > #lockTopDate,
+#lockScreen .lock-status-bar { border-radius:999px !important; }
+#lockScreen .lock-clock-block::before,
+#lockScreen .lock-screen-top > #lockTopDate::before,
+#lockScreen .lock-status-bar::before,
+#lockScreen .lock-widget::before,
+#lockScreen .lock-account::before,
+#lockScreen .lock-notification::before,
+#lockScreen .lock-quick-bar button::before,
+#lockScreen .lock-screen-footer button::before,
+#lockScreen .lock-account-menu::before,
+#lockScreen #lockCustomizePanel::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.16),transparent 19% 70%,rgba(175,220,255,.055)),
+    radial-gradient(120% 72% at 10% -8%,rgba(255,255,255,.10),transparent 58%);
+  opacity:.72;
+}
+#lockScreen .lock-clock-block > *,
+#lockScreen .lock-screen-top > #lockTopDate > *,
+#lockScreen .lock-status-bar > *,
+#lockScreen .lock-widget > *,
+#lockScreen .lock-account > *,
+#lockScreen .lock-notification > *,
+#lockScreen .lock-quick-bar button > *,
+#lockScreen .lock-screen-footer button > *,
+#lockScreen .lock-account-menu > *,
+#lockScreen #lockCustomizePanel > * {
+  position:relative;
+  z-index:1;
+}
+#lockScreen .lock-date,
+#lockScreen .lock-time,
+#lockScreen .lock-greeting {
+  color:#fff !important;
+  text-shadow:0 2px 14px rgba(0,0,0,.25),0 0 26px rgba(164,218,255,.10);
+}
+
+/* Account and personalisation popups retain the same glass body at larger scale. */
+#lockScreen .lock-account-menu,
+#lockScreen #lockCustomizePanel {
+  border-radius:24px !important;
+  box-shadow:
+    0 26px 76px rgba(0,0,0,.32),
+    inset 0 1.2px 0 rgba(255,255,255,.58),
+    inset 0 -1px 0 rgba(0,0,0,.16),
+    inset 1px 0 0 rgba(255,255,255,.12),
+    inset -1px 0 0 rgba(175,220,255,.09) !important;
+}
+#lockScreen .lock-account-menu[hidden],
+#lockScreen #lockCustomizePanel[hidden],
+#lockScreen .lock-pin-panel[hidden] { display:none !important; }
+
+/* PIN entry remains readable without the old opaque centre tint. */
+#lockScreen .lock-pin-panel {
+  background:
+    radial-gradient(140% 175% at 7% -8%,rgba(255,255,255,.14),transparent 68%),
+    radial-gradient(135% 165% at 100% 110%,rgba(145,200,248,.075),transparent 70%),
+    rgba(220,238,255,.07) !important;
+  border:0 !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:blur(5px) saturate(165%) contrast(1.045) !important;
+  backdrop-filter:blur(5px) saturate(165%) contrast(1.045) !important;
+}
+
+/* Lock-screen power options match the desktop dropdown's body tint and rim. */
+#cometSystemMenu.lock-menu-open {
+  border:1px solid var(--desktop-glass-border) !important;
+  background:var(--desktop-glass-body) !important;
+  box-shadow:
+    0 26px 76px rgba(0,0,0,.32),
+    inset 0 1.2px 0 rgba(255,255,255,.58),
+    inset 0 -1px 0 rgba(0,0,0,.16),
+    inset 1px 0 0 rgba(255,255,255,.12),
+    inset -1px 0 0 rgba(175,220,255,.09) !important;
+  -webkit-backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+  backdrop-filter:blur(3px) saturate(165%) contrast(1.045) !important;
+}
+#cometSystemMenu.lock-menu-open::before {
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.16),transparent 19% 70%,rgba(175,220,255,.055)),
+    radial-gradient(120% 72% at 10% -8%,rgba(255,255,255,.10),transparent 58%) !important;
+  opacity:.72 !important;
+}
