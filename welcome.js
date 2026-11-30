@@ -74,7 +74,8 @@
           '<span class="onboarding-eyebrow">MAKE IT YOURS</span><h1>Set things up.</h1><p>Choose your name and the look of your CometOS desktop.</p>' +
           '<label class="onboarding-field">Your name<input id="profileName" maxlength="24" autocomplete="nickname" placeholder="What should we call you?"></label>' +
           '<div class="onboarding-field"><span>Appearance</span><div class="theme-choices" role="group" aria-label="Appearance"><button type="button" class="theme-choice selected" data-theme-choice="dark" aria-pressed="true"><span class="theme-preview theme-preview-dark"></span><strong>Dark</strong></button><button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span class="theme-preview theme-preview-light"></span><strong>Light</strong></button></div></div>' +
-          '<label class="onboarding-field">Wallpaper<select id="setupWallpaper"><option value="silver">Silver waves</option><option value="midnight">Midnight waves</option></select></label>' +
+          '<label class="onboarding-field">Wallpaper<select id="setupWallpaper"><option value="silver">Silver waves</option><option value="midnight">Midnight waves</option></select></label>
+          <label class="onboarding-lock-choice"><input id="setupLockScreen" type="checkbox" checked><span><strong>Enable lock screen</strong><small>Show your personalised lock screen before the desktop starts. You can add a PIN or password later.</small></span></label>' +
           '<p class="onboarding-error" id="setupError" role="alert"></p><div class="onboarding-actions"><button class="onboarding-secondary" id="setupBack" type="button">Back</button><button class="onboarding-primary" id="finishSetup" type="button">Finish setup <span>→</span></button></div><p class="onboarding-footnote">You can change your appearance later in Settings.</p>' +
         '</div>' +
       '</div>';
@@ -99,12 +100,13 @@
       error.textContent = "";
       const name = $("#profileName", wizard).value.trim() || "User";
       const wallpaper = $("#setupWallpaper", wizard).value;
-      setup = {complete:true,name,theme,wallpaper};
+      setup = {complete:true,name,theme,wallpaper,lockScreen:$("#setupLockScreen", wizard).checked};
       try { localStorage.setItem(KEY, JSON.stringify(setup)); }
       catch { error.textContent = "CometOS couldn’t save your setup in this browser."; return; }
       applyPreferences(setup);
       wizard.remove();
       await showHello();
+      if (setup.lockScreen) window.openCometLockScreen?.();
     });
   }
 
@@ -133,5 +135,6 @@
     await wait(500);
     boot.remove();
     if (!setup?.complete) showWizard();
+    else if (setup.lockScreen !== false) window.openCometLockScreen?.();
   }
 })();
