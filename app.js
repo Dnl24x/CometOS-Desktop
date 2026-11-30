@@ -1276,9 +1276,13 @@ updateLockClock();
 setInterval(updateLockClock, 1000);
 applyLockPrefs();
 function refreshLockPinStatus() {
-  const hasPin = Boolean(localStorage.getItem(lockPinKey));
-  $("#lockPinStatus").textContent = hasPin ? "A PIN is enabled for this browser" : "No PIN is set · swipe or click to unlock";
-  $("#lockPinEntry").placeholder = hasPin ? "Enter PIN" : "No PIN required";
+  let credential = null;
+  try { credential = JSON.parse(localStorage.getItem(lockPinKey) || "null"); } catch {}
+  const hasPin = Boolean(credential && credential.value);
+  const label = credential?.type === "password" ? "password" : "PIN";
+  $("#lockPinStatus").textContent = hasPin ? `A ${label} is enabled for this browser` : "No PIN or password is set · swipe or click to unlock";
+  $("#lockPinEntry").placeholder = hasPin ? `Enter ${label}` : "No code required";
+  $("#lockPinPanel p").textContent = `Enter your ${label} to unlock`;
 }
 function openLockScreen() {
   closeSystemMenu();
@@ -1311,9 +1315,10 @@ function requestUnlock() {
 $("#lockUnlockButton").addEventListener("click", requestUnlock);
 $("#lockPinBack").addEventListener("click", () => { lockPinPanel.hidden = true; });
 function submitLockPin() {
-  const expected = localStorage.getItem(lockPinKey);
-  if (!expected) { closeLockScreen(); return; }
-  if (lockPinEntry.value === expected) {
+  let credential = null;
+  try { credential = JSON.parse(localStorage.getItem(lockPinKey) || "null"); } catch {}
+  if (!credential?.value) { closeLockScreen(); return; }
+  if (lockPinEntry.value === credential.value) {
     closeLockScreen();
   } else {
     $("#lockPinError").textContent = "That PIN doesn't match. Try again.";
@@ -1386,15 +1391,20 @@ $("#lockNotificationsToggle").checked = initialLockPrefs.notifications !== false
 $("#lockGreetingInput").value = initialLockPrefs.greeting || "Welcome back";
 applyLockPrefs(initialLockPrefs);
 $("#saveLockPin").addEventListener("click", () => {
-  const pin = $("#lockPinInput").value.trim();
-  if (!/^\\d{4,8}$/.test(pin)) {
+  const code = $("#lockPinInput").value;
+  const type = $("#lockCredentialType").value;
+  if (type === "pin" && !/^\\d{4,8}$/.test(code)) {
     showToast("Choose a PIN with 4–8 digits.");
     return;
   }
-  localStorage.setItem(lockPinKey, pin);
+  if (type === "password" && (code.length < 4 || code.length > 32)) {
+    showToast("Choose a password with 4–32 characters.");
+    return;
+  }
+  localStorage.setItem(lockPinKey, JSON.stringify({ type, value: code }));
   $("#lockPinInput").value = "";
   refreshLockPinStatus();
-  showToast("Lock-screen PIN set.");
+  showToast(`Lock-screen ${type} set.`);
 });
 $("#removeLockPin").addEventListener("click", () => {
   localStorage.removeItem(lockPinKey);
@@ -1404,3 +1414,10 @@ $("#removeLockPin").addEventListener("click", () => {
 });
 refreshLockPinStatus();
 
+
+document.addEventListener("keydown", event => {
+  if (!lockScreen.classList.contains("is-visible")) return;
+  if (event.target === lockPinEntry) return;
+  if (event.key === "Escape" || event.key === "Tab" || event.key.startsWith("Arrow")) return;
+  if (lockPinPanel.hidden) requestUnlock();
+});
