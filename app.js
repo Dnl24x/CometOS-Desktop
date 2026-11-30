@@ -1506,3 +1506,6 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" || event.key === "Tab" || event.key.startsWith("Arrow")) return;
   if (lockPinPanel.hidden) requestUnlock();
 });
+
+// A configured lock credential brings up the integrated lock screen at startup.
+if (localStorage.getItem(lockPinKey)) openLockScreen();
