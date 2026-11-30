@@ -2686,20 +2686,3 @@ html, body {
  .lock-screen,.lock-screen.is-unlocking {transition:opacity .12s linear !important;transform:none !important;filter:none !important}
  .lock-screen.is-unlocking * {animation:none !important}
 }
-
-/* Keep the lock-screen customisation button above all lock-screen layers. */
-#lockQuickSettings {
-  position:absolute !important;
-  left:24px !important;
-  bottom:22px !important;
-  z-index:10135 !important;
-  pointer-events:auto !important;
-  isolation:isolate;
-}
-#lockCustomizePanel {
-  position:absolute !important;
-  z-index:10140 !important;
-  pointer-events:auto !important;
-}
-.lock-screen-footer {position:relative;z-index:10134;pointer-events:none}
-.lock-screen-footer button {pointer-events:auto}
