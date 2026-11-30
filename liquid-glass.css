@@ -2446,3 +2446,10 @@ body .topbar .top-island.glass-panel.liquid-surface::before {
   background:rgba(255,255,255,.98);
   background-clip:padding-box;
 }
+/* Home-screen wallpaper photo picker matches the lock-screen controls. */
+#desktopWallpaperUpload {
+  max-width:210px;
+  min-width:0;
+  color:inherit;
+  font-size:11px;
+}
