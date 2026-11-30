@@ -961,9 +961,7 @@ function closeCreditsPage() {
 }
 
 const creditsMarkup = `
-  <p><strong>Whose idea this was:</strong> ʜᴇʟᴘᴇʀ|𝙳𝚁𝙰𝙶𝙾𝙽𝚂𝙲𝙾𝚁𝙴 <span>(Discord)</span></p>
-  <p><strong>Coder and maker:</strong> Dnl24x</p>
-  <p><strong>Project contributor:</strong> ᴏᴡɴᴇʀ | Jxvk <span>(Discord)</span></p>
+  <p><strong>Coder, developer, and maker:</strong> Dnl24x</p>
 `;
 $("#creditsPageContent").innerHTML = creditsMarkup;
 $("#settingsCreditsToggle").addEventListener("click", openCreditsPage);
