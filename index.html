@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130-2">
+  <link rel="stylesheet" href="styles.css?v=20261130-3">
   <link rel="stylesheet" href="liquid-glass.css?v=20261130-2">
   <link rel="stylesheet" href="welcome.css?v=20261130-1">
   <script src="glass.js?v=20261130-1" defer></script>
@@ -316,7 +316,7 @@
         <label class="setting-row"><span><strong>Lock-screen greeting</strong><small>Personalise the welcome message</small></span><input id="lockGreetingInput" type="text" maxlength="32" value="Welcome back"></label>
         <div class="lock-pin-settings">
           <div><strong>Unlock PIN</strong><small id="lockPinStatus">No PIN is set · swipe or click to unlock</small></div>
-          <div class="lock-pin-actions"><input id="lockPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="New 4–8 digit PIN" aria-label="New PIN"><button id="saveLockPin" type="button">Set PIN</button><button id="removeLockPin" type="button">Remove</button></div>
+          <div class="lock-pin-actions"><select id="lockCredentialType" aria-label="Unlock method"><option value="pin">PIN</option><option value="password">Password</option></select><input id="lockPinInput" type="password" maxlength="32" placeholder="New 4–8 digit PIN" aria-label="New unlock code"><button id="saveLockPin" type="button">Set</button><button id="removeLockPin" type="button">Remove</button></div>
           <small class="settings-note">Demo lock only: this PIN is stored in this browser and is not device-level security.</small>
         </div>
       </div>
