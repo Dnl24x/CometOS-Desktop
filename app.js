@@ -564,7 +564,6 @@ let appIsMinimized = false;
 let appWindowBusy = false;
 
 let windowDrag = null;
-let glassDragRefreshPending = false;
 const appWindowHeader = $(".app-window-header");
 appWindowHeader.addEventListener("pointerdown", event => {
   if (event.button !== 0 || appWindow.classList.contains("is-maximized")) return;
@@ -585,15 +584,6 @@ appWindowHeader.addEventListener("pointermove", event => {
   const minY = margin - windowDrag.top, maxY = window.innerHeight - margin - windowDrag.height - windowDrag.top;
   appWindow.style.setProperty("--window-drag-x", `${windowDrag.baseX + Math.max(minX, Math.min(maxX, dx))}px`);
   appWindow.style.setProperty("--window-drag-y", `${windowDrag.baseY + Math.max(minY, Math.min(maxY, dy))}px`);
-  if (!glassDragRefreshPending) {
-    glassDragRefreshPending = true;
-    requestAnimationFrame(() => {
-      glassDragRefreshPending = false;
-      window.dispatchEvent(new CustomEvent("comet:glass-refresh", {
-        detail: { surface: appWindow }
-      }));
-    });
-  }
 });
 const finishWindowDrag = event => {
   if (!windowDrag || event.pointerId !== windowDrag.pointerId) return;
