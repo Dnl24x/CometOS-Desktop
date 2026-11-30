@@ -13,6 +13,7 @@
     console.warn("Desktop: WebGL 2 unavailable. Using fallback wallpaper.");
     const ctx = canvas.getContext("2d");
     let fallbackWallpaperPhoto = null;
+    let fallbackWallpaperRequest = 0;
     const paintFallback = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       canvas.width = Math.round(innerWidth * dpr);
@@ -32,13 +33,18 @@
       }
     };
     window.setDesktopWallpaperImage = source => {
+      const request = ++fallbackWallpaperRequest;
       if (!source) {
         fallbackWallpaperPhoto = null;
         paintFallback();
         return;
       }
       const image = new Image();
-      image.onload = () => { fallbackWallpaperPhoto = image; paintFallback(); };
+      image.onload = () => {
+        if (request !== fallbackWallpaperRequest) return;
+        fallbackWallpaperPhoto = image;
+        paintFallback();
+      };
       image.onerror = () => console.warn("Desktop: custom wallpaper photo could not be loaded.");
       image.src = source;
     };
@@ -153,11 +159,14 @@
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   let wallpaperPhotoEnabled = 0;
+  let wallpaperPhotoRequest = 0;
   let wallpaperPhotoWidth = canvas.width || 1;
   let wallpaperPhotoHeight = canvas.height || 1;
 
   function setDesktopWallpaperImage(source) {
+    const request = ++wallpaperPhotoRequest;
     if (!source) {
       wallpaperPhotoEnabled = 0;
       resizeAndDraw();
@@ -165,6 +174,7 @@
     }
     const image = new Image();
     image.onload = () => {
+      if (request !== wallpaperPhotoRequest) return;
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, wallpaperPhotoTexture);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
