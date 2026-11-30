@@ -437,7 +437,7 @@ function openRecycleBin() {
     openRecycleBin();
     showToast("Recycling Bin emptied.");
   });
-  $(".bin-item [data-restore-bin]").forEach(button => button.addEventListener("click", () => {
+  $$(".bin-item [data-restore-bin]").forEach(button => button.addEventListener("click", () => {
     const item = recycledWidgets[Number(button.dataset.restoreBin)];
     if (!item) return;
     addWidget(item.kind, item.x, item.y, item.id);
@@ -495,12 +495,28 @@ function renderWifi() {
   controlWifiToggle.classList.toggle("active", wifiEnabled);
   controlWifiToggle.setAttribute("aria-pressed", String(wifiEnabled));
   $("#controlWifiLabel").textContent = wifiEnabled ? "Connected" : "Off";
+  const lockToggle = $("#lockWifiToggle");
+  if (lockToggle) {
+    lockToggle.classList.toggle("active", wifiEnabled);
+    lockToggle.setAttribute("aria-pressed", String(wifiEnabled));
+    lockToggle.setAttribute("aria-label", wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on");
+    $("#lockStatusBar")?.classList.toggle("is-empty", !wifiEnabled && !bluetoothEnabled);
+    $("#lockStatusBar")?.classList.toggle("one-active", wifiEnabled !== bluetoothEnabled);
+  }
   renderNetworkStatus();
 }
 function renderBluetooth() {
   $("#bluetoothToggle").classList.toggle("active", bluetoothEnabled);
   $("#bluetoothToggle").setAttribute("aria-pressed", String(bluetoothEnabled));
   $("#bluetoothLabel").textContent = bluetoothEnabled ? "On" : "Off";
+  const lockToggle = $("#lockBluetoothToggle");
+  if (lockToggle) {
+    lockToggle.classList.toggle("active", bluetoothEnabled);
+    lockToggle.setAttribute("aria-pressed", String(bluetoothEnabled));
+    lockToggle.setAttribute("aria-label", bluetoothEnabled ? "Turn Bluetooth off" : "Turn Bluetooth on");
+    $("#lockStatusBar")?.classList.toggle("is-empty", !wifiEnabled && !bluetoothEnabled);
+    $("#lockStatusBar")?.classList.toggle("one-active", wifiEnabled !== bluetoothEnabled);
+  }
   renderNetworkStatus();
 }
 function toggleWifi() {
@@ -1233,6 +1249,7 @@ const lockAccountsKey = "cometos.lock-accounts.v1";
 let lockQuickRecording = false;
 let lockQuickMessageActive = false;
 let lockStartY = null;
+let lockUnlockTimer = null;
 
 function readLockPrefs() {
   try { return JSON.parse(localStorage.getItem(lockPrefsKey) || "{}"); }
@@ -1306,6 +1323,8 @@ function refreshLockPinStatus() {
   lockPinEntry.setAttribute("aria-label", `Enter ${label}`);
 }
 function openLockScreen() {
+  window.clearTimeout(lockUnlockTimer);
+  lockScreen.classList.remove("is-unlocking");
   closeCometMenu();
   applyLockPrefs();
   lockScreen.classList.add("is-visible");
@@ -1323,7 +1342,8 @@ function closeLockScreen() {
   lockPinPanel.hidden = true;
   lockPinEntry.value = "";
   playUISound("open");
-  window.setTimeout(() => {
+  window.clearTimeout(lockUnlockTimer);
+  lockUnlockTimer = window.setTimeout(() => {
     lockScreen.classList.remove("is-visible", "is-unlocking");
     lockScreen.setAttribute("aria-hidden", "true");
   }, 820);
@@ -1378,7 +1398,7 @@ function syncLockCustomizePanel() {
   $("#lockScreenClockSize").value = String(Math.max(80, Math.min(140, Number(prefs.clockSize) || 100)));
   $("#lockScreenAnimationsToggle").checked = prefs.animations !== false;
   $("#lockScreenQuickActionsToggle").checked = prefs.quickActions !== false;
-  $$("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
+  $$$("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
 }
 function saveLockCustomizePanel() {
   const prefs = readLockPrefs();
@@ -1417,7 +1437,7 @@ $("#lockCustomizeDone").addEventListener("click", () => {
 ["lockScreenWidgetsToggle","lockWidgetWeather","lockWidgetNext","lockWidgetCalendar","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle"].forEach(id => {
   $("#"+id).addEventListener("change", saveLockCustomizePanel);
 });
-$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
+$$("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
   const prefs = readLockPrefs();
   prefs.wallpaper = button.dataset.lockWallpaper;
   prefs.backgroundImage = "";
