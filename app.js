@@ -319,13 +319,62 @@ function saveDesktopIcons() {
 }
 desktopIcons.forEach((icon, index) => {
   icon.dataset.desktopIcon = icon.dataset.open || icon.id || `desktop-icon-${index}`;
-  icon.draggable = true;
-  icon.addEventListener("dragstart", event => {
-    event.dataTransfer.setData("cometos-desktop-icon", icon.dataset.desktopIcon);
-    event.dataTransfer.effectAllowed = "move";
-    icon.classList.add("desktop-icon-dragging");
+  // Use pointer-based dragging instead of HTML drag-and-drop. This works
+  // reliably on button icons and doesn't depend on the browser drag payload.
+  icon.draggable = false;
+  let pointerStart = null;
+  let moved = false;
+
+  icon.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    const bounds = workspace.getBoundingClientRect();
+    const iconBounds = icon.getBoundingClientRect();
+    pointerStart = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: iconBounds.left - bounds.left,
+      offsetY: iconBounds.top - bounds.top
+    };
+    moved = false;
+    icon.setPointerCapture(event.pointerId);
   });
-  icon.addEventListener("dragend", () => icon.classList.remove("desktop-icon-dragging"));
+
+  icon.addEventListener("pointermove", event => {
+    if (!pointerStart || event.pointerId !== pointerStart.id) return;
+    const dx = event.clientX - pointerStart.startX;
+    const dy = event.clientY - pointerStart.startY;
+    if (!moved && Math.hypot(dx, dy) < 5) return;
+    moved = true;
+    icon.classList.add("desktop-icon-dragging");
+    const bounds = workspace.getBoundingClientRect();
+    const x = Math.max(8, Math.min(pointerStart.offsetX + dx, bounds.width - icon.offsetWidth - 8));
+    const y = Math.max(8, Math.min(pointerStart.offsetY + dy, bounds.height - icon.offsetHeight - 8));
+    icon.style.left = `${x}px`;
+    icon.style.top = `${y}px`;
+    icon.style.right = "auto";
+    event.preventDefault();
+  });
+
+  const finishIconMove = event => {
+    if (!pointerStart || event.pointerId !== pointerStart.id) return;
+    if (moved) {
+      saveDesktopIcons();
+      icon.dataset.suppressNextClick = "true";
+      window.setTimeout(() => { delete icon.dataset.suppressNextClick; }, 0);
+    }
+    pointerStart = null;
+    icon.classList.remove("desktop-icon-dragging");
+  };
+  icon.addEventListener("pointerup", finishIconMove);
+  icon.addEventListener("pointercancel", finishIconMove);
+  icon.addEventListener("click", event => {
+    if (icon.dataset.suppressNextClick === "true") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      delete icon.dataset.suppressNextClick;
+    }
+  }, true);
 });
 try {
   const savedPositions = JSON.parse(localStorage.getItem(desktopIconStorageKey) || "[]");
