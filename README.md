@@ -35,9 +35,7 @@ This project is a work in progress. Some controls use demo data and do not manag
 
 ## Credits
 
-- **Idea:** ʜᴇʟᴘᴇʀ|𝙳𝚁𝙰𝙶𝙾𝙽𝚂𝙲𝙾𝚁𝙴
-- **Designer and developer:** Dnl24x
-- **Project contributor:** ᴏᴡɴᴇʀ | Jxvk
+- **Coder, developer, and maker:** Dnl24x
 
 ## License
 
