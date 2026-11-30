@@ -1,10 +1,10 @@
-# CometOS Desktop
+#  Desktop
 
-CometOS Desktop is a web-based desktop environment with a custom interface, glass-inspired visuals, widgets, and a growing collection of desktop features. This repository contains the CometOS very early concept of what will be. 
+ Desktop is a web-based desktop environment with a custom interface, glass-inspired visuals, widgets, and a growing collection of desktop features. This repository contains the CometOS very early concept of what will be. 
 
 ## Overview
 
-CometOS Desktop is designed to feel like its own desktop environment while running as a website. The project is actively being developed and is a prototype, so a lot of features will be missing and there are bugs to be found. 
+ Desktop is designed to feel like its own desktop environment while running as a website. The project is actively being developed and is a prototype, so a lot of features will be missing and there are bugs to be found. 
 
 ## Features
 
