@@ -951,17 +951,28 @@ $("#creditsScreen").addEventListener("click", event => {
   if (event.target.id === "creditsScreen") closeCreditsPage();
 });
 
-function setCometMenuOpen(open) {
+function setCometMenuOpen(open, fromLockScreen = false) {
   if (!brandButton || !systemMenu) return;
   systemMenu.hidden = !open;
   systemMenu.classList.toggle("is-open", open);
-  brandButton.setAttribute("aria-expanded", String(open));
+  systemMenu.classList.toggle("lock-menu-open", open && fromLockScreen);
+  brandButton.setAttribute("aria-expanded", String(open && !fromLockScreen));
+  $("#lockPowerButton")?.setAttribute("aria-expanded", String(open && fromLockScreen));
+  if (open && fromLockScreen) {
+    systemMenu.style.setProperty("top", "auto", "important");
+    systemMenu.style.setProperty("left", "auto", "important");
+    systemMenu.style.setProperty("right", "22px", "important");
+    systemMenu.style.setProperty("bottom", "82px", "important");
+    systemMenu.style.setProperty("transform-origin", "bottom right", "important");
+  } else {
+    ["top", "left", "right", "bottom", "transform-origin"].forEach(property => systemMenu.style.removeProperty(property));
+  }
   if (open) {
     playUISound("open");
     const firstItem = systemMenu.querySelector("button");
     firstItem?.focus({ preventScroll: true });
   } else {
-    systemMenu.classList.remove("is-open");
+    systemMenu.classList.remove("is-open", "lock-menu-open");
   }
 }
 
@@ -998,6 +1009,14 @@ function runCometMenuAction(action) {
 
 // Capture the button click before other UI handlers can swallow it.
 document.addEventListener("click", event => {
+  const lockPowerButton = event.target.closest("#lockPowerButton");
+  if (lockPowerButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    setCometMenuOpen(systemMenu.hidden, true);
+    return;
+  }
+
   const button = event.target.closest("#brandButton");
   if (button) {
     event.preventDefault();
@@ -1471,11 +1490,7 @@ $("#lockScreenPhotoInput").addEventListener("change", event => {
   };
   reader.readAsDataURL(file);
 });
-$("#lockPowerButton").addEventListener("click", () => {
-  $("#lockPowerButton").textContent = "↻";
-  $("#lockPowerButton").title = "Restart CometOS";
-  $("#lockPowerButton").onclick = () => location.reload();
-});
+// Lock-screen power button opens the same CometOS system menu via delegated handling.
 function readLockAccounts() {
   try {
     const saved = JSON.parse(localStorage.getItem(lockAccountsKey) || "null");
