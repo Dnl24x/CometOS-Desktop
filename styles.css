@@ -2201,3 +2201,33 @@ body.credits-open { overflow: hidden; }
 
 
 .lock-widgets[hidden], .lock-notifications[hidden], .lock-account-menu[hidden] { display:none !important; }
+
+/* Lock-screen account manager */
+.lock-account-settings { padding:14px 0 5px; border-top:1px solid rgba(255,255,255,.10); }
+.lock-account-settings > div:first-child strong,
+.lock-account-settings > div:first-child small { display:block; }
+.lock-account-settings > div:first-child small { margin-top:4px; color:var(--muted,#aab5c5); font-size:11px; }
+.lock-account-add { display:flex; gap:8px; margin:10px 0; }
+.lock-account-add input { min-width:0; flex:1; padding:9px 11px; border:1px solid rgba(255,255,255,.18); border-radius:9px; background:rgba(255,255,255,.07); color:inherit; }
+.lock-account-add button,
+.lock-account-row button { padding:8px 11px; border:1px solid rgba(255,255,255,.16); border-radius:9px; background:rgba(255,255,255,.1); color:inherit; cursor:pointer; }
+.lock-account-list { display:grid; gap:6px; }
+.lock-account-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 9px; border:1px solid rgba(255,255,255,.09); border-radius:10px; font-size:12px; }
+.lock-account-menu { max-height:260px; overflow:auto; }
+.lock-screen .lock-clock-block { position:relative; isolation:isolate; }
+.lock-screen .lock-time { position:relative; z-index:1; }
+.lock-screen.lock-depth-off .lock-time { text-shadow:none; }
+.lock-screen-wallpaper { transition:background .35s ease,filter .35s ease; }
+.lock-wallpaper-midnight .lock-screen-wallpaper {
+  background: radial-gradient(ellipse at 50% 18%,rgba(69,111,188,.55),transparent 48%),linear-gradient(145deg,#07152d 0%,#102b56 48%,#050b1a 100%);
+}
+.lock-wallpaper-aurora .lock-screen-wallpaper {
+  background: radial-gradient(ellipse at 18% 30%,rgba(43,205,176,.38),transparent 42%),radial-gradient(ellipse at 78% 18%,rgba(106,119,255,.45),transparent 45%),linear-gradient(145deg,#081b35,#102b4b 55%,#061322);
+}
+.lock-wallpaper-blue .lock-screen-wallpaper {
+  background: radial-gradient(ellipse at 50% 12%,rgba(100,164,255,.38),transparent 48%),linear-gradient(145deg,#102c59,#15549a 52%,#071b3d);
+}
+@media(max-width:700px) {
+  .lock-account-add { flex-wrap:wrap; }
+  .lock-account-add input { flex-basis:100%; }
+}
