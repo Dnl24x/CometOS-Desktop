@@ -221,8 +221,9 @@
     return shader;
   }
 
-  function installOpticalGlass(surface, watchTarget=surface) {
+  function installOpticalGlass(surface, watchTarget=surface, sourceOverride=null) {
     if(!surface||opticalInstallations.has(surface)) return opticalSurfaces.get(surface);
+    const backdropSource=sourceOverride||backdropSource;
     // Mark before inserting the canvas: the body observer also sees that insertion.
     // Failed WebGL setup must not trigger an endless retry/insertion loop.
     opticalInstallations.add(surface);
@@ -268,21 +269,21 @@
     };
     let uploadedBackdropWidth = 0, uploadedBackdropHeight = 0;
     const uploadBackdrop = () => {
-      if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return false;
-      const sourceWidth=wallpaperSource.width, sourceHeight=wallpaperSource.height;
+      if(!backdropSource||!backdropSource.width||!backdropSource.height) return false;
+      const sourceWidth=backdropSource.width, sourceHeight=backdropSource.height;
       if(snapshotCanvas.width!==sourceWidth||snapshotCanvas.height!==sourceHeight) { snapshotCanvas.width=sourceWidth; snapshotCanvas.height=sourceHeight; }
-      snapshotContext.drawImage(wallpaperSource,0,0,sourceWidth,sourceHeight);
+      snapshotContext.drawImage(backdropSource,0,0,sourceWidth,sourceHeight);
       glGlass.bindTexture(glGlass.TEXTURE_2D,texture);
       glGlass.texImage2D(glGlass.TEXTURE_2D,0,glGlass.RGBA,glGlass.RGBA,glGlass.UNSIGNED_BYTE,snapshotCanvas);
       uploadedBackdropWidth=sourceWidth; uploadedBackdropHeight=sourceHeight;
       return true;
     };
     const draw=()=>{
-      if(!wallpaperSource||!wallpaperSource.width||!wallpaperSource.height) return;
+      if(!backdropSource||!backdropSource.width||!backdropSource.height) return;
       const rect=surface.getBoundingClientRect();
       const layoutWidth=surface.offsetWidth, layoutHeight=surface.offsetHeight;
       if(layoutWidth<2||layoutHeight<2) return;
-      if(uploadedBackdropWidth!==wallpaperSource.width||uploadedBackdropHeight!==wallpaperSource.height) { if(!uploadBackdrop()) return; }
+      if(uploadedBackdropWidth!==backdropSource.width||uploadedBackdropHeight!==backdropSource.height) { if(!uploadBackdrop()) return; }
       // Render at the window's full layout size, not its temporarily scaled animation size.
       // Keep one fixed pixel density during opening, dragging, and resting.
       const dpr=Math.min(window.devicePixelRatio||1,1.75);
@@ -294,7 +295,7 @@
       glGlass.uniform1i(locations.backdrop,0);
       glGlass.uniform2f(locations.resolution,width,height);
       glGlass.uniform2f(locations.origin,rect.left*dpr,rect.top*dpr);
-      glGlass.uniform2f(locations.viewport,wallpaperSource.width,wallpaperSource.height);
+      glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,Math.min(24*dpr,width*.22,height*.22));
       glGlass.uniform1f(locations.glassPower,glassPower);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
@@ -307,7 +308,7 @@
       glGlass.useProgram(programGlass); glGlass.activeTexture(glGlass.TEXTURE0); glGlass.bindTexture(glGlass.TEXTURE_2D,texture);
       glGlass.uniform1i(locations.backdrop,0); glGlass.uniform2f(locations.resolution,1,1);
       glGlass.uniform2f(locations.origin,0,0);
-      glGlass.uniform2f(locations.viewport,wallpaperSource.width,wallpaperSource.height);
+      glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,.02); glGlass.uniform1f(locations.glassPower,glassPower);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     }
@@ -321,6 +322,88 @@
     window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(()=>draw());});
     requestAnimationFrame(()=>draw());
     return draw;
+  }
+
+
+  // Lock-screen glass samples the lock-screen wallpaper itself, not the desktop canvas.
+  const lockWallpaperCanvas=document.createElement("canvas");
+  lockWallpaperCanvas.width=1600; lockWallpaperCanvas.height=900;
+  const lockWallpaperContext=lockWallpaperCanvas.getContext("2d");
+  const lockGlassDraws=[];
+  let lockWallpaperImage=null, lockWallpaperImageUrl="";
+  function paintLockWallpaperFallback() {
+    const w=lockWallpaperCanvas.width,h=lockWallpaperCanvas.height;
+    const mode=["midnight","aurora","blue"].find(name=>document.getElementById("lockScreen")?.classList.contains("lock-wallpaper-"+name))||"desktop";
+    const palettes={
+      midnight:["#07152d","#102b56","#050b1a"],
+      aurora:["#081b35","#102b4b","#061322"],
+      blue:["#102c59","#15549a","#071b3d"],
+      desktop:["#071a35","#1252a0","#091b48"]
+    };
+    const colors=palettes[mode];
+    const gradient=lockWallpaperContext.createLinearGradient(0,0,w,h);
+    gradient.addColorStop(0,colors[0]); gradient.addColorStop(.52,colors[1]); gradient.addColorStop(1,colors[2]);
+    lockWallpaperContext.fillStyle=gradient; lockWallpaperContext.fillRect(0,0,w,h);
+    const glow=lockWallpaperContext.createRadialGradient(w*.22,h*.28,0,w*.22,h*.28,w*.48);
+    glow.addColorStop(0,mode==="aurora"?"rgba(43,205,176,.38)":"rgba(100,164,255,.34)");
+    glow.addColorStop(1,"rgba(0,0,0,0)");
+    lockWallpaperContext.fillStyle=glow; lockWallpaperContext.fillRect(0,0,w,h);
+    const second=lockWallpaperContext.createRadialGradient(w*.78,h*.22,0,w*.78,h*.22,w*.42);
+    second.addColorStop(0,mode==="aurora"?"rgba(106,119,255,.42)":"rgba(100,83,220,.30)");
+    second.addColorStop(1,"rgba(0,0,0,0)");
+    lockWallpaperContext.fillStyle=second; lockWallpaperContext.fillRect(0,0,w,h);
+  }
+  function refreshLockWallpaperSource() {
+    const wallpaper=document.querySelector(".lock-screen-wallpaper");
+    if(!wallpaper) return;
+    const imageMatch=getComputedStyle(wallpaper).backgroundImage.match(/url\\(["']?(.*?)["']?\\)/);
+    const imageUrl=imageMatch?.[1]||"";
+    if(imageUrl) {
+      if(imageUrl!==lockWallpaperImageUrl) {
+        lockWallpaperImageUrl=imageUrl;
+        const image=new Image();
+        lockWallpaperImage=image;
+        image.onload=()=>{
+          const w=lockWallpaperCanvas.width,h=lockWallpaperCanvas.height;
+          const scale=Math.max(w/image.width,h/image.height);
+          const dw=image.width*scale,dh=image.height*scale;
+          lockWallpaperContext.clearRect(0,0,w,h);
+          lockWallpaperContext.drawImage(image,(w-dw)/2,(h-dh)/2,dw,dh);
+          lockGlassDraws.forEach(draw=>requestAnimationFrame(draw));
+        };
+        image.onerror=()=>{paintLockWallpaperFallback();lockGlassDraws.forEach(draw=>requestAnimationFrame(draw));};
+        image.src=imageUrl;
+      }
+    } else {
+      lockWallpaperImageUrl="";
+      lockWallpaperImage=null;
+      paintLockWallpaperFallback();
+    }
+    lockGlassDraws.forEach(draw=>requestAnimationFrame(draw));
+  }
+  const lockScreenElement=document.getElementById("lockScreen");
+  const lockGlassSelectors=[
+    "#lockStatusBar",
+    "#lockWidgets .lock-widget",
+    "#lockAccountButton",
+    "#lockNotifications .lock-notification",
+    "#lockQuickBar button",
+    ".lock-screen-footer button",
+    "#lockAccountMenu",
+    "#lockCustomizePanel",
+    "#lockPinPanel"
+  ];
+  lockGlassSelectors.forEach(selector=>{
+    document.querySelectorAll(selector).forEach(surface=>{
+      const draw=installOpticalGlass(surface,surface,lockWallpaperCanvas);
+      if(draw) lockGlassDraws.push(draw);
+    });
+  });
+  refreshLockWallpaperSource();
+  window.addEventListener("comet:lock-wallpaper",refreshLockWallpaperSource);
+  if(lockScreenElement) {
+    const lockWallpaperObserver=new MutationObserver(()=>requestAnimationFrame(refreshLockWallpaperSource));
+    lockWallpaperObserver.observe(lockScreenElement,{attributes:true,subtree:true,attributeFilter:["class","style"]});
   }
 
   const settingsBackdrop=document.getElementById("settingsBackdrop");
@@ -375,8 +458,19 @@
         position:relative;
         z-index:1;
       }
-      /* The dock's WebGL canvas is a visual overlay, never a flex child. */
+      /* The dock and lock-screen WebGL canvases are optical overlays, not content. */
       .dock { position:relative; isolation:isolate; }
+      .lock-screen .liquid-surface { position:relative; isolation:isolate; }
+      .lock-screen .liquid-surface > canvas.comet-optical-glass,
+      .lock-screen .comet-lock-glass > canvas.comet-optical-glass {
+        position:absolute !important; inset:0; z-index:0 !important;
+        display:block; width:100%; height:100%; pointer-events:none;
+      }
+      .lock-screen .liquid-surface > :not(canvas.comet-optical-glass),
+      .lock-screen .comet-lock-glass > :not(canvas.comet-optical-glass) {
+        position:relative; z-index:1;
+      }
+      .lock-screen .comet-lock-glass { position:relative; isolation:isolate; overflow:hidden; }
       .dock > canvas.comet-optical-glass {
         position:absolute;
         inset:0;
