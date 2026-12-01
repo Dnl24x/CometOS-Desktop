@@ -341,8 +341,7 @@
     const glGlass=layer.getContext("webgl2",{
       alpha:true,
       antialias:true,
-      powerPreference:isAppWindowSurface?"high-performance":"low-power",
-      preserveDrawingBuffer:isAppWindowSurface
+      powerPreference:isAppWindowSurface?"high-performance":"low-power"
     });
     if(!glGlass) {
       console.warn("Desktop: WebGL 2 unavailable for optical glass; using translucent fallback.");
@@ -404,7 +403,9 @@
       if(sourceOverride||uploadedBackdropWidth!==backdropSource.width||uploadedBackdropHeight!==backdropSource.height) { if(!uploadBackdrop()) return; }
       // Render at the window's full layout size, not its temporarily scaled animation size.
       // Keep one fixed pixel density during opening, dragging, and resting.
-      const dpr=Math.min(window.devicePixelRatio||1,1.75);
+      const dragging=isAppWindowSurface&&!!surface.querySelector(".app-window-header.is-dragging");
+      const deviceScale=window.devicePixelRatio||1;
+      const dpr=Math.min(deviceScale,dragging?1.1:1.75);
       const width=Math.max(1,Math.round(layoutWidth*dpr)), height=Math.max(1,Math.round(layoutHeight*dpr));
       if(layer.width!==width||layer.height!==height) { layer.width=width; layer.height=height; }
       glGlass.viewport(0,0,width,height);
