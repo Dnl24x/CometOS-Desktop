@@ -956,8 +956,8 @@ function openStartMenu() {
   startMenuButton.setAttribute("aria-expanded", "true");
   startMenuPanel.addEventListener("contextmenu", event => {
     const item = event.target.closest("[data-start-app]");
-    if (!item) return;
-    showIconContextMenu(event, item.dataset.startApp, pinnedApps.includes(item.dataset.startApp) || item.dataset.startApp === "Files");
+    if (!item || item.dataset.startApp === "Files") return;
+    showIconContextMenu(event, item.dataset.startApp, pinnedApps.includes(item.dataset.startApp));
   });
   startMenuPanel.addEventListener("click", event => {
     const item = event.target.closest("[data-start-app], [data-start-action]");
