@@ -511,23 +511,14 @@
 
   const settingsBackdrop=document.getElementById("settingsBackdrop");
   const settingsSurface=settingsBackdrop?.querySelector(".settings-modal");
-  const appWindowBackdrop=document.getElementById("appWindowBackdrop");
-  const appWindowSurface=appWindowBackdrop?.querySelector(".app-window");
   if(controlPanel) installOpticalGlass(controlPanel);
-
-  // App windows use the same WebGL optical Liquid Glass renderer as the dock.
-  // Watch the backdrop because it owns the hidden attribute, while the glass
-  // canvas itself lives inside the window and resizes when the window appears.
-  if(appWindowSurface && appWindowBackdrop) {
-    installOpticalGlass(appWindowSurface, appWindowBackdrop);
-  }
 
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
 
   const installWindowMaterials=()=>{
-    document.querySelectorAll(".app-window, .settings-modal, .comet-system-menu, .start-menu").forEach(surface=>{
+    document.querySelectorAll(".settings-modal, .comet-system-menu, .start-menu").forEach(surface=>{
       surface.classList.add("comet-liquid-window");
     });
   };
@@ -1037,6 +1028,36 @@
       }
       #appWindowBackdrop .app-window::before {z-index:0}
       #appWindowBackdrop .app-window::after {z-index:2}
+    `;
+
+
+    // App windows deliberately share the exact material used by the Desktop
+    // dropdown (#cometSystemMenu): same deep-blue tint, rim, blur and shadow.
+    // No separate lens overlay or alternate app-window glass recipe.
+    glassStyle.textContent += `
+      #appWindowBackdrop .app-window {
+        background:rgba(17,35,62,.82) !important;
+        border:1px solid rgba(230,242,255,.24) !important;
+        box-shadow:0 22px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16) !important;
+        -webkit-backdrop-filter:blur(24px) saturate(160%) !important;
+        backdrop-filter:blur(24px) saturate(160%) !important;
+      }
+      #appWindowBackdrop .app-window::before,
+      #appWindowBackdrop .app-window::after {
+        content:none !important;
+        display:none !important;
+      }
+      #appWindowBackdrop .app-window > canvas.comet-optical-glass {
+        display:none !important;
+      }
+      #appWindowBackdrop .app-window-header {
+        background:transparent !important;
+        border-bottom:1px solid rgba(255,255,255,.12) !important;
+        box-shadow:none !important;
+      }
+      #appWindowBackdrop .app-window-content {
+        background:transparent !important;
+      }
     `;
 
     const syncRangeFill=input=>{
