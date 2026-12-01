@@ -243,3 +243,79 @@ body.reduce-motion .desktop-shell .dock .dock-app {
   transition: none !important;
   will-change: auto;
 }
+
+
+/* Final dock sizing correction: keep all six launchers identical,
+   including the AI-collapsed state handled by legacy dock rules. */
+.desktop-shell .dock {
+  --dock-icon-size: 60px;
+  --dock-icon-gap: 8px;
+}
+
+.desktop-shell .dock-area .dock .dock-app,
+.desktop-shell .dock-area .dock .dock-apps > .dock-app,
+.desktop-shell .dock-area .dock > #startMenuButton,
+.desktop-shell .dock-area .dock > #dockBinButton {
+  box-sizing: border-box !important;
+  flex: 0 0 var(--dock-icon-size) !important;
+  width: var(--dock-icon-size) !important;
+  min-width: var(--dock-icon-size) !important;
+  max-width: var(--dock-icon-size) !important;
+  height: var(--dock-icon-size) !important;
+  min-height: var(--dock-icon-size) !important;
+  max-height: var(--dock-icon-size) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock .dock-app,
+.desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock .dock-apps > .dock-app,
+.desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock > #startMenuButton,
+.desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock > #dockBinButton {
+  flex: 0 0 var(--dock-icon-size) !important;
+  width: var(--dock-icon-size) !important;
+  min-width: var(--dock-icon-size) !important;
+  max-width: var(--dock-icon-size) !important;
+  height: var(--dock-icon-size) !important;
+  min-height: var(--dock-icon-size) !important;
+  max-height: var(--dock-icon-size) !important;
+  transform: translate3d(0, var(--dock-lift, 0px), 0) scale(var(--dock-scale, 1)) !important;
+}
+
+.desktop-shell .dock .dock-app img,
+.desktop-shell .dock .dock-app svg {
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  display: block;
+}
+
+@media (max-width: 850px) {
+  .desktop-shell .dock .comet-search {
+    flex-basis: 180px;
+    width: 180px;
+    min-width: 180px;
+    max-width: 180px;
+  }
+}
+
+@media (max-width: 620px) {
+  .desktop-shell .dock {
+    --dock-icon-size: 42px;
+  }
+}
+
+@media (max-width: 390px) {
+  .desktop-shell .dock {
+    --dock-icon-size: 36px;
+  }
+}
+
+/* Keep the hover transform owned by the magnification script, not old hover rules. */
+.desktop-shell .dock .dock-app:hover {
+  transform: translate3d(0, var(--dock-lift, 0px), 0) scale(var(--dock-scale, 1)) !important;
+}
+
