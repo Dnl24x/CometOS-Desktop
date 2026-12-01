@@ -540,6 +540,34 @@ function captureDesktopIconScreenPositions() {
   }));
 }
 
+const desktopShell = $(".desktop-shell");
+let pendingSidebarLayoutFit = null;
+
+function afterSidebarLayoutTransition(callback) {
+  if (pendingSidebarLayoutFit) {
+    desktopShell.removeEventListener("transitionend", pendingSidebarLayoutFit.onEnd);
+    clearTimeout(pendingSidebarLayoutFit.timeout);
+    pendingSidebarLayoutFit = null;
+  }
+
+  const finish = () => {
+    if (!pendingSidebarLayoutFit) return;
+    desktopShell.removeEventListener("transitionend", pendingSidebarLayoutFit.onEnd);
+    clearTimeout(pendingSidebarLayoutFit.timeout);
+    pendingSidebarLayoutFit = null;
+    callback();
+  };
+
+  const onEnd = event => {
+    if (event.target !== desktopShell || event.propertyName !== "grid-template-columns") return;
+    finish();
+  };
+
+  const timeout = window.setTimeout(finish, 850);
+  pendingSidebarLayoutFit = { onEnd, timeout };
+  desktopShell.addEventListener("transitionend", onEnd);
+}
+
 function setWidgetsHidden(hidden) {
   playUISound(hidden ? "close" : "open");
   const previousWorkspaceLeft = workspace.getBoundingClientRect().left;
@@ -549,9 +577,11 @@ function setWidgetsHidden(hidden) {
   hideWidgetsButton.setAttribute("aria-expanded", String(!hidden));
   showWidgetsButton.setAttribute("aria-hidden", String(!hidden));
 
-  const nextWorkspaceLeft = workspace.getBoundingClientRect().left;
-  fitPlacedWidgetsToWorkspace(previousWorkspaceLeft - nextWorkspaceLeft);
-  fitDesktopIconsToWorkspace(previousIconPositions);
+  afterSidebarLayoutTransition(() => {
+    const nextWorkspaceLeft = workspace.getBoundingClientRect().left;
+    fitPlacedWidgetsToWorkspace(previousWorkspaceLeft - nextWorkspaceLeft);
+    fitDesktopIconsToWorkspace(previousIconPositions);
+  });
 }
 
 hideWidgetsButton.addEventListener("click", () => setWidgetsHidden(true));
