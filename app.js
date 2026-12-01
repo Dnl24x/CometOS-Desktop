@@ -484,14 +484,55 @@ $("#recycleBin").addEventListener("drop", event => {
 // Widget sidebar hide/show controls, with an animated compact desktop state.
 const hideWidgetsButton = $("#hideWidgetsButton");
 const showWidgetsButton = $("#showWidgetsButton");
+
+function fitPlacedWidgetsToWorkspace(horizontalShift = 0) {
+  const bounds = workspace.getBoundingClientRect();
+  const margin = 10;
+
+  queryAll(".placed-widget", placedWidgets).forEach(card => {
+    const savedLeft = Number.parseFloat(card.style.left);
+    const savedTop = Number.parseFloat(card.style.top);
+    const currentLeft = Number.isFinite(savedLeft) ? savedLeft : margin;
+    const currentTop = Number.isFinite(savedTop) ? savedTop : margin;
+    const maxLeft = Math.max(margin, bounds.width - card.offsetWidth - margin);
+    const maxTop = Math.max(margin, bounds.height - card.offsetHeight - margin);
+
+    // Rebase the widget when the workspace's left edge moves, then keep the
+    // complete card inside the new workspace instead of letting it disappear.
+    const nextLeft = Math.max(margin, Math.min(currentLeft + horizontalShift, maxLeft));
+    const nextTop = Math.max(margin, Math.min(currentTop, maxTop));
+    card.style.left = `${nextLeft}px`;
+    card.style.top = `${nextTop}px`;
+  });
+
+  saveWidgets();
+}
+
 function setWidgetsHidden(hidden) {
   playUISound(hidden ? "close" : "open");
+  const previousWorkspaceLeft = workspace.getBoundingClientRect().left;
+
   document.body.classList.toggle("widgets-hidden", hidden);
   hideWidgetsButton.setAttribute("aria-expanded", String(!hidden));
   showWidgetsButton.setAttribute("aria-hidden", String(!hidden));
+
+  // Reading the new bounds forces the grid to settle before widget positions
+  // are rebased, avoiding a frame where widgets jump behind the workspace edge.
+  const nextWorkspaceLeft = workspace.getBoundingClientRect().left;
+  fitPlacedWidgetsToWorkspace(previousWorkspaceLeft - nextWorkspaceLeft);
 }
+
 hideWidgetsButton.addEventListener("click", () => setWidgetsHidden(true));
 showWidgetsButton.addEventListener("click", () => setWidgetsHidden(false));
+
+let widgetResizeFrame = 0;
+window.addEventListener("resize", () => {
+  if (widgetResizeFrame) cancelAnimationFrame(widgetResizeFrame);
+  widgetResizeFrame = requestAnimationFrame(() => {
+    widgetResizeFrame = 0;
+    fitPlacedWidgetsToWorkspace();
+  });
+});
 
 // Wi-Fi and Control Centre are local desktop UI toggles (not hardware controls).
 const wifiButton = $("#wifiButton");
