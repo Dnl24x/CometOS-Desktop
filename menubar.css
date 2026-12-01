@@ -178,3 +178,35 @@
   .desktop-menubar-dropdown,
   .desktop-menubar-item { transition: none !important; }
 }
+
+
+/* Hit-testing repair: let unused top-bar space pass through to the desktop.
+   Only the actual menu triggers, system islands and their dropdowns receive clicks. */
+.topbar {
+  pointer-events: none !important;
+}
+.topbar .top-cluster {
+  pointer-events: none !important;
+}
+.topbar .top-cluster > * {
+  pointer-events: auto !important;
+}
+.topbar .desktop-menu-bar {
+  pointer-events: none !important;
+}
+.topbar .desktop-menu-trigger,
+.topbar .desktop-menubar-dropdown,
+.topbar .desktop-menubar-item {
+  pointer-events: auto !important;
+}
+.topbar .date-island {
+  pointer-events: auto !important;
+}
+.topbar #brandButton {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 10042 !important;
+}
+.topbar .top-right-cluster > * {
+  pointer-events: auto !important;
+}
