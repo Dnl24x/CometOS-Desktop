@@ -230,6 +230,7 @@
     uniform float cornerRadius;
     uniform float glassPower;
     uniform float windowGlass;
+    uniform float time;
 
     float roundedBox(vec2 p,vec2 halfSize,float radius) {
       vec2 q=abs(p)-halfSize+radius;
@@ -263,8 +264,17 @@
       vec2 screenPixel=origin+vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y);
       vec2 baseUv=vec2(screenPixel.x/viewport.x,1.0-screenPixel.y/viewport.y);
 
-      // Subtle full-pane magnification plus a stronger rounded-SDF edge bend.
-      vec2 paneOffset=aspectP*(.0085*glassPower*windowGlass);
+      // Full-pane lensing plus slow, layered liquid-flow distortion.
+      float waveA=sin(aspectP.x*8.5+aspectP.y*3.2+time*.55);
+      float waveB=sin(aspectP.y*13.0-aspectP.x*4.5-time*.38);
+      float waveC=sin((aspectP.x-aspectP.y)*22.0+time*.24);
+      vec2 liquidFlow=vec2(
+        sin(aspectP.y*9.0+aspectP.x*4.0+time*.32)*.0042
+          +sin(aspectP.y*19.0-aspectP.x*6.0-time*.22)*.0018,
+        cos(aspectP.x*8.0-aspectP.y*3.0-time*.28)*.0036
+          +cos(aspectP.x*18.0+aspectP.y*5.0+time*.19)*.0017
+      );
+      vec2 paneOffset=(aspectP*.0085+liquidFlow)*glassPower*windowGlass;
       vec2 paneUv=clamp(baseUv+vec2(paneOffset.x*viewport.y/viewport.x,paneOffset.y),vec2(0.0),vec2(1.0));
       vec2 refractedUv=clamp(baseUv+vec2(refractOffset.x*viewport.y/viewport.x,refractOffset.y),vec2(0.0),vec2(1.0));
 
@@ -280,10 +290,12 @@
 
       vec2 reflectionP=(q-vec2(-.34,.48))*vec2(1.05,1.15);
       float reflection=exp(-dot(reflectionP,reflectionP)*4.2);
-      float paneSweep=exp(-pow((aspectP.x*.72+aspectP.y*.48+.20)/.24,2.0))
+      float paneSweep=exp(-pow((aspectP.x*.72+aspectP.y*.48+.20+sin(time*.18)*.035)/.24,2.0))
         *exp(-pow((aspectP.y-.14)/.58,2.0));
+      float liquidRidge=1.0-smoothstep(.08,.72,abs(waveA*.48+waveB*.34+waveC*.18));
       color+=vec3(.62,.76,.88)*reflection*inside*(.085+windowGlass*.13);
-      color+=vec3(.78,.88,1.0)*paneSweep*inside*windowGlass*.15;
+      color+=vec3(.78,.88,1.0)*paneSweep*inside*windowGlass*.17;
+      color+=vec3(.24,.43,.70)*liquidRidge*inside*windowGlass*.075;
 
       float rim=1.0-smoothstep(aa,aa+.0028,abs(d));
       float facingLight=max(0.0,dot(normalize(vec2(-.58,.82)),surfaceNormal));
@@ -297,9 +309,9 @@
 
       // Previous pass rendered mostly the edge. App windows now have a visible
       // glass body, optical magnification and broad surface reflections.
-      float bodyAlpha=inside*windowGlass*(.20+paneSweep*.10+reflection*.06);
-      float glassAlpha=clamp(bodyAlpha+bevelProfile*.16+rim*.34
-        +reflection*inside*.055*(1.0-windowGlass)+innerBevel*.10,0.0,.66);
+      float bodyAlpha=inside*windowGlass*(.24+paneSweep*.12+reflection*.08+liquidRidge*.045);
+      float glassAlpha=clamp(bodyAlpha+bevelProfile*.18+rim*.36
+        +reflection*inside*.06*(1.0-windowGlass)+innerBevel*.12,0.0,.72);
       outColor=vec4(color,glassAlpha);
     }`;
 
@@ -365,7 +377,8 @@
       viewport:glGlass.getUniformLocation(programGlass,"viewport"),
       cornerRadius:glGlass.getUniformLocation(programGlass,"cornerRadius"),
       glassPower:glGlass.getUniformLocation(programGlass,"glassPower"),
-      windowGlass:glGlass.getUniformLocation(programGlass,"windowGlass")
+      windowGlass:glGlass.getUniformLocation(programGlass,"windowGlass"),
+      time:glGlass.getUniformLocation(programGlass,"time")
     };
     let uploadedBackdropWidth = 0, uploadedBackdropHeight = 0;
     const uploadBackdrop = () => {
@@ -378,7 +391,7 @@
       uploadedBackdropWidth=sourceWidth; uploadedBackdropHeight=sourceHeight;
       return true;
     };
-    const draw=()=>{
+    const draw=(frameTime=performance.now())=>{
       if(!backdropSource||!backdropSource.width||!backdropSource.height) return;
       const rect=surface.getBoundingClientRect();
       const layoutWidth=surface.offsetWidth, layoutHeight=surface.offsetHeight;
@@ -399,6 +412,7 @@
       glGlass.uniform1f(locations.cornerRadius,Math.min(24*dpr,width*.22,height*.22));
       glGlass.uniform1f(locations.glassPower,glassPower);
       glGlass.uniform1f(locations.windowGlass,isAppWindowSurface?1:0);
+      glGlass.uniform1f(locations.time,frameTime*.00022);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     };
 
@@ -412,17 +426,49 @@
       glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,.02); glGlass.uniform1f(locations.glassPower,glassPower);
       glGlass.uniform1f(locations.windowGlass,isAppWindowSurface?1:0);
+      glGlass.uniform1f(locations.time,0.0);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     }
     opticalSurfaces.set(surface,draw);
+    let liquidAnimationFrame=0;
+    let lastLiquidFrame=0;
+    const syncLiquidAnimation=()=>{
+      if(!isAppWindowSurface) return;
+      const host=surface.closest("#appWindowBackdrop");
+      const visible=!!host&&!host.hidden&&!document.hidden&&surface.getBoundingClientRect().width>1;
+      if(visible&&!liquidAnimationFrame){
+        const animate=now=>{
+          const currentHost=surface.closest("#appWindowBackdrop");
+          if(!currentHost||currentHost.hidden||document.hidden||surface.getBoundingClientRect().width<2){
+            liquidAnimationFrame=0;
+            return;
+          }
+          if(now-lastLiquidFrame>=1000/24){
+            draw(now);
+            lastLiquidFrame=now;
+          }
+          liquidAnimationFrame=requestAnimationFrame(animate);
+        };
+        liquidAnimationFrame=requestAnimationFrame(animate);
+      }else if(!visible&&liquidAnimationFrame){
+        cancelAnimationFrame(liquidAnimationFrame);
+        liquidAnimationFrame=0;
+      }
+    };
+
     const observer=new ResizeObserver(()=>requestAnimationFrame(()=>draw()));
     observer.observe(surface);
-    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>draw())));
-    attrObserver.observe(watchTarget,{attributes:true,attributeFilter:["hidden","class"]});
+    const observedTarget=isAppWindowSurface?(surface.closest("#appWindowBackdrop")||watchTarget):watchTarget;
+    const attrObserver=new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      draw();
+      syncLiquidAnimation();
+    })));
+    attrObserver.observe(observedTarget,{attributes:true,attributeFilter:["hidden","class"]});
     surface.addEventListener("animationend",()=>requestAnimationFrame(()=>draw()));
     window.addEventListener("resize",()=>requestAnimationFrame(()=>draw()));
     window.addEventListener("comet:wallpaper",()=>{uploadBackdrop();requestAnimationFrame(()=>draw());});
-    requestAnimationFrame(()=>draw());
+    document.addEventListener("visibilitychange",syncLiquidAnimation);
+    requestAnimationFrame(()=>{draw();syncLiquidAnimation();});
     return draw;
   }
 
@@ -525,6 +571,12 @@
   const windowMaterialObserver=new MutationObserver(()=>requestAnimationFrame(installWindowMaterials));
   windowMaterialObserver.observe(document.body,{childList:true,subtree:true});
   installWindowMaterials();
+
+  // The app window is a real optical-glass surface, not just a CSS-tinted panel.
+  // Install the same WebGL lens renderer used by the other glass surfaces.
+  const appWindowSurface=document.querySelector("#appWindowBackdrop .app-window");
+  if(appWindowSurface) installOpticalGlass(appWindowSurface);
+
   window.addEventListener("comet:glass-power",event=>{
     const next=Number(event.detail);
     glassPower=Number.isFinite(next)?Math.max(0,Math.min(1,next)):glassPower;
@@ -1022,9 +1074,10 @@
     glassStyle.textContent += `
       #appWindowBackdrop .app-window.comet-liquid-window {
         background:
-          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.22),transparent 48%),
-          linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.025) 55%,rgba(125,190,250,.10)),
-          rgba(17,35,62,.34) !important;
+          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.24),transparent 48%),
+          radial-gradient(110% 130% at 100% 100%,rgba(86,158,235,.14),transparent 58%),
+          linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 55%,rgba(125,190,250,.12)),
+          rgba(20,45,78,.38) !important;
         border:1px solid rgba(230,242,255,.36) !important;
         box-shadow:
           0 24px 66px rgba(0,0,0,.32),
@@ -1032,8 +1085,12 @@
           inset 0 -1px 0 rgba(0,0,0,.14),
           inset 1px 0 0 rgba(255,255,255,.12),
           inset -1px 0 0 rgba(175,220,255,.10) !important;
-        -webkit-backdrop-filter:blur(18px) saturate(180%) contrast(1.06) !important;
-        backdrop-filter:blur(18px) saturate(180%) contrast(1.06) !important;
+        -webkit-backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
+        backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
+      }
+      #appWindowBackdrop .app-window:has(.app-window-header.is-dragging) {
+        -webkit-backdrop-filter:blur(8px) saturate(135%) !important;
+        backdrop-filter:blur(8px) saturate(135%) !important;
       }
       #appWindowBackdrop .app-window::before {
         z-index:0;
