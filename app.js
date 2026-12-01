@@ -710,7 +710,7 @@ function renderFilesApp() {
       <button type="button" class="finder-new-folder" data-files-new>＋ New folder</button>
     </div>
     <div class="finder-content">
-      <aside class="finder-sidebar"><strong>Favourites</strong><button type="button" data-files-home>⌂ Home</button>${filesTree.children.map(item => `<button type="button" data-files-open="${item.name}">▰ ${item.name}</button>`).join("")}</aside>
+      <aside class="finder-sidebar"><strong>Favourites</strong><button type="button" data-files-home>⌂ Home</button>${filesTree.children.map(item => `<button type="button" data-files-root="${item.name}">▰ ${item.name}</button>`).join("")}</aside>
       <div class="finder-items">${folder.children.length ? folder.children.map(item => `
         <button type="button" class="finder-folder" data-files-open="${item.name}">
           <span class="finder-folder-icon" aria-hidden="true"><svg viewBox="0 0 48 40"><path d="M3 9a4 4 0 0 1 4-4h12l5 6h17a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="url(#finderFolderGradient)"/><defs><linearGradient id="finderFolderGradient" x2="1" y2="1"><stop stop-color="#9bdcff"/><stop offset="1" stop-color="#397de8"/></linearGradient></defs><path d="M4 15h40" stroke="rgba(255,255,255,.65)" stroke-width="1.5"/></svg></span>
@@ -720,6 +720,10 @@ function renderFilesApp() {
     <div class="finder-status">${folder.children.length} folder${folder.children.length === 1 ? "" : "s"} · Stored on this desktop</div>`;
   appContent.querySelector("[data-files-back]")?.addEventListener("click", () => { filesPath.pop(); renderFilesApp(); });
   appContent.querySelector("[data-files-home]")?.addEventListener("click", () => { filesPath = []; renderFilesApp(); });
+  queryAll("[data-files-root]", appContent).forEach(button => button.addEventListener("click", () => {
+    const name = button.dataset.filesRoot;
+    if (filesTree.children.some(item => item.name === name)) { filesPath = [name]; renderFilesApp(); }
+  }));
   queryAll("[data-files-crumb]", appContent).forEach(button => button.addEventListener("click", () => {
     filesPath = filesPath.slice(0, Math.max(0, Number(button.dataset.filesCrumb)));
     renderFilesApp();
@@ -950,6 +954,11 @@ function openStartMenu() {
   // Commit the hidden starting styles before applying the open state.
   void startMenuPanel.offsetWidth;
   startMenuButton.setAttribute("aria-expanded", "true");
+  startMenuPanel.addEventListener("contextmenu", event => {
+    const item = event.target.closest("[data-start-app]");
+    if (!item) return;
+    showIconContextMenu(event, item.dataset.startApp, pinnedApps.includes(item.dataset.startApp) || item.dataset.startApp === "Files");
+  });
   startMenuPanel.addEventListener("click", event => {
     const item = event.target.closest("[data-start-app], [data-start-action]");
     if (!item) return;
