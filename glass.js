@@ -491,12 +491,17 @@
   const appWindowBackdrop=document.getElementById("appWindowBackdrop");
   const appWindowSurface=appWindowBackdrop?.querySelector(".app-window");
   if(controlPanel) installOpticalGlass(controlPanel);
-  // App windows use the live browser backdrop lens below, not the wallpaper-only
-  // WebGL overlay. This lets the actual desktop composition show through the glass.
+
+  // App windows use the same WebGL optical Liquid Glass renderer as the dock.
+  // Watch the backdrop because it owns the hidden attribute, while the glass
+  // canvas itself lives inside the window and resizes when the window appears.
+  if(appWindowSurface && appWindowBackdrop) {
+    installOpticalGlass(appWindowSurface, appWindowBackdrop);
+  }
+
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
-  // App windows use native backdrop-filter so the live desktop is blurred directly.
 
   const installWindowMaterials=()=>{
     document.querySelectorAll(".app-window, .settings-modal, .comet-system-menu, .start-menu").forEach(surface=>{
