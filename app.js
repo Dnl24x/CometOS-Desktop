@@ -497,8 +497,6 @@ function fitPlacedWidgetsToWorkspace(horizontalShift = 0) {
     const maxLeft = Math.max(margin, bounds.width - card.offsetWidth - margin);
     const maxTop = Math.max(margin, bounds.height - card.offsetHeight - margin);
 
-    // Rebase the widget when the workspace's left edge moves, then keep the
-    // complete card inside the new workspace instead of letting it disappear.
     const nextLeft = Math.max(margin, Math.min(currentLeft + horizontalShift, maxLeft));
     const nextTop = Math.max(margin, Math.min(currentTop, maxTop));
     card.style.left = `${nextLeft}px`;
@@ -508,18 +506,52 @@ function fitPlacedWidgetsToWorkspace(horizontalShift = 0) {
   saveWidgets();
 }
 
+function fitDesktopIconsToWorkspace(previousScreenPositions = null) {
+  const bounds = workspace.getBoundingClientRect();
+  const margin = 8;
+
+  desktopIcons.forEach(icon => {
+    const visualRect = icon.getBoundingClientRect();
+    const savedLeft = Number.parseFloat(icon.style.left);
+    const savedTop = Number.parseFloat(icon.style.top);
+    const previousPosition = previousScreenPositions?.get(icon);
+
+    const desiredLeft = previousPosition
+      ? previousPosition.left - bounds.left
+      : Number.isFinite(savedLeft) ? savedLeft : visualRect.left - bounds.left;
+    const desiredTop = previousPosition
+      ? previousPosition.top - bounds.top
+      : Number.isFinite(savedTop) ? savedTop : visualRect.top - bounds.top;
+
+    const maxLeft = Math.max(margin, bounds.width - icon.offsetWidth - margin);
+    const maxTop = Math.max(margin, bounds.height - icon.offsetHeight - margin);
+    icon.style.left = `${Math.max(margin, Math.min(desiredLeft, maxLeft))}px`;
+    icon.style.top = `${Math.max(margin, Math.min(desiredTop, maxTop))}px`;
+    icon.style.right = "auto";
+  });
+
+  saveDesktopIcons();
+}
+
+function captureDesktopIconScreenPositions() {
+  return new Map(desktopIcons.map(icon => {
+    const rect = icon.getBoundingClientRect();
+    return [icon, { left: rect.left, top: rect.top }];
+  }));
+}
+
 function setWidgetsHidden(hidden) {
   playUISound(hidden ? "close" : "open");
   const previousWorkspaceLeft = workspace.getBoundingClientRect().left;
+  const previousIconPositions = captureDesktopIconScreenPositions();
 
   document.body.classList.toggle("widgets-hidden", hidden);
   hideWidgetsButton.setAttribute("aria-expanded", String(!hidden));
   showWidgetsButton.setAttribute("aria-hidden", String(!hidden));
 
-  // Reading the new bounds forces the grid to settle before widget positions
-  // are rebased, avoiding a frame where widgets jump behind the workspace edge.
   const nextWorkspaceLeft = workspace.getBoundingClientRect().left;
   fitPlacedWidgetsToWorkspace(previousWorkspaceLeft - nextWorkspaceLeft);
+  fitDesktopIconsToWorkspace(previousIconPositions);
 }
 
 hideWidgetsButton.addEventListener("click", () => setWidgetsHidden(true));
@@ -531,6 +563,7 @@ window.addEventListener("resize", () => {
   widgetResizeFrame = requestAnimationFrame(() => {
     widgetResizeFrame = 0;
     fitPlacedWidgetsToWorkspace();
+    fitDesktopIconsToWorkspace();
   });
 });
 
