@@ -462,6 +462,8 @@
   }
   const lockScreenElement=document.getElementById("lockScreen");
   const lockGlassSelectors=[
+    "#lockTopDate",
+    ".lock-clock-block",
     "#lockStatusBar",
     "#lockWidgets .lock-widget",
     "#lockAccountButton",
