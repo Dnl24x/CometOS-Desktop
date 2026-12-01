@@ -1091,8 +1091,10 @@ iconGlassStyles.textContent = `
     position: relative;
     z-index: 1;
     display: block;
-    width: 60px;
-    height: 60px;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
     filter: drop-shadow(0 5px 7px rgba(0,0,0,.24));
   }
   body:not(.liquid-icons-off) .desktop-icon .folder-icon,
@@ -1147,6 +1149,40 @@ iconGlassStyles.textContent = `
   }
 `;
 document.head.appendChild(iconGlassStyles);
+
+// macOS-style dock magnification. Transforms are visual only, so the dock layout never jumps.
+const desktopDock = document.querySelector(".dock");
+if (desktopDock) {
+  const dockMagnifyItems = [...desktopDock.querySelectorAll(".dock-app")];
+  const resetDockMagnification = () => {
+    dockMagnifyItems.forEach(item => {
+      item.style.setProperty("--dock-scale", "1");
+      item.style.setProperty("--dock-lift", "0px");
+      item.style.zIndex = "";
+    });
+  };
+  desktopDock.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("reduce-motion")) {
+      resetDockMagnification();
+      return;
+    }
+    const radius = window.matchMedia("(max-width: 620px)").matches ? 92 : 138;
+    dockMagnifyItems.forEach(item => {
+      // The visual centre remains fixed when an icon scales, preventing feedback jitter.
+      const rect = item.getBoundingClientRect();
+      const distance = Math.abs(event.clientX - (rect.left + rect.width / 2));
+      const proximity = Math.max(0, 1 - distance / radius);
+      const eased = proximity * proximity * (3 - 2 * proximity);
+      const scale = 1 + .58 * eased;
+      const lift = 19 * eased;
+      item.style.setProperty("--dock-scale", scale.toFixed(3));
+      item.style.setProperty("--dock-lift", (-lift).toFixed(1) + "px");
+      item.style.zIndex = String(10 + Math.round(eased * 20));
+    });
+  });
+  desktopDock.addEventListener("pointerleave", resetDockMagnification);
+  desktopDock.addEventListener("pointercancel", resetDockMagnification);
+}
 
 const iconGlassSetting = document.createElement("label");
 iconGlassSetting.className = "setting-row";
