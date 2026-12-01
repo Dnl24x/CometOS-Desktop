@@ -1476,8 +1476,8 @@ const cometInput = $("#cometInput");
 const collapseCometButton = $("#collapseCometButton");
 function setCometCollapsed(collapsed) {
   cometForm.classList.toggle("comet-collapsed", collapsed);
-  cometForm.setAttribute("aria-label", collapsed ? "Comet AI collapsed" : "Comet AI");
-  collapseCometButton.setAttribute("aria-label", collapsed ? "Expand Comet AI" : "Collapse Comet AI");
+  cometForm.setAttribute("aria-label", collapsed ? "Wippix AI collapsed" : "Wippix AI");
+  collapseCometButton.setAttribute("aria-label", collapsed ? "Expand Wippix AI" : "Collapse Wippix AI");
   collapseCometButton.textContent = collapsed ? "✦" : "−";
   if (!collapsed) setTimeout(() => cometInput.focus(), 280);
 }
@@ -1490,7 +1490,7 @@ cometForm.addEventListener("submit", event => {
   event.preventDefault();
   const prompt = cometInput.value.trim();
   if (!prompt) return;
-  showToast(`Comet AI demo: “${prompt}”`);
+  showToast(`Wippix AI demo: “${prompt}”`);
   cometInput.value = "";
 });
 
