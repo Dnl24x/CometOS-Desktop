@@ -1097,6 +1097,12 @@
         -webkit-backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
         backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
       }
+      /* Keep the glass visibly frosted while moving, but reduce expensive live
+         backdrop sampling until the pointer is released. */
+      #appWindowBackdrop .app-window:has(.app-window-header.is-dragging) {
+        -webkit-backdrop-filter:blur(18px) saturate(180%) contrast(1.08) !important;
+        backdrop-filter:blur(18px) saturate(180%) contrast(1.08) !important;
+      }
       #appWindowBackdrop .app-window::before {
         z-index:0;
         background:
