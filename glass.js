@@ -229,6 +229,7 @@
     uniform vec2 viewport;
     uniform float cornerRadius;
     uniform float glassPower;
+    uniform float windowGlass;
 
     float roundedBox(vec2 p,vec2 halfSize,float radius) {
       vec2 q=abs(p)-halfSize+radius;
@@ -257,34 +258,48 @@
       float bevelDepthPx=max(-d*resolution.y,0.0);
       float bevelProfile=smoothstep(0.0,4.0,bevelDepthPx)
         *(1.0-smoothstep(17.0,24.0,bevelDepthPx));
-      vec2 refractOffset=-surfaceNormal*(.0164*glassPower*bevelProfile);
+      vec2 refractOffset=-surfaceNormal*(.018*glassPower*bevelProfile);
 
       vec2 screenPixel=origin+vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y);
       vec2 baseUv=vec2(screenPixel.x/viewport.x,1.0-screenPixel.y/viewport.y);
-      vec2 refractedUv=clamp(baseUv+vec2(refractOffset.x*viewport.y/viewport.x,refractOffset.y),vec2(0.0),vec2(1.0));
-      vec3 background=texture(backdrop,baseUv).rgb;
-      vec3 refracted=texture(backdrop,refractedUv).rgb;
-      vec3 color=mix(background,refracted,inside);
 
-      float bodyAmount=inside*.055;
-      color=mix(color,color*vec3(.91,.965,1.02)+vec3(.012,.019,.027),bodyAmount);
+      // Subtle full-pane magnification plus a stronger rounded-SDF edge bend.
+      vec2 paneOffset=aspectP*(.0085*glassPower*windowGlass);
+      vec2 paneUv=clamp(baseUv+vec2(paneOffset.x*viewport.y/viewport.x,paneOffset.y),vec2(0.0),vec2(1.0));
+      vec2 refractedUv=clamp(baseUv+vec2(refractOffset.x*viewport.y/viewport.x,refractOffset.y),vec2(0.0),vec2(1.0));
+
+      vec3 background=texture(backdrop,baseUv).rgb;
+      vec3 paneRefracted=texture(backdrop,paneUv).rgb;
+      vec3 edgeRefracted=texture(backdrop,refractedUv).rgb;
+      vec3 color=mix(background,paneRefracted,inside*windowGlass*.88);
+      color=mix(color,edgeRefracted,inside*bevelProfile);
+
+      // Cool opalescent body tint; actual app content remains above this canvas.
+      float bodyAmount=inside*(.055+windowGlass*.15);
+      color=mix(color,color*vec3(.84,.92,1.045)+vec3(.014,.027,.048),bodyAmount);
 
       vec2 reflectionP=(q-vec2(-.34,.48))*vec2(1.05,1.15);
       float reflection=exp(-dot(reflectionP,reflectionP)*4.2);
-      color+=vec3(.62,.76,.88)*reflection*inside*.085;
+      float paneSweep=exp(-pow((aspectP.x*.72+aspectP.y*.48+.20)/.24,2.0))
+        *exp(-pow((aspectP.y-.14)/.58,2.0));
+      color+=vec3(.62,.76,.88)*reflection*inside*(.085+windowGlass*.13);
+      color+=vec3(.78,.88,1.0)*paneSweep*inside*windowGlass*.15;
 
       float rim=1.0-smoothstep(aa,aa+.0028,abs(d));
       float facingLight=max(0.0,dot(normalize(vec2(-.58,.82)),surfaceNormal));
       float upperHighlight=pow(facingLight,7.0)*rim;
       float lowerShade=pow(max(0.0,dot(normalize(vec2(.48,-.88)),surfaceNormal)),5.0)*rim;
-      color+=vec3(.82,.94,1.0)*upperHighlight*.34;
+      color+=vec3(.82,.94,1.0)*upperHighlight*(.34+windowGlass*.18);
       color-=vec3(.10,.15,.20)*lowerShade*.13;
 
       float innerBevel=exp(-pow((d+.006)/.006,2.0))*inside;
-      color+=vec3(.30,.43,.53)*innerBevel*.075;
-      // Let the browser's live backdrop remain visible through the glass body.
-      // The shader contributes only the optical edge, bevel and reflected highlights.
-      float glassAlpha=clamp(bevelProfile*.16+rim*.34+reflection*inside*.055+innerBevel*.10,0.0,.42);
+      color+=vec3(.30,.43,.53)*innerBevel*(.075+windowGlass*.10);
+
+      // Previous pass rendered mostly the edge. App windows now have a visible
+      // glass body, optical magnification and broad surface reflections.
+      float bodyAlpha=inside*windowGlass*(.20+paneSweep*.10+reflection*.06);
+      float glassAlpha=clamp(bodyAlpha+bevelProfile*.16+rim*.34
+        +reflection*inside*.055*(1.0-windowGlass)+innerBevel*.10,0.0,.66);
       outColor=vec4(color,glassAlpha);
     }`;
 
@@ -344,7 +359,8 @@
       origin:glGlass.getUniformLocation(programGlass,"origin"),
       viewport:glGlass.getUniformLocation(programGlass,"viewport"),
       cornerRadius:glGlass.getUniformLocation(programGlass,"cornerRadius"),
-      glassPower:glGlass.getUniformLocation(programGlass,"glassPower")
+      glassPower:glGlass.getUniformLocation(programGlass,"glassPower"),
+      windowGlass:glGlass.getUniformLocation(programGlass,"windowGlass")
     };
     let uploadedBackdropWidth = 0, uploadedBackdropHeight = 0;
     const uploadBackdrop = () => {
@@ -377,6 +393,7 @@
       glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,Math.min(24*dpr,width*.22,height*.22));
       glGlass.uniform1f(locations.glassPower,glassPower);
+      glGlass.uniform1f(locations.windowGlass,surface.closest("#appWindowBackdrop")?1:0);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     };
 
@@ -389,6 +406,7 @@
       glGlass.uniform2f(locations.origin,0,0);
       glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,.02); glGlass.uniform1f(locations.glassPower,glassPower);
+      glGlass.uniform1f(locations.windowGlass,surface.closest("#appWindowBackdrop")?1:0);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     }
     opticalSurfaces.set(surface,draw);
@@ -996,8 +1014,8 @@
           rgba(12,25,42,.12) !important;
         -webkit-backdrop-filter:blur(.65px) saturate(190%) contrast(1.12) !important;
         backdrop-filter:blur(.65px) saturate(190%) contrast(1.12) !important;
-        -webkit-backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(190%) contrast(1.12) !important;
-        backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(190%) contrast(1.12) !important;
+        -webkit-backdrop-filter:url(#cometWindowLens) blur(4px) saturate(190%) contrast(1.12) !important;
+        backdrop-filter:url(#cometWindowLens) blur(4px) saturate(190%) contrast(1.12) !important;
       }
       #appWindowBackdrop .app-window > canvas.comet-optical-glass {
         position:absolute !important;
