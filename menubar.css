@@ -1,0 +1,180 @@
+/* Compact macOS-style desktop menu bar and Liquid Glass dropdowns. */
+.topbar .top-cluster {
+  gap: 8px;
+  min-width: 0;
+}
+
+.desktop-menu-bar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.desktop-menu-item {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.desktop-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 29px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: rgba(247,250,255,.91);
+  background: transparent;
+  font: 600 11px/1 "DM Sans", sans-serif;
+  letter-spacing: .005em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.desktop-menu-trigger:hover,
+.desktop-menu-trigger[aria-expanded="true"] {
+  color: #fff;
+  border-color: rgba(255,255,255,.14);
+  background: rgba(255,255,255,.13);
+}
+
+.desktop-menu-trigger:focus-visible {
+  outline: 2px solid rgba(210,235,255,.8);
+  outline-offset: 1px;
+}
+
+.desktop-menubar-dropdown[hidden] {
+  display: none !important;
+}
+
+.desktop-menubar-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 10100;
+  box-sizing: border-box;
+  width: 238px;
+  max-width: min(238px, calc(100vw - 20px));
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid rgba(238,247,255,.34);
+  border-radius: 15px;
+  color: rgba(249,252,255,.96);
+  background:
+    radial-gradient(125% 100% at 12% -10%, rgba(255,255,255,.23), transparent 58%),
+    linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.035)),
+    rgba(13,28,48,.86);
+  box-shadow:
+    0 19px 48px rgba(0,0,0,.34),
+    0 3px 10px rgba(0,0,0,.14),
+    inset 0 1px 0 rgba(255,255,255,.40);
+  -webkit-backdrop-filter: blur(27px) saturate(185%) contrast(1.04);
+  backdrop-filter: blur(27px) saturate(185%) contrast(1.04);
+  opacity: 0;
+  transform: translateY(-5px) scale(.985);
+  transform-origin: top left;
+  transition: opacity .15s ease, transform .18s cubic-bezier(.2,.75,.25,1);
+}
+
+.desktop-menubar-dropdown.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.desktop-menubar-dropdown::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.07), transparent 55%, rgba(145,205,255,.045));
+}
+
+.desktop-menubar-dropdown > * {
+  position: relative;
+  z-index: 1;
+}
+
+.desktop-menubar-heading {
+  padding: 8px 10px 7px;
+  color: rgba(232,243,255,.56);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.desktop-menubar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: rgba(249,252,255,.94);
+  background: transparent;
+  text-align: left;
+  font: 500 11px/1.2 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: background .13s ease, border-color .13s ease;
+}
+
+.desktop-menubar-item:hover:not(:disabled) {
+  border-color: rgba(255,255,255,.15);
+  background: rgba(255,255,255,.15);
+}
+
+.desktop-menubar-item:disabled {
+  opacity: .34;
+  cursor: default;
+}
+
+.desktop-menubar-item .menu-shortcut {
+  flex: 0 0 auto;
+  color: rgba(235,245,255,.48);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-menubar-separator {
+  height: 1px;
+  margin: 5px 7px;
+  background: rgba(245,250,255,.14);
+}
+
+.desktop-menubar-dropdown:focus {
+  outline: none;
+}
+
+@media (max-width: 850px) {
+  .topbar .top-cluster { gap: 5px; }
+  .desktop-menu-bar { gap: 0; }
+  .desktop-menu-trigger { padding-inline: 6px; font-size: 10px; }
+}
+
+@media (max-width: 620px) {
+  .topbar .top-cluster { gap: 4px; max-width: calc(100vw - 20px); }
+  .desktop-menu-bar {
+    max-width: min(56vw, 390px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .desktop-menu-bar::-webkit-scrollbar { display: none; }
+  .desktop-menu-trigger { min-height: 28px; padding-inline: 5px; font-size: 9px; }
+  .desktop-menubar-dropdown { width: 218px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-menu-trigger,
+  .desktop-menubar-dropdown,
+  .desktop-menubar-item { transition: none !important; }
+}
