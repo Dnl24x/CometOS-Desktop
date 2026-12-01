@@ -1037,7 +1037,7 @@ function openStartMenu() {
   startMenuPanel.innerHTML = `
     <div class="start-menu-heading">
       <div>
-        <span class="start-menu-eyebrow">DESKTOP DESKTOP</span>
+        <span class="start-menu-eyebrow">WIPPIX DESKTOP</span>
         <h2>Welcome back</h2>
       </div>
       <span class="start-menu-orb" aria-hidden="true">✦</span>
@@ -1226,7 +1226,7 @@ function setCometMenuOpen(open, fromLockScreen = false) {
   systemMenu.dataset.menuContext = open && fromLockScreen ? "lock-screen" : "desktop";
   const menuTitle = systemMenu.querySelector(".system-menu-heading strong");
   const menuSubtitle = systemMenu.querySelector(".system-menu-heading small");
-  if (menuTitle) menuTitle.textContent = fromLockScreen && open ? "Power options" : "Desktop";
+  if (menuTitle) menuTitle.textContent = fromLockScreen && open ? "Power options" : "Wippix Desktop";
   if (menuSubtitle) menuSubtitle.textContent = fromLockScreen && open ? "Lock screen" : "System menu";
   brandButton.setAttribute("aria-expanded", String(open && !fromLockScreen));
   $("#lockPowerButton")?.setAttribute("aria-expanded", String(open && fromLockScreen));
