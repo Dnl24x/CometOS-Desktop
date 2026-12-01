@@ -19,8 +19,8 @@
 
   const boot = document.createElement("div");
   boot.className = "comet-boot-screen";
-  boot.setAttribute("aria-label", "Desktop startup");
-  boot.innerHTML = '<div class="boot-brand"><span class="boot-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 4 6.1 21.9L60 32l-21.9 6.1L32 60l-6.1-21.9L4 32l21.9-6.1L32 4Z" fill="currentColor"/><path d="m50 5 2.2 6.8L59 14l-6.8 2.2L50 23l-2.2-6.8L41 14l6.8-2.2L50 5Z" fill="currentColor" opacity=".72"/></svg></span><span class="boot-wordmark">Desktop</span></div><div class="boot-credit"><span>Created by</span><strong>Dnl24x</strong></div>';
+  boot.setAttribute("aria-label", "Wippix Desktop startup");
+  boot.innerHTML = '<div class="boot-brand"><span class="boot-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 4 6.1 21.9L60 32l-21.9 6.1L32 60l-6.1-21.9L4 32l21.9-6.1L32 4Z" fill="currentColor"/><path d="m50 5 2.2 6.8L59 14l-6.8 2.2L50 23l-2.2-6.8L41 14l6.8-2.2L50 5Z" fill="currentColor" opacity=".72"/></svg></span><span class="boot-wordmark">Wippix Desktop</span></div><div class="boot-credit"><span>Created by</span><strong>Dnl24x</strong></div>';
   document.body.appendChild(boot);
 
   // Browsers only allow startup audio after an explicit visitor gesture.
@@ -29,7 +29,7 @@
   bootSoundButton.className = "boot-sound-toggle";
   bootSoundButton.type = "button";
   bootSoundButton.textContent = "♫ Enable sound";
-  bootSoundButton.setAttribute("aria-label", "Enable the Desktop startup swoosh");
+  bootSoundButton.setAttribute("aria-label", "Enable the Wippix Desktop startup swoosh");
   boot.appendChild(bootSoundButton);
 
   let bootDepartureStarted = false;
@@ -65,10 +65,10 @@
   function showWizard() {
     const wizard = document.createElement("section");
     wizard.className = "comet-onboarding";
-    wizard.setAttribute("aria-label", "Desktop setup");
+    wizard.setAttribute("aria-label", "Wippix Desktop setup");
     wizard.innerHTML =
       '<div class="onboarding-card">' +
-        '<div class="onboarding-brand"><span class="onboarding-mark">✦</span><span>Desktop</span></div>' +
+        '<div class="onboarding-brand"><span class="onboarding-mark">✦</span><span>Wippix Desktop</span></div>' +
         '<div class="onboarding-step" id="onboardingStep"><span class="onboarding-eyebrow">A NEW DESKTOP EXPERIENCE</span><h1>Welcome.</h1><p>Your space, your style. Let’s get your desktop ready.</p><button class="onboarding-primary" id="welcomeNext" type="button">Get started <span>→</span></button></div>' +
         '<div class="onboarding-step" id="customiseStep" hidden>' +
           '<span class="onboarding-eyebrow">MAKE IT YOURS</span><h1>Set things up.</h1><p>Choose your name and the look of your desktop.</p>' +
