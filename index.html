@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Desktop</title>
+  <title>Wippix Desktop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201-19">
+  <link rel="stylesheet" href="styles.css?v=20261201-20">
   <link rel="stylesheet" href="liquid-glass.css?v=20261201-15">
-  <link rel="stylesheet" href="welcome.css?v=20261130-3">
+  <link rel="stylesheet" href="welcome.css?v=20261201-4">
   <link rel="stylesheet" href="dock.css?v=20261201-4">
   <link rel="stylesheet" href="menubar.css?v=20261201-3">
   <script src="glass.js?v=20261201-20" defer></script>
-  <script src="app.js?v=20261201-30" defer></script>
+  <script src="app.js?v=20261201-31" defer></script>
   <script src="dock.js?v=20261201-3" defer></script>
   <script src="menubar.js?v=20261201-3" defer></script>
-  <script src="welcome.js?v=20261130-7" defer></script>
+  <script src="welcome.js?v=20261201-8" defer></script>
 </head>
 <body>
   <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
@@ -26,7 +26,7 @@
     <div class="top-cluster">
       <button class="top-island brand-island glass-panel liquid-surface" id="brandButton" type="button">
         <span class="comet-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2Z" fill="currentColor"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z" fill="currentColor" opacity=".65"/></svg></span>
-        <span>Desktop</span>
+        <span>Wippix</span>
         <span class="tiny-chevron" aria-hidden="true">⌄</span>
       </button>
       <nav class="desktop-menu-bar" id="desktopMenuBar" role="menubar" aria-label="Desktop menus">
@@ -64,7 +64,7 @@
 
   <div class="comet-system-menu glass-panel" id="cometSystemMenu" role="menu" aria-label="Desktop system menu" hidden>
     <div class="system-menu-heading">
-      <strong>Desktop</strong>
+      <strong>Wippix Desktop</strong>
       <small>System menu</small>
     </div>
     <button type="button" role="menuitem" data-comet-action="settings">⚙ <span>Settings</span></button>
@@ -183,7 +183,7 @@
       <div class="welcome-block">
         <p class="welcome-kicker">A QUIETER KIND OF DESKTOP</p>
         <h1>Welcome</h1>
-        <p class="welcome-subtitle">to your Comet home</p>
+        <p class="welcome-subtitle">to your Wippix Desktop</p>
         <div class="day-label" id="dayLabel">FRIDAY</div>
       </div>
 
@@ -232,7 +232,7 @@
 </main>
 
   <div class="control-centre glass-panel" id="controlCentre" hidden>
-    <div class="control-centre-heading"><strong>Control Centre</strong><span>Desktop</span></div>
+    <div class="control-centre-heading"><strong>Control Centre</strong><span>Wippix</span></div>
     <div class="control-tiles">
       <button class="control-tile active" id="controlWifiToggle" type="button" aria-pressed="true"><span><svg viewBox="0 0 24 24"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a8.5 8.5 0 0 1 11 0M10 16.5a3.2 3.2 0 0 1 4 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></span><strong>Wi-Fi</strong><small id="controlWifiLabel">Connected</small></button>
       <button class="control-tile active" id="bluetoothToggle" type="button" aria-pressed="true"><span><svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg></span><strong>Bluetooth</strong><small id="bluetoothLabel">On</small></button>
@@ -274,7 +274,7 @@
       </div>
       <section class="lock-notifications" id="lockNotifications">
         <div class="lock-notifications-heading">NOTIFICATIONS <span><button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button> <button id="clearLockNotifications" type="button">Clear</button></span></div>
-        <article class="lock-notification liquid-surface"><span class="notification-app-icon">✦</span><div><strong>Desktop</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
+        <article class="lock-notification liquid-surface"><span class="notification-app-icon">✦</span><div><strong>Wippix</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
         <article class="lock-notification liquid-surface"><span class="notification-app-icon">▣</span><div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div></article>
       </section>
     </main>
@@ -329,11 +329,11 @@
   <div class="credits-screen" id="creditsScreen" aria-hidden="true">
     <div class="credits-screen-inner" role="dialog" aria-modal="true" aria-labelledby="creditsScreenTitle">
       <button class="credits-screen-close" id="closeCreditsScreen" type="button" aria-label="Close credits">×</button>
-      <span class="credits-screen-kicker">DESKTOP</span>
+      <span class="credits-screen-kicker">WIPPIX DESKTOP</span>
       <h1 id="creditsScreenTitle">Credits</h1>
       <div class="credits-screen-rule"></div>
       <div class="credits-screen-content" id="creditsPageContent"></div>
-      <div class="credits-screen-footer">Thank you for being part of Desktop.</div>
+      <div class="credits-screen-footer">Thank you for being part of Wippix Desktop.</div>
     </div>
   </div>
 
@@ -341,7 +341,7 @@
     <section class="settings-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="settings-header">
         <div>
-          <span class="eyebrow">DESKTOP</span>
+          <span class="eyebrow">WIPPIX DESKTOP</span>
           <h2 id="settingsTitle">Settings</h2>
         </div>
         <button class="close-settings" id="closeSettings" type="button" aria-label="Close settings">×</button>
@@ -408,7 +408,7 @@
           <button class="window-control window-minimize" type="button" data-window-action="minimize" aria-label="Minimize window" title="Minimize"></button>
           <button class="window-control window-maximize" type="button" data-window-action="maximize" aria-label="Toggle full screen" title="Full screen"></button>
         </div>
-        <h2 id="appWindowTitle">Desktop</h2>
+        <h2 id="appWindowTitle">Wippix Desktop</h2>
         <span class="window-header-spacer" aria-hidden="true"></span>
       </header>
       <div class="app-window-content" id="appWindowContent"></div>
