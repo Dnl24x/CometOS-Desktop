@@ -623,8 +623,10 @@ appWindowHeader.addEventListener("pointermove", event => {
   const margin = 12;
   const minX = margin - windowDrag.left, maxX = window.innerWidth - margin - windowDrag.width - windowDrag.left;
   const minY = margin - windowDrag.top, maxY = window.innerHeight - margin - windowDrag.height - windowDrag.top;
-  appWindow.style.setProperty("--window-drag-x", `${windowDrag.baseX + Math.max(minX, Math.min(maxX, dx))}px`);
-  appWindow.style.setProperty("--window-drag-y", `${windowDrag.baseY + Math.max(minY, Math.min(maxY, dy))}px`);
+  const nextX = Math.max(minX, Math.min(maxX, windowDrag.baseX + dx));
+  const nextY = Math.max(minY, Math.min(maxY, windowDrag.baseY + dy));
+  appWindow.style.setProperty("--window-drag-x", `${nextX}px`);
+  appWindow.style.setProperty("--window-drag-y", `${nextY}px`);
 });
 const finishWindowDrag = event => {
   if (!windowDrag || event.pointerId !== windowDrag.pointerId) return;
@@ -673,6 +675,69 @@ function restoreMinimizedApp() {
   if (!appIsMinimized || !activeAppName) return;
   appIsMinimized = false;
   playWindowArrival(appOriginElement);
+}
+
+
+const filesStorageKey = "desktop.files-tree.v1";
+const defaultFilesTree = {
+  name: "Home", children: [
+    { name: "Documents", children: [] },
+    { name: "Downloads", children: [] },
+    { name: "Pictures", children: [] }
+  ]
+};
+let filesTree;
+try {
+  filesTree = JSON.parse(localStorage.getItem(filesStorageKey) || "null") || defaultFilesTree;
+  if (!filesTree || !Array.isArray(filesTree.children)) filesTree = defaultFilesTree;
+} catch { filesTree = defaultFilesTree; }
+let filesPath = [];
+function saveFilesTree() {
+  try { localStorage.setItem(filesStorageKey, JSON.stringify(filesTree)); }
+  catch (error) { console.warn("Could not save Files folders.", error); }
+}
+function getFilesFolder(path = filesPath) {
+  return path.reduce((folder, name) => folder?.children?.find(item => item.name === name), filesTree);
+}
+function renderFilesApp() {
+  const folder = getFilesFolder();
+  if (!folder) { filesPath = []; return renderFilesApp(); }
+  const crumbs = ["Home", ...filesPath];
+  appContent.innerHTML = `
+    <div class="finder-toolbar">
+      <button type="button" data-files-back ${filesPath.length ? "" : "disabled"} aria-label="Go back">‹</button>
+      <div class="finder-breadcrumbs">${crumbs.map((name,index) => `<button type="button" data-files-crumb="${index}">${name}</button>`).join('<span>›</span>')}</div>
+      <button type="button" class="finder-new-folder" data-files-new>＋ New folder</button>
+    </div>
+    <div class="finder-content">
+      <aside class="finder-sidebar"><strong>Favourites</strong><button type="button" data-files-home>⌂ Home</button>${filesTree.children.map(item => `<button type="button" data-files-open="${item.name}">▰ ${item.name}</button>`).join("")}</aside>
+      <div class="finder-items">${folder.children.length ? folder.children.map(item => `
+        <button type="button" class="finder-folder" data-files-open="${item.name}">
+          <span class="finder-folder-icon" aria-hidden="true"><svg viewBox="0 0 48 40"><path d="M3 9a4 4 0 0 1 4-4h12l5 6h17a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="url(#finderFolderGradient)"/><defs><linearGradient id="finderFolderGradient" x2="1" y2="1"><stop stop-color="#9bdcff"/><stop offset="1" stop-color="#397de8"/></linearGradient></defs><path d="M4 15h40" stroke="rgba(255,255,255,.65)" stroke-width="1.5"/></svg></span>
+          <span>${item.name}</span>
+        </button>`).join("") : '<div class="finder-empty"><span>▱</span><strong>This folder is empty</strong><small>Create a folder to get started.</small></div>'}</div>
+    </div>
+    <div class="finder-status">${folder.children.length} folder${folder.children.length === 1 ? "" : "s"} · Stored on this desktop</div>`;
+  appContent.querySelector("[data-files-back]")?.addEventListener("click", () => { filesPath.pop(); renderFilesApp(); });
+  appContent.querySelector("[data-files-home]")?.addEventListener("click", () => { filesPath = []; renderFilesApp(); });
+  queryAll("[data-files-crumb]", appContent).forEach(button => button.addEventListener("click", () => {
+    filesPath = filesPath.slice(0, Math.max(0, Number(button.dataset.filesCrumb)));
+    renderFilesApp();
+  }));
+  queryAll("[data-files-open]", appContent).forEach(button => button.addEventListener("click", () => {
+    const name = button.dataset.filesOpen;
+    if (folder.children.some(item => item.name === name)) { filesPath.push(name); renderFilesApp(); }
+  }));
+  appContent.querySelector("[data-files-new]")?.addEventListener("click", () => {
+    const name = prompt("Name your new folder:");
+    if (!name || !name.trim()) return;
+    const clean = name.trim().slice(0, 48);
+    if (folder.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) {
+      showToast("A folder with that name already exists."); return;
+    }
+    folder.children.push({ name: clean, children: [] });
+    saveFilesTree(); renderFilesApp(); showToast("Folder created.");
+  });
 }
 
 function openApp(name, sourceElement) {
@@ -746,20 +811,71 @@ function openApp(name, sourceElement) {
       }
     });
   } else {
-    appContent.innerHTML = `
-      <div class="files-view">
-        <p class="files-path">Home</p>
-        <button type="button" class="file-row">📁 Documents</button>
-        <button type="button" class="file-row">📁 Downloads</button>
-        <button type="button" class="file-row">📁 Pictures</button>
-        <p class="files-note">This is a visual file-browser concept.</p>
-      </div>`;
+    filesPath = [];
+    renderFilesApp();
   }
 }
 
 queryAll("[data-open]").forEach(button => {
   button.addEventListener("click", () => openApp(button.dataset.open, button));
 });
+
+const pinnedAppsKey = "desktop.pinned-apps.v1";
+const appNames = ["Files", "Browser", "Gallery", "Music", "Notes", "Settings"];
+const appGlyphs = {
+  Files: '<svg viewBox="0 0 48 40"><path d="M3 9a4 4 0 0 1 4-4h12l5 6h17a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#65b9f5"/><path d="M4 15h40" stroke="white" stroke-opacity=".7" stroke-width="1.5"/></svg>',
+  Browser: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#48b9a2"/><path d="M5 24h38M24 5c12 11 12 25 0 38M24 5c-12 11-12 25 0 38" fill="none" stroke="white" stroke-width="2.2"/><path d="M8 14h32M8 34h32" stroke="white" stroke-opacity=".65"/></svg>',
+  Gallery: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="11" fill="#f18b9e"/><circle cx="31" cy="16" r="5" fill="#ffe9a6"/><path d="m7 36 12-14 8 9 5-6 9 11z" fill="#fff" fill-opacity=".9"/></svg>',
+  Music: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="11" fill="#d66ac7"/><path d="M29 11v21a6 6 0 1 1-4-5.7V16l13-3v16a6 6 0 1 1-4-5.7V9z" fill="white"/></svg>',
+  Notes: '<svg viewBox="0 0 48 48"><rect x="5" y="3" width="38" height="42" rx="8" fill="#f4d66b"/><path d="M13 14h22M13 21h22M13 28h22M13 35h15" stroke="#8b7840" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  Settings: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#8d9bac"/><path d="M24 14a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0-5v5m0 20v5m15-15h-5M14 24H9m25.6-10.6-3.5 3.5M17 31l-3.6 3.6m21.2 0L31 31M17 17l-3.6-3.6" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+let pinnedApps = [];
+try { pinnedApps = JSON.parse(localStorage.getItem(pinnedAppsKey) || "[]").filter(name => appNames.includes(name) && name !== "Files"); }
+catch { pinnedApps = []; }
+function savePinnedApps() { localStorage.setItem(pinnedAppsKey, JSON.stringify(pinnedApps)); }
+function renderPinnedApps() {
+  queryAll(".pinned-desktop-app", $(".desktop-icons")).forEach(item => item.remove());
+  pinnedApps.forEach((name,index) => {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "desktop-icon pinned-desktop-app";
+    button.dataset.open = name; button.dataset.pinnedApp = name;
+    button.style.left = "20px"; button.style.top = `${220 + index * 88}px`; button.style.right = "auto";
+    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true">${appGlyphs[name]}</span><span>${name}</span>`;
+    button.addEventListener("click", () => openApp(name, button));
+    $(".desktop-icons").appendChild(button);
+  });
+}
+function pinApp(name) {
+  if (!appNames.includes(name) || name === "Files" || pinnedApps.includes(name)) return;
+  pinnedApps.push(name); savePinnedApps(); renderPinnedApps(); showToast(`${name} pinned to desktop.`);
+}
+function unpinApp(name) {
+  if (!pinnedApps.includes(name)) return;
+  pinnedApps = pinnedApps.filter(item => item !== name); savePinnedApps(); renderPinnedApps(); showToast(`${name} unpinned.`);
+}
+renderPinnedApps();
+let iconContextMenu = null;
+function hideIconContextMenu() { iconContextMenu?.remove(); iconContextMenu = null; }
+function showIconContextMenu(event, name, pinned) {
+  event.preventDefault(); hideIconContextMenu();
+  iconContextMenu = document.createElement("div");
+  iconContextMenu.className = "icon-context-menu glass-panel";
+  const action = document.createElement("button");
+  action.type = "button"; action.textContent = pinned ? "Unpin from Desktop" : "Pin to Desktop";
+  action.addEventListener("click", () => { pinned ? unpinApp(name) : pinApp(name); hideIconContextMenu(); });
+  iconContextMenu.appendChild(action); document.body.appendChild(iconContextMenu);
+  const x = Math.min(event.clientX, innerWidth - 190), y = Math.min(event.clientY, innerHeight - 70);
+  iconContextMenu.style.left = `${Math.max(8,x)}px`; iconContextMenu.style.top = `${Math.max(8,y)}px`;
+}
+workspace.addEventListener("contextmenu", event => {
+  const icon = event.target.closest(".pinned-desktop-app");
+  if (icon) showIconContextMenu(event, icon.dataset.pinnedApp, true);
+});
+queryAll(".dock-app[data-open]").forEach(button => button.addEventListener("contextmenu", event => showIconContextMenu(event, button.dataset.open, pinnedApps.includes(button.dataset.open))));
+document.addEventListener("click", event => { if (iconContextMenu && !iconContextMenu.contains(event.target)) hideIconContextMenu(); });
+document.addEventListener("keydown", event => { if (event.key === "Escape") hideIconContextMenu(); });
+
 
 // Start Menu
 const startMenuButton = $("#startMenuButton");
