@@ -1,9 +1,4 @@
-/* Compact macOS-style desktop menu bar and Liquid Glass dropdowns. */
-.topbar .top-cluster {
-  gap: 8px;
-  min-width: 0;
-}
-
+/* Compact macOS-style menu bar. Scoped only to its own controls and dropdowns. */
 .desktop-menu-bar {
   display: flex;
   align-items: center;
@@ -22,17 +17,16 @@
   align-items: center;
   justify-content: center;
   min-height: 29px;
-  padding: 0 9px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: rgba(247,250,255,.91);
+  color: rgba(247,250,255,.92);
   background: transparent;
   font: 600 11px/1 "DM Sans", sans-serif;
-  letter-spacing: .005em;
   cursor: pointer;
   white-space: nowrap;
-  transition: background .16s ease, border-color .16s ease, color .16s ease;
   -webkit-tap-highlight-color: transparent;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
 }
 
 .desktop-menu-trigger:hover,
@@ -68,7 +62,7 @@
   background:
     radial-gradient(125% 100% at 12% -10%, rgba(255,255,255,.23), transparent 58%),
     linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.035)),
-    rgba(13,28,48,.86);
+    rgba(13,28,48,.88);
   box-shadow:
     0 19px 48px rgba(0,0,0,.34),
     0 3px 10px rgba(0,0,0,.14),
@@ -151,18 +145,12 @@
   background: rgba(245,250,255,.14);
 }
 
-.desktop-menubar-dropdown:focus {
-  outline: none;
-}
-
 @media (max-width: 850px) {
-  .topbar .top-cluster { gap: 5px; }
   .desktop-menu-bar { gap: 0; }
   .desktop-menu-trigger { padding-inline: 6px; font-size: 10px; }
 }
 
 @media (max-width: 620px) {
-  .topbar .top-cluster { gap: 4px; max-width: calc(100vw - 20px); }
   .desktop-menu-bar {
     max-width: min(56vw, 390px);
     overflow-x: auto;
@@ -177,36 +165,4 @@
   .desktop-menu-trigger,
   .desktop-menubar-dropdown,
   .desktop-menubar-item { transition: none !important; }
-}
-
-
-/* Hit-testing repair: let unused top-bar space pass through to the desktop.
-   Only the actual menu triggers, system islands and their dropdowns receive clicks. */
-.topbar {
-  pointer-events: none !important;
-}
-.topbar .top-cluster {
-  pointer-events: none !important;
-}
-.topbar .top-cluster > * {
-  pointer-events: auto !important;
-}
-.topbar .desktop-menu-bar {
-  pointer-events: none !important;
-}
-.topbar .desktop-menu-trigger,
-.topbar .desktop-menubar-dropdown,
-.topbar .desktop-menubar-item {
-  pointer-events: auto !important;
-}
-.topbar .date-island {
-  pointer-events: auto !important;
-}
-.topbar #brandButton {
-  pointer-events: auto !important;
-  position: relative !important;
-  z-index: 10042 !important;
-}
-.topbar .top-right-cluster > * {
-  pointer-events: auto !important;
 }
