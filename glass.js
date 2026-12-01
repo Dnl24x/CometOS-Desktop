@@ -318,6 +318,7 @@
   function installOpticalGlass(surface, watchTarget=surface, sourceOverride=null) {
     if(!surface||opticalInstallations.has(surface)) return opticalSurfaces.get(surface);
     const backdropSource=sourceOverride||wallpaperSource;
+    const isAppWindowSurface=!!surface.closest("#appWindowBackdrop");
     // Mark before inserting the canvas: the body observer also sees that insertion.
     // Failed WebGL setup must not trigger an endless retry/insertion loop.
     opticalInstallations.add(surface);
@@ -352,7 +353,11 @@
     glGlass.texParameteri(glGlass.TEXTURE_2D,glGlass.TEXTURE_WRAP_T,glGlass.CLAMP_TO_EDGE);
     glGlass.pixelStorei(glGlass.UNPACK_FLIP_Y_WEBGL,true);
     glGlass.enable(glGlass.BLEND);
-    glGlass.blendFuncSeparate(glGlass.SRC_ALPHA,glGlass.ONE_MINUS_SRC_ALPHA,glGlass.ONE,glGlass.ONE_MINUS_SRC_ALPHA);
+    if(isAppWindowSurface) {
+      glGlass.blendFuncSeparate(glGlass.SRC_ALPHA,glGlass.ONE_MINUS_SRC_ALPHA,glGlass.ONE,glGlass.ONE_MINUS_SRC_ALPHA);
+    } else {
+      glGlass.blendFunc(glGlass.SRC_ALPHA,glGlass.ONE_MINUS_SRC_ALPHA);
+    }
     const locations={
       backdrop:glGlass.getUniformLocation(programGlass,"backdrop"),
       resolution:glGlass.getUniformLocation(programGlass,"resolution"),
@@ -393,7 +398,7 @@
       glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,Math.min(24*dpr,width*.22,height*.22));
       glGlass.uniform1f(locations.glassPower,glassPower);
-      glGlass.uniform1f(locations.windowGlass,surface.closest("#appWindowBackdrop")?1:0);
+      glGlass.uniform1f(locations.windowGlass,isAppWindowSurface?1:0);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     };
 
@@ -406,7 +411,7 @@
       glGlass.uniform2f(locations.origin,0,0);
       glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,.02); glGlass.uniform1f(locations.glassPower,glassPower);
-      glGlass.uniform1f(locations.windowGlass,surface.closest("#appWindowBackdrop")?1:0);
+      glGlass.uniform1f(locations.windowGlass,isAppWindowSurface?1:0);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     }
     opticalSurfaces.set(surface,draw);
