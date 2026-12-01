@@ -332,6 +332,32 @@
     return panel;
   };
 
+  const refreshMenuState = (panel, definitions) => {
+    const items = definitions.filter(definition => !definition.separator);
+    panel.querySelectorAll("[data-menubar-action]").forEach(button => {
+      const definition = items.find(item => item.action === button.dataset.menubarAction);
+      if (!definition) return;
+      button.disabled = !!definition.requiresWindow && !hasWindow();
+      if (definition.action === "view.widgets") {
+        const label = button.querySelector("span");
+        if (label) {
+          label.textContent = document.body.classList.contains("widgets-hidden")
+            ? "Show Widgets"
+            : "Hide Widgets";
+        }
+      }
+      if (definition.action === "view.desktop-icons") {
+        const label = button.querySelector("span");
+        const layer = document.querySelector(".desktop-icons");
+        if (label && layer) {
+          label.textContent = layer.style.display === "none"
+            ? "Show Desktop Icons"
+            : "Hide Desktop Icons";
+        }
+      }
+    });
+  };
+
   for (const trigger of menuBar.querySelectorAll("[data-desktop-menu]")) {
     const item = trigger.closest(".desktop-menu-item");
     if (!item) continue;
@@ -345,6 +371,7 @@
         return;
       }
       closeAllMenus();
+      refreshMenuState(panel, menuDefinitions[name] || []);
       panel.hidden = false;
       trigger.setAttribute("aria-expanded", "true");
       openItem = item;
