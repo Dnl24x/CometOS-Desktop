@@ -605,7 +605,14 @@ let appIsMinimized = false;
 let appWindowBusy = false;
 
 let windowDrag = null;
+let windowDragFrame = 0;
 const appWindowHeader = $(".app-window-header");
+function applyPendingWindowDragPosition() {
+  if (!windowDrag || !windowDrag.hasPendingPosition) return;
+  appWindow.style.setProperty("--window-drag-x", `${windowDrag.pendingX}px`);
+  appWindow.style.setProperty("--window-drag-y", `${windowDrag.pendingY}px`);
+  windowDrag.hasPendingPosition = false;
+}
 appWindowHeader.addEventListener("pointerdown", event => {
   if (event.button !== 0 || appWindow.classList.contains("is-maximized")) return;
   if (event.target.closest("button, input, textarea, select, a")) return;
@@ -625,11 +632,23 @@ appWindowHeader.addEventListener("pointermove", event => {
   const minY = margin - windowDrag.top, maxY = window.innerHeight - margin - windowDrag.height - windowDrag.top;
   const nextX = Math.max(minX, Math.min(maxX, windowDrag.baseX + dx));
   const nextY = Math.max(minY, Math.min(maxY, windowDrag.baseY + dy));
-  appWindow.style.setProperty("--window-drag-x", `${nextX}px`);
-  appWindow.style.setProperty("--window-drag-y", `${nextY}px`);
+  windowDrag.pendingX = nextX;
+  windowDrag.pendingY = nextY;
+  windowDrag.hasPendingPosition = true;
+  if (!windowDragFrame) {
+    windowDragFrame = requestAnimationFrame(() => {
+      windowDragFrame = 0;
+      applyPendingWindowDragPosition();
+    });
+  }
 });
 const finishWindowDrag = event => {
   if (!windowDrag || event.pointerId !== windowDrag.pointerId) return;
+  if (windowDragFrame) {
+    cancelAnimationFrame(windowDragFrame);
+    windowDragFrame = 0;
+  }
+  applyPendingWindowDragPosition();
   windowDrag = null;
   appWindowHeader.classList.remove("is-dragging");
   window.dispatchEvent(new CustomEvent("comet:glass-refresh", {
