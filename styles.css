@@ -2834,3 +2834,96 @@ html, body {
   .finder-toolbar {gap:5px}
   .finder-new-folder {font-size:10px!important}
 }
+
+
+/* App windows — dedicated Liquid Glass treatment.
+   Scoped to the window surface so the desktop, dock and lock screen remain untouched. */
+.app-window.glass-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.42);
+  border-radius: 25px;
+  background:
+    radial-gradient(115% 85% at 8% 0%, rgba(255,255,255,.34), transparent 52%),
+    radial-gradient(85% 110% at 100% 100%, rgba(116,177,255,.16), transparent 58%),
+    linear-gradient(145deg, rgba(255,255,255,.19), rgba(255,255,255,.055) 48%, rgba(255,255,255,.11)),
+    rgba(22,34,53,.31);
+  -webkit-backdrop-filter: blur(38px) saturate(210%) contrast(108%);
+  backdrop-filter: blur(38px) saturate(210%) contrast(108%);
+  box-shadow:
+    0 28px 80px rgba(0,0,0,.34),
+    0 8px 24px rgba(0,0,0,.18),
+    inset 0 1.5px 1px rgba(255,255,255,.62),
+    inset 1px 0 1px rgba(255,255,255,.22),
+    inset -1px 0 1px rgba(255,255,255,.12),
+    inset 0 -1px 1px rgba(255,255,255,.16);
+}
+.app-window.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.19), transparent 24% 72%, rgba(255,255,255,.07)),
+    radial-gradient(70% 36% at 50% 0%, rgba(255,255,255,.14), transparent 100%);
+  opacity: .9;
+}
+.app-window-header {
+  position: relative;
+  z-index: 1;
+  height: 52px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.19), rgba(255,255,255,.055)),
+    rgba(255,255,255,.035);
+  border-bottom: 1px solid rgba(255,255,255,.24);
+  box-shadow: inset 0 1px rgba(255,255,255,.28);
+}
+.app-window-header h2 {
+  color: rgba(255,255,255,.96);
+  text-shadow: 0 1px 8px rgba(0,0,0,.18);
+  letter-spacing: .015em;
+}
+.app-window-content {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(155deg, rgba(255,255,255,.045), rgba(255,255,255,.012) 58%, rgba(255,255,255,.035));
+  max-height: calc(78vh - 52px);
+}
+.app-window .notes-area,
+.app-window .browser-form input {
+  background: rgba(255,255,255,.105);
+  border-color: rgba(255,255,255,.26);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.10), 0 1px rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+.app-window .file-row,
+.app-window .finder-toolbar,
+.app-window .finder-sidebar,
+.app-window .finder-folder {
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+.app-window .finder-toolbar,
+.app-window .finder-sidebar {
+  border-color: rgba(255,255,255,.22);
+  background-color: rgba(255,255,255,.075);
+}
+.app-window .finder-folder:hover,
+.app-window .file-row:hover {
+  background-color: rgba(255,255,255,.16);
+  border-color: rgba(255,255,255,.30);
+}
+.app-window .window-control {
+  box-shadow: inset 0 1px rgba(255,255,255,.5), 0 1px 4px rgba(0,0,0,.16);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-window.glass-panel {
+    background: rgba(35,47,65,.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
