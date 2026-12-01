@@ -874,7 +874,15 @@
           inset -1px 0 0 rgba(160,210,255,.10);
       }
       .comet-liquid-window > * {position:relative;z-index:1}
-      .comet-liquid-window > canvas.comet-optical-glass {display:none !important}
+      .comet-liquid-window > canvas.comet-optical-glass {
+        position:absolute !important;
+        inset:0 !important;
+        z-index:0 !important;
+        display:block !important;
+        width:100% !important;
+        height:100% !important;
+        pointer-events:none !important;
+      }
       #appWindowBackdrop .app-window-header {
         background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.018)) !important;
         border-bottom:1px solid rgba(248,252,255,.19) !important;
@@ -971,11 +979,42 @@
     lensSvg.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
     lensSvg.innerHTML=`<filter id="cometWindowLens" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
       <feImage href="${lensMapUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="edgeMap"/>
-      <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="26" xChannelSelector="R" yChannelSelector="G" result="bentGlass"/>
+      <feDisplacementMap in="SourceGraphic" in2="edgeMap" scale="38" xChannelSelector="R" yChannelSelector="G" result="bentGlass"/>
       <feGaussianBlur in="bentGlass" stdDeviation=".18" result="softLens"/>
       <feColorMatrix in="softLens" type="saturate" values="1.18"/>
     </filter>`;
     document.body.appendChild(lensSvg);
+
+    // The previous window styling replaced the lens filter with a 12px blur,
+    // while another rule hid the optical canvas. Re-apply the real lens after
+    // the SVG filter exists, and keep the contents above the WebGL edge layer.
+    glassStyle.textContent += `
+      #appWindowBackdrop .app-window.comet-liquid-window {
+        background:
+          radial-gradient(120% 82% at 12% -8%,rgba(255,255,255,.12),transparent 54%),
+          linear-gradient(145deg,rgba(255,255,255,.035),transparent 38% 72%,rgba(150,205,255,.025)),
+          rgba(12,25,42,.12) !important;
+        -webkit-backdrop-filter:blur(.65px) saturate(190%) contrast(1.12) !important;
+        backdrop-filter:blur(.65px) saturate(190%) contrast(1.12) !important;
+        -webkit-backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(190%) contrast(1.12) !important;
+        backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(190%) contrast(1.12) !important;
+      }
+      #appWindowBackdrop .app-window > canvas.comet-optical-glass {
+        position:absolute !important;
+        inset:0 !important;
+        z-index:0 !important;
+        display:block !important;
+        width:100% !important;
+        height:100% !important;
+        pointer-events:none !important;
+      }
+      #appWindowBackdrop .app-window > :not(canvas.comet-optical-glass) {
+        position:relative !important;
+        z-index:1 !important;
+      }
+      #appWindowBackdrop .app-window::before {z-index:0}
+      #appWindowBackdrop .app-window::after {z-index:2}
+    `;
 
     const syncRangeFill=input=>{
       const min=Number(input.min||0),max=Number(input.max||100),value=Number(input.value||min);
