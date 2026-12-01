@@ -2754,3 +2754,83 @@ html, body {
     height: 12px;
   }
 }
+
+
+/* Finder-style Files window and desktop app pinning context menu. */
+.pinned-desktop-app .pinned-app-art {
+  width: 48px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 6px 9px rgba(0,0,0,.28));
+}
+.pinned-desktop-app .pinned-app-art svg { width: 44px; height: 44px; }
+.icon-context-menu {
+  position: fixed;
+  z-index: 12000;
+  min-width: 178px;
+  padding: 6px;
+  border-radius: 14px;
+  background: linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06)),rgba(20,31,48,.78);
+  border: 1px solid rgba(255,255,255,.30);
+  box-shadow: 0 18px 48px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.36);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+.icon-context-menu button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  font: 500 12px "DM Sans",sans-serif;
+  cursor: pointer;
+}
+.icon-context-menu button:hover { background: rgba(255,255,255,.16); }
+.finder-toolbar {
+  display:flex;align-items:center;gap:10px;min-height:42px;margin-bottom:14px;
+  padding:7px 9px;border:1px solid rgba(255,255,255,.15);border-radius:13px;
+  background:rgba(255,255,255,.07);
+}
+.finder-toolbar button {
+  border:0;border-radius:8px;padding:7px 9px;background:rgba(255,255,255,.10);
+  color:white;font:500 11px "DM Sans",sans-serif;cursor:pointer;
+}
+.finder-toolbar button:disabled {opacity:.35;cursor:default}
+.finder-breadcrumbs {display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:auto;white-space:nowrap}
+.finder-breadcrumbs span {opacity:.45;font-size:11px}
+.finder-breadcrumbs button {padding:5px 7px;background:transparent}
+.finder-new-folder {white-space:nowrap}
+.finder-content {display:grid;grid-template-columns:155px minmax(0,1fr);gap:14px;min-height:230px}
+.finder-sidebar {
+  display:flex;flex-direction:column;gap:5px;padding:10px;
+  border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(0,0,0,.10);
+}
+.finder-sidebar strong {padding:3px 7px 7px;color:rgba(255,255,255,.58);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.finder-sidebar button {
+  border:0;border-radius:8px;padding:8px;text-align:left;color:rgba(255,255,255,.88);
+  background:transparent;font:500 11px "DM Sans",sans-serif;cursor:pointer;
+}
+.finder-sidebar button:hover {background:rgba(255,255,255,.12)}
+.finder-items {display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));align-content:start;gap:10px;padding:5px}
+.finder-folder {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  min-height:102px;padding:10px 5px;border:1px solid transparent;border-radius:12px;
+  background:transparent;color:white;font:500 11px "DM Sans",sans-serif;cursor:pointer;
+}
+.finder-folder:hover {background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.16)}
+.finder-folder-icon svg {width:49px;height:42px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.25))}
+.finder-empty {grid-column:1/-1;display:grid;place-content:center;justify-items:center;gap:7px;min-height:190px;color:rgba(255,255,255,.72)}
+.finder-empty span {font-size:30px;opacity:.7}
+.finder-empty strong {font-size:12px}
+.finder-empty small,.finder-status {font-size:10px;color:rgba(255,255,255,.48)}
+.finder-status {padding-top:10px;margin-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+@media(max-width:560px) {
+  .finder-content {grid-template-columns:1fr}
+  .finder-sidebar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finder-sidebar strong {grid-column:1/-1}
+  .finder-toolbar {gap:5px}
+  .finder-new-folder {font-size:10px!important}
+}
