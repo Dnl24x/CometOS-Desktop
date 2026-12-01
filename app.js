@@ -148,6 +148,7 @@ updateClock();
 setInterval(updateClock, 100);
 
 // Widgets: always draggable, no Edit mode required
+const editButton = $("#editButton");
 const widgetTray = $("#widgetTray");
 const workspace = $("#workspace");
 const placedWidgets = $("#placedWidgets");
@@ -582,7 +583,16 @@ $("#soundSlider").addEventListener("input", event => {
   $("#soundSlider").style.setProperty("--sound-level", `${event.target.value}%`);
 });
 
-// Widgets remain draggable at all times; the Edit menu now provides standard commands.
+// Edit now only controls the visual editing state
+editButton.addEventListener("click", () => {
+  const editing = document.body.classList.toggle("editing");
+  playUISound(editing ? "toggle" : "click");
+
+  editButton.setAttribute("aria-pressed", String(editing));
+  editButton.textContent = editing ? "Done" : "Edit";
+
+  showToast(editing ? "Desktop editing enabled." : "Desktop editing finished.");
+});
 
 // In-page apps
 const appBackdrop = $("#appWindowBackdrop");
