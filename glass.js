@@ -352,7 +352,7 @@
     glGlass.texParameteri(glGlass.TEXTURE_2D,glGlass.TEXTURE_WRAP_T,glGlass.CLAMP_TO_EDGE);
     glGlass.pixelStorei(glGlass.UNPACK_FLIP_Y_WEBGL,true);
     glGlass.enable(glGlass.BLEND);
-    glGlass.blendFunc(glGlass.SRC_ALPHA,glGlass.ONE_MINUS_SRC_ALPHA);
+    glGlass.blendFuncSeparate(glGlass.SRC_ALPHA,glGlass.ONE_MINUS_SRC_ALPHA,glGlass.ONE,glGlass.ONE_MINUS_SRC_ALPHA);
     const locations={
       backdrop:glGlass.getUniformLocation(programGlass,"backdrop"),
       resolution:glGlass.getUniformLocation(programGlass,"resolution"),
