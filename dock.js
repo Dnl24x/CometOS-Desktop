@@ -8,7 +8,7 @@
   if (icons.length !== 6) return;
 
   const STORAGE_KEY = "desktop.dock.preferences.v1";
-  const DEFAULTS = { enabled: true, strength: 60, range: 152 };
+  const DEFAULTS = { enabled: true, strength: 60, range: 150 };
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const coarsePointer = window.matchMedia("(hover: none), (pointer: coarse)");
   let preferences = { ...DEFAULTS };
