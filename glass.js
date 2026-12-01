@@ -518,7 +518,7 @@
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
 
   const installWindowMaterials=()=>{
-    document.querySelectorAll(".settings-modal, .comet-system-menu, .start-menu").forEach(surface=>{
+    document.querySelectorAll(".app-window, .settings-modal, .comet-system-menu, .start-menu").forEach(surface=>{
       surface.classList.add("comet-liquid-window");
     });
   };
@@ -939,21 +939,6 @@
         -webkit-backdrop-filter:blur(12px) saturate(190%) contrast(1.10) !important;
         backdrop-filter:blur(12px) saturate(190%) contrast(1.10) !important;
       }
-      #appWindowBackdrop .app-window::before {
-        z-index:0;
-        background:
-          linear-gradient(112deg,rgba(255,255,255,.20),transparent 17% 73%,rgba(180,220,255,.07)),
-          radial-gradient(115% 70% at 14% -5%,rgba(255,255,255,.13),transparent 58%);
-        opacity:.9;
-      }
-      #appWindowBackdrop .app-window::after {
-        z-index:2;
-        box-shadow:
-          inset 0 1.5px 0 rgba(255,255,255,.58),
-          inset 0 -1.5px 0 rgba(0,0,0,.24),
-          inset 1.5px 0 0 rgba(255,255,255,.16),
-          inset -1.5px 0 0 rgba(155,205,245,.13);
-      }
       #appWindowBackdrop .app-window-header {
         background:linear-gradient(180deg,rgba(255,255,255,.105),rgba(255,255,255,.025)) !important;
         border-bottom:1px solid rgba(248,252,255,.24) !important;
@@ -1035,17 +1020,12 @@
     // dropdown (#cometSystemMenu): same deep-blue tint, rim, blur and shadow.
     // No separate lens overlay or alternate app-window glass recipe.
     glassStyle.textContent += `
-      #appWindowBackdrop .app-window {
+      #appWindowBackdrop .app-window.comet-liquid-window {
         background:rgba(17,35,62,.82) !important;
         border:1px solid rgba(230,242,255,.24) !important;
         box-shadow:0 22px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16) !important;
         -webkit-backdrop-filter:blur(24px) saturate(160%) !important;
         backdrop-filter:blur(24px) saturate(160%) !important;
-      }
-      #appWindowBackdrop .app-window::before,
-      #appWindowBackdrop .app-window::after {
-        content:none !important;
-        display:none !important;
       }
       #appWindowBackdrop .app-window > canvas.comet-optical-glass {
         display:none !important;
