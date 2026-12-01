@@ -278,15 +278,23 @@
       vec2 paneUv=clamp(baseUv+vec2(paneOffset.x*viewport.y/viewport.x,paneOffset.y),vec2(0.0),vec2(1.0));
       vec2 refractedUv=clamp(baseUv+vec2(refractOffset.x*viewport.y/viewport.x,refractOffset.y),vec2(0.0),vec2(1.0));
 
-      vec3 background=texture(backdrop,baseUv).rgb;
-      vec3 paneRefracted=texture(backdrop,paneUv).rgb;
-      vec3 edgeRefracted=texture(backdrop,refractedUv).rgb;
-      vec3 color=mix(background,paneRefracted,inside*windowGlass*.88);
-      color=mix(color,edgeRefracted,inside*bevelProfile);
-
-      // Cool opalescent body tint; actual app content remains above this canvas.
-      float bodyAmount=inside*(.055+windowGlass*.15);
-      color=mix(color,color*vec3(.84,.92,1.045)+vec3(.014,.027,.048),bodyAmount);
+      // App-window backdrop is supplied by the browser's real backdrop-filter.
+      // Do NOT repaint the wallpaper texture across the whole pane: doing so
+      // creates a second, drifting copy of the desktop while the window moves.
+      vec3 color;
+      if(windowGlass>.5) {
+        color=vec3(.055,.125,.235);
+        if(bevelProfile>.001) {
+          vec3 edgeRefracted=texture(backdrop,refractedUv).rgb;
+          color=mix(color,edgeRefracted,bevelProfile*.18);
+        }
+      } else {
+        vec3 background=texture(backdrop,baseUv).rgb;
+        vec3 edgeRefracted=texture(backdrop,refractedUv).rgb;
+        color=mix(background,edgeRefracted,inside*bevelProfile);
+        float bodyAmount=inside*.055;
+        color=mix(color,color*vec3(.84,.92,1.045)+vec3(.014,.027,.048),bodyAmount);
+      }
 
       vec2 reflectionP=(q-vec2(-.34,.48))*vec2(1.05,1.15);
       float reflection=exp(-dot(reflectionP,reflectionP)*4.2);
@@ -309,9 +317,9 @@
 
       // Previous pass rendered mostly the edge. App windows now have a visible
       // glass body, optical magnification and broad surface reflections.
-      float bodyAlpha=inside*windowGlass*(.24+paneSweep*.12+reflection*.08+liquidRidge*.045);
+      float bodyAlpha=inside*windowGlass*(.09+paneSweep*.12+reflection*.08+liquidRidge*.045);
       float glassAlpha=clamp((bodyAlpha+bevelProfile*.18+rim*.36
-        +reflection*inside*.06*(1.0-windowGlass)+innerBevel*.12)*inside,0.0,.72);
+        +reflection*inside*.06*(1.0-windowGlass)+innerBevel*.12)*inside,0.0,.62);
       outColor=vec4(color,glassAlpha);
     }`;
 
