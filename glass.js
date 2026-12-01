@@ -241,7 +241,7 @@
       vec2 aspectP=(gl_FragCoord.xy-resolution*.5)/resolution.y;
       vec2 halfSize=vec2(resolution.x*.5/resolution.y,.5);
       float d=roundedBox(aspectP,halfSize,cornerRadius/resolution.y);
-      float aa=max(fwidth(d),.0005);
+      float aa=max(fwidth(d)*1.25,.0007);
       float inside=1.0-smoothstep(-aa,aa,d);
 
       vec2 q=abs(aspectP)-halfSize+cornerRadius/resolution.y;
@@ -258,7 +258,7 @@
 
       float bevelDepthPx=max(-d*resolution.y,0.0);
       float bevelProfile=smoothstep(0.0,4.0,bevelDepthPx)
-        *(1.0-smoothstep(17.0,24.0,bevelDepthPx));
+        *(1.0-smoothstep(17.0,24.0,bevelDepthPx))*inside;
       vec2 refractOffset=-surfaceNormal*(.018*glassPower*bevelProfile);
 
       vec2 screenPixel=origin+vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y);
@@ -297,7 +297,7 @@
       color+=vec3(.78,.88,1.0)*paneSweep*inside*windowGlass*.17;
       color+=vec3(.24,.43,.70)*liquidRidge*inside*windowGlass*.075;
 
-      float rim=1.0-smoothstep(aa,aa+.0028,abs(d));
+      float rim=(1.0-smoothstep(aa,aa+.0028,abs(d)))*inside;
       float facingLight=max(0.0,dot(normalize(vec2(-.58,.82)),surfaceNormal));
       float upperHighlight=pow(facingLight,7.0)*rim;
       float lowerShade=pow(max(0.0,dot(normalize(vec2(.48,-.88)),surfaceNormal)),5.0)*rim;
@@ -310,8 +310,8 @@
       // Previous pass rendered mostly the edge. App windows now have a visible
       // glass body, optical magnification and broad surface reflections.
       float bodyAlpha=inside*windowGlass*(.24+paneSweep*.12+reflection*.08+liquidRidge*.045);
-      float glassAlpha=clamp(bodyAlpha+bevelProfile*.18+rim*.36
-        +reflection*inside*.06*(1.0-windowGlass)+innerBevel*.12,0.0,.72);
+      float glassAlpha=clamp((bodyAlpha+bevelProfile*.18+rim*.36
+        +reflection*inside*.06*(1.0-windowGlass)+innerBevel*.12)*inside,0.0,.72);
       outColor=vec4(color,glassAlpha);
     }`;
 
@@ -338,7 +338,12 @@
     layer.className="comet-optical-glass";
     layer.setAttribute("aria-hidden","true");
     surface.insertBefore(layer,surface.firstChild);
-    const glGlass=layer.getContext("webgl2",{alpha:true,antialias:true,powerPreference:"low-power"});
+    const glGlass=layer.getContext("webgl2",{
+      alpha:true,
+      antialias:true,
+      powerPreference:isAppWindowSurface?"high-performance":"low-power",
+      preserveDrawingBuffer:isAppWindowSurface
+    });
     if(!glGlass) {
       console.warn("Desktop: WebGL 2 unavailable for optical glass; using translucent fallback.");
       return null;
@@ -443,7 +448,9 @@
             liquidAnimationFrame=0;
             return;
           }
-          if(now-lastLiquidFrame>=1000/24){
+          const dragging=!!surface.querySelector(".app-window-header.is-dragging");
+          const frameInterval=dragging?1000/60:1000/24;
+          if(now-lastLiquidFrame>=frameInterval){
             draw(now);
             lastLiquidFrame=now;
           }
@@ -1057,6 +1064,7 @@
         display:block !important;
         width:100% !important;
         height:100% !important;
+        border-radius:inherit !important;
         pointer-events:none !important;
       }
       #appWindowBackdrop .app-window > :not(canvas.comet-optical-glass) {
@@ -1087,10 +1095,6 @@
           inset -1px 0 0 rgba(175,220,255,.10) !important;
         -webkit-backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
         backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
-      }
-      #appWindowBackdrop .app-window:has(.app-window-header.is-dragging) {
-        -webkit-backdrop-filter:blur(8px) saturate(135%) !important;
-        backdrop-filter:blur(8px) saturate(135%) !important;
       }
       #appWindowBackdrop .app-window::before {
         z-index:0;
