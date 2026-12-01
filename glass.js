@@ -283,7 +283,7 @@
       // creates a second, drifting copy of the desktop while the window moves.
       vec3 color;
       if(windowGlass>.5) {
-        color=vec3(.055,.125,.235);
+        color=vec3(.16,.165,.175);
         if(bevelProfile>.001) {
           vec3 edgeRefracted=texture(backdrop,refractedUv).rgb;
           color=mix(color,edgeRefracted,bevelProfile*.18);
@@ -301,19 +301,19 @@
       float paneSweep=exp(-pow((aspectP.x*.72+aspectP.y*.48+.20+sin(time*.18)*.035)/.24,2.0))
         *exp(-pow((aspectP.y-.14)/.58,2.0));
       float liquidRidge=1.0-smoothstep(.08,.72,abs(waveA*.48+waveB*.34+waveC*.18));
-      color+=vec3(.62,.76,.88)*reflection*inside*(.085+windowGlass*.13);
-      color+=vec3(.78,.88,1.0)*paneSweep*inside*windowGlass*.17;
-      color+=vec3(.24,.43,.70)*liquidRidge*inside*windowGlass*.075;
+      color+=mix(vec3(.62,.76,.88),vec3(.88,.89,.90),windowGlass)*reflection*inside*(.085+windowGlass*.13);
+      color+=mix(vec3(.78,.88,1.0),vec3(.94,.94,.95),windowGlass)*paneSweep*inside*windowGlass*.17;
+      color+=mix(vec3(.24,.43,.70),vec3(.82,.83,.85),windowGlass)*liquidRidge*inside*windowGlass*.075;
 
       float rim=(1.0-smoothstep(aa,aa+.0028,abs(d)))*inside;
       float facingLight=max(0.0,dot(normalize(vec2(-.58,.82)),surfaceNormal));
       float upperHighlight=pow(facingLight,7.0)*rim;
       float lowerShade=pow(max(0.0,dot(normalize(vec2(.48,-.88)),surfaceNormal)),5.0)*rim;
-      color+=vec3(.82,.94,1.0)*upperHighlight*(.34+windowGlass*.18);
-      color-=vec3(.10,.15,.20)*lowerShade*.13;
+      color+=mix(vec3(.82,.94,1.0),vec3(.94,.95,.96),windowGlass)*upperHighlight*(.34+windowGlass*.18);
+      color-=mix(vec3(.10,.15,.20),vec3(.12,.12,.13),windowGlass)*lowerShade*.13;
 
       float innerBevel=exp(-pow((d+.006)/.006,2.0))*inside;
-      color+=vec3(.30,.43,.53)*innerBevel*(.075+windowGlass*.10);
+      color+=mix(vec3(.30,.43,.53),vec3(.58,.59,.60),windowGlass)*innerBevel*(.075+windowGlass*.10);
 
       // Previous pass rendered mostly the edge. App windows now have a visible
       // glass body, optical magnification and broad surface reflections.
@@ -1085,23 +1085,22 @@
     `;
 
 
-    // Blue-tinted Liquid Glass for app windows. Keep the shared window
-    // reflection layers visible, but give the body a translucent blue tint
-    // instead of the opaque navy fill from the previous pass.
+    // Neutral silver Liquid Glass for app windows: translucent, softly frosted,
+    // with moving specular reflections instead of a blue body tint.
     glassStyle.textContent += `
       #appWindowBackdrop .app-window.comet-liquid-window {
         background:
-          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.24),transparent 48%),
-          radial-gradient(110% 130% at 100% 100%,rgba(86,158,235,.14),transparent 58%),
-          linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 55%,rgba(125,190,250,.12)),
-          rgba(20,45,78,.38) !important;
-        border:1px solid rgba(230,242,255,.36) !important;
+          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.25),transparent 48%),
+          radial-gradient(110% 130% at 100% 100%,rgba(255,255,255,.055),transparent 58%),
+          linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 55%,rgba(235,239,245,.075)),
+          rgba(226,230,236,.12) !important;
+        border:1px solid rgba(248,250,253,.42) !important;
         box-shadow:
           0 24px 66px rgba(0,0,0,.32),
           inset 0 1.2px 0 rgba(255,255,255,.52),
           inset 0 -1px 0 rgba(0,0,0,.14),
           inset 1px 0 0 rgba(255,255,255,.12),
-          inset -1px 0 0 rgba(175,220,255,.10) !important;
+          inset -1px 0 0 rgba(255,255,255,.12) !important;
         -webkit-backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
         backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
       }
@@ -1114,8 +1113,8 @@
       #appWindowBackdrop .app-window::before {
         z-index:0;
         background:
-          linear-gradient(112deg,rgba(255,255,255,.20),transparent 19% 70%,rgba(175,220,255,.09)),
-          radial-gradient(125% 82% at 10% -8%,rgba(255,255,255,.16),transparent 58%);
+          linear-gradient(112deg,rgba(255,255,255,.24),transparent 19% 70%,rgba(255,255,255,.075)),
+          radial-gradient(125% 82% at 10% -8%,rgba(255,255,255,.18),transparent 58%);
         opacity:.88;
       }
       #appWindowBackdrop .app-window::after {
@@ -1124,7 +1123,7 @@
           inset 0 1.4px 0 rgba(255,255,255,.42),
           inset 0 -1px 0 rgba(0,0,0,.16),
           inset 1px 0 0 rgba(255,255,255,.13),
-          inset -1px 0 0 rgba(160,210,255,.12);
+          inset -1px 0 0 rgba(255,255,255,.14);
       }
       #appWindowBackdrop .app-window-header {
         background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035)) !important;
