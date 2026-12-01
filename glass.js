@@ -1016,27 +1016,47 @@
     `;
 
 
-    // App windows deliberately share the exact material used by the Desktop
-    // dropdown (#cometSystemMenu): same deep-blue tint, rim, blur and shadow.
-    // No separate lens overlay or alternate app-window glass recipe.
+    // Blue-tinted Liquid Glass for app windows. Keep the shared window
+    // reflection layers visible, but give the body a translucent blue tint
+    // instead of the opaque navy fill from the previous pass.
     glassStyle.textContent += `
       #appWindowBackdrop .app-window.comet-liquid-window {
-        background:rgba(17,35,62,.82) !important;
-        border:1px solid rgba(230,242,255,.24) !important;
-        box-shadow:0 22px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16) !important;
-        -webkit-backdrop-filter:blur(24px) saturate(160%) !important;
-        backdrop-filter:blur(24px) saturate(160%) !important;
+        background:
+          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.22),transparent 48%),
+          linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.025) 55%,rgba(125,190,250,.10)),
+          rgba(17,35,62,.34) !important;
+        border:1px solid rgba(230,242,255,.36) !important;
+        box-shadow:
+          0 24px 66px rgba(0,0,0,.32),
+          inset 0 1.2px 0 rgba(255,255,255,.52),
+          inset 0 -1px 0 rgba(0,0,0,.14),
+          inset 1px 0 0 rgba(255,255,255,.12),
+          inset -1px 0 0 rgba(175,220,255,.10) !important;
+        -webkit-backdrop-filter:blur(18px) saturate(180%) contrast(1.06) !important;
+        backdrop-filter:blur(18px) saturate(180%) contrast(1.06) !important;
       }
-      #appWindowBackdrop .app-window > canvas.comet-optical-glass {
-        display:none !important;
+      #appWindowBackdrop .app-window::before {
+        z-index:0;
+        background:
+          linear-gradient(112deg,rgba(255,255,255,.20),transparent 19% 70%,rgba(175,220,255,.09)),
+          radial-gradient(125% 82% at 10% -8%,rgba(255,255,255,.16),transparent 58%);
+        opacity:.88;
+      }
+      #appWindowBackdrop .app-window::after {
+        z-index:2;
+        box-shadow:
+          inset 0 1.4px 0 rgba(255,255,255,.42),
+          inset 0 -1px 0 rgba(0,0,0,.16),
+          inset 1px 0 0 rgba(255,255,255,.13),
+          inset -1px 0 0 rgba(160,210,255,.12);
       }
       #appWindowBackdrop .app-window-header {
-        background:transparent !important;
-        border-bottom:1px solid rgba(255,255,255,.12) !important;
-        box-shadow:none !important;
+        background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035)) !important;
+        border-bottom:1px solid rgba(248,252,255,.22) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.24);
       }
       #appWindowBackdrop .app-window-content {
-        background:transparent !important;
+        background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 55%,rgba(130,190,245,.035)) !important;
       }
     `;
 
