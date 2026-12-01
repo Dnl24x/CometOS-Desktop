@@ -2715,3 +2715,42 @@ html, body {
     max-height:calc(100dvh - 24px) !important;
   }
 }
+
+
+/* Compact top-left Desktop menu button; other top-bar islands stay unchanged. */
+.topbar .top-cluster > .brand-island {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  gap: 7px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.topbar .brand-island .comet-mark {
+  width: 13px;
+  height: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.topbar .brand-island .comet-mark svg {
+  width: 13px;
+  height: 13px;
+}
+.topbar .brand-island .tiny-chevron {
+  font-size: 11px;
+}
+@media (max-width: 620px) {
+  .topbar .top-cluster > .brand-island {
+    min-height: 29px;
+    height: 29px;
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .topbar .brand-island .comet-mark,
+  .topbar .brand-island .comet-mark svg {
+    width: 12px;
+    height: 12px;
+  }
+}
