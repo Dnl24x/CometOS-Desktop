@@ -2640,3 +2640,58 @@ body .topbar .top-island.glass-panel.liquid-surface::before {
     transition: none !important;
   }
 }
+
+
+/* Lock-screen clock and date glass shells — CSS-only; no extra WebGL surfaces. */
+.lock-screen .lock-clock-block {
+  width: fit-content;
+  max-width: min(92vw, 720px);
+  padding: 20px clamp(24px, 4vw, 48px) 22px !important;
+  border: 1px solid rgba(241,249,255,.28) !important;
+  border-radius: 32px !important;
+  background:
+    radial-gradient(125% 100% at 12% -12%, rgba(255,255,255,.19), transparent 58%),
+    linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018) 55%, rgba(10,26,49,.10)) !important;
+  box-shadow:
+    0 18px 48px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.32),
+    inset 0 -1px 0 rgba(0,0,0,.10) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+  backdrop-filter: blur(18px) saturate(155%) !important;
+}
+.lock-screen .lock-clock-block::before {
+  content:"";
+  position:absolute;
+  inset:1px;
+  z-index:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,.10),transparent 30% 72%,rgba(151,207,255,.06));
+}
+.lock-screen .lock-clock-block > * { position:relative; z-index:1; }
+.lock-screen #lockTopDate {
+  justify-self:start;
+  display:inline-flex;
+  align-items:center;
+  min-height:36px;
+  padding:0 15px;
+  border:1px solid rgba(239,248,255,.30) !important;
+  border-radius:999px;
+  background:
+    radial-gradient(130% 130% at 10% -15%,rgba(255,255,255,.23),transparent 60%),
+    linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035)),
+    rgba(10,25,48,.16) !important;
+  box-shadow:
+    0 10px 26px rgba(0,0,0,.13),
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(0,0,0,.10) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(175%) !important;
+  backdrop-filter:blur(24px) saturate(175%) !important;
+}
+@media (max-width:700px) {
+  .lock-screen .lock-clock-block {
+    padding:16px 18px 18px !important;
+    border-radius:26px !important;
+  }
+  .lock-screen #lockTopDate { min-height:32px; padding:0 12px; }
+}
