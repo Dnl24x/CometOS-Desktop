@@ -29,7 +29,14 @@
         <span>Desktop</span>
         <span class="tiny-chevron" aria-hidden="true">⌄</span>
       </button>
-      <button class="top-action edit-top-action" id="editButton" type="button" aria-pressed="false">Edit</button>
+      <nav class="desktop-menu-bar" id="desktopMenuBar" role="menubar" aria-label="Desktop menus">
+        <div class="desktop-menu-item"><button class="desktop-menu-trigger" type="button" role="menuitem" data-desktop-menu="File" aria-haspopup="true" aria-expanded="false">File</button></div>
+        <div class="desktop-menu-item"><button class="desktop-menu-trigger" type="button" role="menuitem" data-desktop-menu="Edit" aria-haspopup="true" aria-expanded="false">Edit</button></div>
+        <div class="desktop-menu-item"><button class="desktop-menu-trigger" type="button" role="menuitem" data-desktop-menu="View" aria-haspopup="true" aria-expanded="false">View</button></div>
+        <div class="desktop-menu-item"><button class="desktop-menu-trigger" type="button" role="menuitem" data-desktop-menu="Go" aria-haspopup="true" aria-expanded="false">Go</button></div>
+        <div class="desktop-menu-item"><button class="desktop-menu-trigger" type="button" role="menuitem" data-desktop-menu="Window" aria-haspopup="true" aria-expanded="false">Window</button></div>
+        <div class="desktop-menu-item"><button class="desktop-menu-trigger" type="button" role="menuitem" data-desktop-menu="Help" aria-haspopup="true" aria-expanded="false">Help</button></div>
+      </nav>
     </div>
 
     <div class="top-island date-island glass-panel liquid-surface">
@@ -100,7 +107,7 @@
 
       <div class="widget-list-heading">
         <span class="eyebrow">WIDGET TRAY</span>
-        <span class="tray-hint" id="trayHint">Turn on Edit to drag</span>
+        <span class="tray-hint" id="trayHint">Drag a widget onto your desktop</span>
       </div>
 
       <section class="widget-tray" id="widgetTray" aria-label="Widgets to place on desktop">
