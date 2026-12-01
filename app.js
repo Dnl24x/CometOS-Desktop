@@ -1470,7 +1470,7 @@ $("#wallpaperSelect").addEventListener("change", event => {
   window.dispatchEvent(new CustomEvent("comet:wallpaper", { detail: event.target.value }));
 });
 
-// Comet AI dock search expands/collapses into a compact pill.
+// Wippix AI dock search expands/collapses into a compact pill.
 const cometForm = $("#cometForm");
 const cometInput = $("#cometInput");
 const collapseCometButton = $("#collapseCometButton");
