@@ -1,3 +1,6 @@
+/* Hidden on desktop; exposed by the mobile layout only. */
+.mobile-widgets-trigger { display: none; }
+
 /* Wippix responsive mobile layout.
    Loaded last and scoped to the automatically detected mobile/touch layout. */
 body[data-device="mobile"] {
