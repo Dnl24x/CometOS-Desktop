@@ -537,3 +537,22 @@ body.reduce-motion .desktop-shell .dock .dock-app {
     height: 36px !important;
   }
 }
+
+
+/* Render the supplied horizontal icon strip through SVG viewBox clipping.
+   This avoids browser CSS background-position scaling inconsistencies. */
+.desktop-shell .dock .dock-app > .wippix-icon {
+  background-image: none !important;
+  overflow: hidden !important;
+}
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-art {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-art image {
+  width: 448px;
+  height: 64px;
+}
