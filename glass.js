@@ -15,7 +15,8 @@
     let fallbackWallpaperPhoto = null;
     let fallbackWallpaperRequest = 0;
     const paintFallback = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const mobileRender = document.body?.dataset.device === "mobile";
+    const dpr = Math.min(window.devicePixelRatio || 1, mobileRender ? 1.15 : 1.75);
       canvas.width = Math.round(innerWidth * dpr);
       canvas.height = Math.round(innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -52,6 +53,17 @@
     window.addEventListener("resize", paintFallback);
     return;
   }
+
+  const useCssWallpaperFallback = () => {
+    canvas.style.display = "none";
+    document.documentElement.classList.add("wallpaper-renderer-fallback");
+    console.warn("Desktop: using CSS wallpaper fallback after WebGL shader failure.");
+  };
+
+  canvas.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    useCssWallpaperFallback();
+  }, { once: true });
 
   const vertexSource = `#version 300 es
     out vec2 uv;
@@ -132,7 +144,7 @@
 
   const vertexShader = compile(gl.VERTEX_SHADER, vertexSource);
   const fragmentShader = compile(gl.FRAGMENT_SHADER, fragmentSource);
-  if (!vertexShader || !fragmentShader) return;
+  if (!vertexShader || !fragmentShader) { useCssWallpaperFallback(); return; }
 
   const program = gl.createProgram();
   gl.attachShader(program, vertexShader);
@@ -140,6 +152,7 @@
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     console.error("Desktop program error:", gl.getProgramInfoLog(program));
+    useCssWallpaperFallback();
     return;
   }
 
@@ -413,7 +426,8 @@
       // Keep one fixed pixel density during opening, dragging, and resting.
       const dragging=isAppWindowSurface&&!!surface.querySelector(".app-window-header.is-dragging");
       const deviceScale=window.devicePixelRatio||1;
-      const dpr=Math.min(deviceScale,dragging?1.1:1.75);
+      const mobileRender=document.body?.dataset.device==="mobile";
+      const dpr=Math.min(deviceScale,mobileRender?1.0:(dragging?1.1:1.75));
       const width=Math.max(1,Math.round(layoutWidth*dpr)), height=Math.max(1,Math.round(layoutHeight*dpr));
       if(layer.width!==width||layer.height!==height) { layer.width=width; layer.height=height; }
       glGlass.viewport(0,0,width,height);
@@ -458,7 +472,8 @@
             return;
           }
           const dragging=!!surface.querySelector(".app-window-header.is-dragging");
-          const frameInterval=dragging?1000/60:1000/24;
+          const mobileRender=document.body?.dataset.device==="mobile";
+          const frameInterval=mobileRender?1000/18:(dragging?1000/60:1000/24);
           if(now-lastLiquidFrame>=frameInterval){
             draw(now);
             lastLiquidFrame=now;
