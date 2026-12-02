@@ -976,6 +976,16 @@ let pinnedApps = [];
 try { pinnedApps = JSON.parse(localStorage.getItem(pinnedAppsKey) || "[]").filter(name => appNames.includes(name) && name !== "Files"); }
 catch { pinnedApps = []; }
 function savePinnedApps() { localStorage.setItem(pinnedAppsKey, JSON.stringify(pinnedApps)); }
+function updateDesktopPinHints() {
+  queryAll(".dock-app[data-open]").forEach(button => {
+    const pinned = pinnedApps.includes(button.dataset.open);
+    button.title = `${button.dataset.open} · Right-click or long-press to ${pinned ? "unpin from" : "pin to"} desktop`;
+  });
+  queryAll(".start-menu [data-start-app]").forEach(button => {
+    const name = button.dataset.startApp;
+    button.title = name === "Files" ? "Files is already on the desktop" : `${name} · Right-click or long-press to ${pinnedApps.includes(name) ? "unpin from" : "pin to"} desktop`;
+  });
+}
 function renderPinnedApps() {
   queryAll(".pinned-desktop-app", $(".desktop-icons")).forEach(item => item.remove());
   pinnedApps.forEach((name,index) => {
@@ -983,18 +993,19 @@ function renderPinnedApps() {
     button.type = "button"; button.className = "desktop-icon pinned-desktop-app";
     button.dataset.open = name; button.dataset.pinnedApp = name;
     button.style.left = "20px"; button.style.top = `${220 + index * 88}px`; button.style.right = "auto";
-    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"></span></span><span>${name}</span>`;
+    button.title = `${name} · Right-click or long-press to unpin from desktop`;
+    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"><img class="wippix-icon-strip wippix-icon-${appIconNames[name]}" src="assets/icons/macos-27-apps.png?v=20261202-5" alt="" draggable="false"></span></span><span>${name}</span>`;
     button.addEventListener("click", () => openApp(name, button));
     $(".desktop-icons").appendChild(button);
   });
 }
 function pinApp(name) {
   if (!appNames.includes(name) || name === "Files" || pinnedApps.includes(name)) return;
-  pinnedApps.push(name); savePinnedApps(); renderPinnedApps(); showToast(`${name} pinned to desktop.`);
+  pinnedApps.push(name); savePinnedApps(); renderPinnedApps(); updateDesktopPinHints(); showToast(`${name} pinned to desktop.`);
 }
 function unpinApp(name) {
   if (!pinnedApps.includes(name)) return;
-  pinnedApps = pinnedApps.filter(item => item !== name); savePinnedApps(); renderPinnedApps(); showToast(`${name} unpinned.`);
+  pinnedApps = pinnedApps.filter(item => item !== name); savePinnedApps(); renderPinnedApps(); updateDesktopPinHints(); showToast(`${name} unpinned.`);
 }
 renderPinnedApps();
 let iconContextMenu = null;
@@ -1015,6 +1026,7 @@ workspace.addEventListener("contextmenu", event => {
   if (icon) showIconContextMenu(event, icon.dataset.pinnedApp, true);
 });
 queryAll(".dock-app[data-open]").forEach(button => button.addEventListener("contextmenu", event => showIconContextMenu(event, button.dataset.open, pinnedApps.includes(button.dataset.open))));
+updateDesktopPinHints();
 document.addEventListener("click", event => { if (iconContextMenu && !iconContextMenu.contains(event.target)) hideIconContextMenu(); });
 document.addEventListener("keydown", event => { if (event.key === "Escape") hideIconContextMenu(); });
 
@@ -1078,7 +1090,7 @@ function openStartMenu() {
       <button class="start-menu-app" type="button" data-start-item data-start-app="Notes" data-search="notes text">
         <span class="start-menu-app-icon wippix-icon wippix-icon-notes" aria-hidden="true"></span><span>Notes</span>
       </button>
-      <button class="start-menu-app" type="button" data-start-item data-start-action="settings" data-search="settings preferences">
+      <button class="start-menu-app" type="button" data-start-item data-start-action="settings" data-start-app="Settings" data-search="settings preferences">
         <span class="start-menu-app-icon wippix-icon wippix-icon-system-settings" aria-hidden="true"></span><span>Settings</span>
       </button>
     </div>
