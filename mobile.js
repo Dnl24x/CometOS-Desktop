@@ -64,4 +64,6 @@
       else query.addListener(() => setWidgetsOpen(false));
     });
   }
+
+  window.addEventListener("wippix:widget-added", () => setWidgetsOpen(false));
 })();
