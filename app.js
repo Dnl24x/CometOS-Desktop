@@ -964,13 +964,13 @@ queryAll("[data-open]").forEach(button => {
 
 const pinnedAppsKey = "desktop.pinned-apps.v1";
 const appNames = ["Files", "Browser", "Gallery", "Music", "Notes", "Settings"];
-const appGlyphs = {
-  Files: '<svg viewBox="0 0 48 40"><path d="M3 9a4 4 0 0 1 4-4h12l5 6h17a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#65b9f5"/><path d="M4 15h40" stroke="white" stroke-opacity=".7" stroke-width="1.5"/></svg>',
-  Browser: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#48b9a2"/><path d="M5 24h38M24 5c12 11 12 25 0 38M24 5c-12 11-12 25 0 38" fill="none" stroke="white" stroke-width="2.2"/><path d="M8 14h32M8 34h32" stroke="white" stroke-opacity=".65"/></svg>',
-  Gallery: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="11" fill="#f18b9e"/><circle cx="31" cy="16" r="5" fill="#ffe9a6"/><path d="m7 36 12-14 8 9 5-6 9 11z" fill="#fff" fill-opacity=".9"/></svg>',
-  Music: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="11" fill="#d66ac7"/><path d="M29 11v21a6 6 0 1 1-4-5.7V16l13-3v16a6 6 0 1 1-4-5.7V9z" fill="white"/></svg>',
-  Notes: '<svg viewBox="0 0 48 48"><rect x="5" y="3" width="38" height="42" rx="8" fill="#f4d66b"/><path d="M13 14h22M13 21h22M13 28h22M13 35h15" stroke="#8b7840" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  Settings: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#8d9bac"/><path d="M24 14a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0-5v5m0 20v5m15-15h-5M14 24H9m25.6-10.6-3.5 3.5M17 31l-3.6 3.6m21.2 0L31 31M17 17l-3.6-3.6" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>'
+const appIconNames = {
+  Files: "finder",
+  Browser: "safari",
+  Gallery: "photos",
+  Music: "music",
+  Notes: "notes",
+  Settings: "system-settings"
 };
 let pinnedApps = [];
 try { pinnedApps = JSON.parse(localStorage.getItem(pinnedAppsKey) || "[]").filter(name => appNames.includes(name) && name !== "Files"); }
@@ -983,7 +983,7 @@ function renderPinnedApps() {
     button.type = "button"; button.className = "desktop-icon pinned-desktop-app";
     button.dataset.open = name; button.dataset.pinnedApp = name;
     button.style.left = "20px"; button.style.top = `${220 + index * 88}px`; button.style.right = "auto";
-    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true">${appGlyphs[name]}</span><span>${name}</span>`;
+    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"></span></span><span>${name}</span>`;
     button.addEventListener("click", () => openApp(name, button));
     $(".desktop-icons").appendChild(button);
   });
@@ -1064,22 +1064,22 @@ function openStartMenu() {
     <div class="start-menu-section-title"><strong>Pinned</strong><span>Apps</span></div>
     <div class="start-menu-apps">
       <button class="start-menu-app" type="button" data-start-item data-start-app="Files" data-search="files file manager">
-        <span class="start-menu-app-icon files">▰</span><span>Files</span>
+        <span class="start-menu-app-icon wippix-icon wippix-icon-finder" aria-hidden="true"></span><span>Files</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Browser" data-search="browser internet web">
-        <span class="start-menu-app-icon browser">◎</span><span>Browser</span>
+        <span class="start-menu-app-icon wippix-icon wippix-icon-safari" aria-hidden="true"></span><span>Browser</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Gallery" data-search="gallery photos images">
-        <span class="start-menu-app-icon gallery">▧</span><span>Gallery</span>
+        <span class="start-menu-app-icon wippix-icon wippix-icon-photos" aria-hidden="true"></span><span>Gallery</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Music" data-search="music audio">
-        <span class="start-menu-app-icon music">♫</span><span>Music</span>
+        <span class="start-menu-app-icon wippix-icon wippix-icon-music" aria-hidden="true"></span><span>Music</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Notes" data-search="notes text">
-        <span class="start-menu-app-icon notes">▤</span><span>Notes</span>
+        <span class="start-menu-app-icon wippix-icon wippix-icon-notes" aria-hidden="true"></span><span>Notes</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-action="settings" data-search="settings preferences">
-        <span class="start-menu-app-icon settings">⚙</span><span>Settings</span>
+        <span class="start-menu-app-icon wippix-icon wippix-icon-system-settings" aria-hidden="true"></span><span>Settings</span>
       </button>
     </div>
     <p class="start-menu-empty" hidden>No apps found</p>

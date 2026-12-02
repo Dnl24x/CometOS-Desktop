@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201-20">
+  <link rel="stylesheet" href="styles.css?v=20261202-icons-1">
   <link rel="stylesheet" href="liquid-glass.css?v=20261201-15">
   <link rel="stylesheet" href="welcome.css?v=20261201-4">
   <link rel="stylesheet" href="dock.css?v=20261201-4">
@@ -147,37 +147,12 @@
     <section class="workspace glass-target" id="workspace" aria-label="Desktop desktop">
       <div class="desktop-icons">
         <button class="desktop-icon" type="button" draggable="false" data-open="Files">
-          <span class="folder-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 56">
-              <defs>
-                <linearGradient id="filesFolderFill" x1="0" y1="0" x2="1" y2="1">
-                  <stop stop-color="#75d8ff"/>
-                  <stop offset="1" stop-color="#3478e8"/>
-                </linearGradient>
-              </defs>
-              <path d="M5 13a5 5 0 0 1 5-5h17l7 8h20a5 5 0 0 1 5 5v25a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z" fill="url(#filesFolderFill)" stroke="rgba(255,255,255,.9)" stroke-width="1.6"/>
-              <path d="M6 23h52" stroke="rgba(255,255,255,.72)" stroke-width="1.5"/>
-              <path d="M23 28h18v17H23z" rx="2" fill="rgba(255,255,255,.88)"/>
-              <path d="M27 33h10M27 37h10M27 41h7" stroke="#4388d9" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-          </span>
+          <span class="folder-icon wippix-icon wippix-icon-finder" aria-hidden="true"></span>
           <span>Files</span>
         </button>
 
         <button class="desktop-icon recycle-icon" id="recycleBin" type="button" draggable="false" aria-label="Open Recycling Bin">
-          <span class="bin-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 56">
-              <defs>
-                <linearGradient id="recycleBinFill" x1="0" y1="0" x2="1" y2="1">
-                  <stop stop-color="#a7f3d0"/>
-                  <stop offset="1" stop-color="#10a878"/>
-                </linearGradient>
-              </defs>
-              <path d="M10 14h28l-2.5 35h-23z" fill="url(#recycleBinFill)" stroke="rgba(255,255,255,.9)" stroke-width="1.6" stroke-linejoin="round"/>
-              <path d="M7 11h34M18 7h12" stroke="rgba(255,255,255,.95)" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="m24 21 5 3-2 1 3 5-3 1-3-5-2 1zM18 34l-1-5 2 1 3-5 2 2-3 5 2 1zM31 35l-5 2v-2h-6v-3h6v-2z" fill="#087b59" opacity=".95"/>
-            </svg>
-          </span>
+          <span class="bin-icon wippix-icon wippix-icon-trash-empty" aria-hidden="true"></span>
           <span>Recycling Bin</span>
         </button>
       </div>
@@ -200,24 +175,24 @@
   <nav class="dock glass-panel liquid-surface" aria-label="Apps">
     <div class="dock-apps">
       <button class="dock-app" type="button" data-open="Music" title="Music" aria-label="Music">
-        <img src="https://symbl.revend.group/img/appicon/Music.png" alt="" draggable="false">
+        <img src="<span class="wippix-icon wippix-icon-music" role="img" aria-label="Music"></span>" alt="" draggable="false">
       </button>
       <button class="dock-app" type="button" data-open="Gallery" title="Photos" aria-label="Photos">
-        <img src="https://symbl.revend.group/img/appicon/Photos.png" alt="" draggable="false">
+        <img src="<span class="wippix-icon wippix-icon-photos" role="img" aria-label="Photos"></span>" alt="" draggable="false">
       </button>
       <button class="dock-app" type="button" data-open="Notes" title="Notes" aria-label="Notes">
-        <img src="https://symbl.revend.group/img/appicon/Notes.png" alt="" draggable="false">
+        <img src="<span class="wippix-icon wippix-icon-notes" role="img" aria-label="Notes"></span>" alt="" draggable="false">
       </button>
       <button class="dock-app" type="button" data-open="Browser" title="Safari" aria-label="Safari">
-        <img src="https://symbl.revend.group/img/appicon/Safari.png" alt="" draggable="false">
+        <img src="<span class="wippix-icon wippix-icon-safari" role="img" aria-label="Safari"></span>" alt="" draggable="false">
       </button>
     </div>
     <button class="dock-app start-menu-launcher" id="startMenuButton" type="button" aria-label="Open Start Menu" title="Start Menu" aria-expanded="false">
-      <img src="https://symbl.revend.group/img/appicon/Finder.png" alt="" draggable="false">
+      <img src="<span class="wippix-icon wippix-icon-finder" role="img" aria-label="Finder"></span>" alt="" draggable="false">
     </button>
     <span class="dock-divider" aria-hidden="true"></span>
     <button class="dock-app dock-bin" id="dockBinButton" type="button" title="Trash" aria-label="Open Recycling Bin">
-      <img src="https://symbl.revend.group/img/appicon/Trash%20Empty.png" alt="" draggable="false">
+      <img src="<span class="wippix-icon wippix-icon-trash-empty" role="img" aria-label="Trash"></span>" alt="" draggable="false">
     </button>
     <form class="comet-search" id="cometForm" aria-label="Wippix AI" title="Wippix AI">
       <span class="search-star" aria-hidden="true">✦</span>
