@@ -2969,18 +2969,18 @@ html, body {
   width: 100%;
   height: 100%;
   aspect-ratio: 1 / 1;
-  background-image: url("assets/icons/macos-27-apps.webp?v=20261202-1");
+  background-image: url("assets/icons/macos-27-apps.webp?v=20261202-2");
   background-repeat: no-repeat;
-  background-size: 400% 200%;
+  background-size: 700% 100%;
   pointer-events: none;
 }
 .wippix-icon-finder { background-position: 0% 0%; }
-.wippix-icon-safari { background-position: 33.333333% 0%; }
-.wippix-icon-photos { background-position: 66.666667% 0%; }
-.wippix-icon-music { background-position: 100% 0%; }
-.wippix-icon-notes { background-position: 0% 100%; }
-.wippix-icon-system-settings { background-position: 33.333333% 100%; }
-.wippix-icon-trash-empty { background-position: 66.666667% 100%; }
+.wippix-icon-safari { background-position: 16.666667% 0%; }
+.wippix-icon-photos { background-position: 33.333333% 0%; }
+.wippix-icon-music { background-position: 50% 0%; }
+.wippix-icon-notes { background-position: 66.666667% 0%; }
+.wippix-icon-trash-empty { background-position: 83.333333% 0%; }
+.wippix-icon-system-settings { background-position: 100% 0%; }
 
 .folder-icon.wippix-icon {
   width: 50px;
@@ -3004,7 +3004,7 @@ html, body {
   border: 0;
   border-radius: 0;
   background-color: transparent;
-  background-image: url("assets/icons/macos-27-apps.webp?v=20261202-1") !important;
+  background-image: url("assets/icons/macos-27-apps.webp?v=20261202-2") !important;
   box-shadow: none;
   color: transparent;
   font-size: 0;
