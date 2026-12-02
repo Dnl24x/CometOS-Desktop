@@ -1431,3 +1431,32 @@ body[data-device="mobile"] .settings-backdrop[hidden] {
     min-height: 34px !important;
   }
 }
+
+
+/* Preserve the grid layout even when the legacy collapsed-state selector matches. */
+@media (max-width: 760px) {
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-template-columns: max-content max-content 1px max-content minmax(74px, 90px) !important;
+    grid-template-rows: minmax(40px, auto) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-items: center !important;
+    column-gap: clamp(4px, 1.3vw, 6px) !important;
+    row-gap: 0 !important;
+    padding: 7px !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock .comet-search.comet-collapsed {
+    grid-column: 5 !important;
+    justify-self: center !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+  }
+}
