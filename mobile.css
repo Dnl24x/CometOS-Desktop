@@ -1506,3 +1506,255 @@ body[data-device="mobile"] .settings-backdrop[hidden] {
   }
 }
 
+
+
+/* Final mobile dock motion and centring: animate the AI track, keep the dock centred. */
+@media (max-width: 760px) {
+  body[data-device="mobile"] .desktop-shell .dock-area {
+    position: fixed !important;
+    top: auto !important;
+    right: 0 !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    left: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding-left: max(8px, env(safe-area-inset-left)) !important;
+    padding-right: max(8px, env(safe-area-inset-right)) !important;
+    margin: 0 !important;
+    transform: none !important;
+    z-index: 10040 !important;
+    pointer-events: none !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-template-columns: max-content max-content 1px max-content clamp(72px, 22vw, 88px) !important;
+    grid-template-rows: minmax(40px, auto) !important;
+    align-items: center !important;
+    justify-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 7px !important;
+    column-gap: clamp(4px, 1.3vw, 6px) !important;
+    row-gap: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    animation: none !important;
+    pointer-events: auto !important;
+    transition:
+      grid-template-columns .28s cubic-bezier(.22,.75,.25,1),
+      column-gap .28s cubic-bezier(.22,.75,.25,1),
+      padding .28s cubic-bezier(.22,.75,.25,1),
+      border-radius .28s ease !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock > .dock-apps {
+    grid-column: 1 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: clamp(4px, 1.3vw, 6px) !important;
+    width: max-content !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock > #startMenuButton { grid-column: 2 !important; }
+  body[data-device="mobile"] .desktop-shell .dock > .dock-divider {
+    grid-column: 3 !important;
+    display: block !important;
+    width: 1px !important;
+    min-width: 1px !important;
+    height: 27px !important;
+    margin: 0 !important;
+  }
+  body[data-device="mobile"] .desktop-shell .dock > #dockBinButton { grid-column: 4 !important; }
+
+  body[data-device="mobile"] .desktop-shell .dock-area .dock .dock-app,
+  body[data-device="mobile"] .desktop-shell .dock-area .dock .dock-apps > .dock-app,
+  body[data-device="mobile"] .desktop-shell .dock-area .dock > #startMenuButton,
+  body[data-device="mobile"] .desktop-shell .dock-area .dock > #dockBinButton {
+    box-sizing: border-box !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 clamp(28px, 8.5vw, 36px) !important;
+    width: clamp(28px, 8.5vw, 36px) !important;
+    min-width: clamp(28px, 8.5vw, 36px) !important;
+    max-width: clamp(28px, 8.5vw, 36px) !important;
+    height: clamp(28px, 8.5vw, 36px) !important;
+    min-height: clamp(28px, 8.5vw, 36px) !important;
+    max-height: clamp(28px, 8.5vw, 36px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .dock-app img,
+  body[data-device="mobile"] .desktop-shell .dock .dock-app svg {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    pointer-events: none;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock > .comet-search {
+    grid-column: 5 !important;
+    justify-self: stretch !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+    border-radius: 999px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition:
+      width .28s cubic-bezier(.22,.75,.25,1),
+      height .28s cubic-bezier(.22,.75,.25,1),
+      border-radius .28s ease,
+      padding .28s ease !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .comet-search .search-star { display: none !important; }
+
+  body[data-device="mobile"] .desktop-shell .dock .comet-search input {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 1px !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 2px !important;
+    font-size: 8px !important;
+    line-height: 1 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: opacity .14s ease, flex-basis .24s ease, padding .24s ease !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .comet-search > button {
+    box-sizing: border-box !important;
+    display: grid !important;
+    flex: 0 0 18px !important;
+    place-items: center !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+    touch-action: manipulation !important;
+    transition: opacity .14s ease, transform .22s ease, width .22s ease !important;
+  }
+
+  /* Only the final grid track contracts, so the six launch icons remain still.
+     The whole dock remains centred by the full-width flex dock-area above. */
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock {
+    grid-template-columns: max-content max-content 1px max-content 38px !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .comet-search.comet-collapsed {
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border-radius: 13px !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .comet-search.comet-collapsed input {
+    display: block !important;
+    flex: 0 0 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .comet-search.comet-collapsed > button[type="submit"] {
+    display: grid !important;
+    flex: 0 0 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .comet-search.comet-collapsed > #collapseCometButton {
+    display: grid !important;
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    margin: 0 auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: rotate(180deg) scale(1.02) !important;
+    font-size: 16px !important;
+    border-radius: 9px !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock #collapseCometButton {
+    transition: transform .24s cubic-bezier(.22,.75,.25,1), background .18s ease !important;
+  }
+}
+
+@media (max-width: 370px) {
+  body[data-device="mobile"] .desktop-shell .dock {
+    grid-template-columns: max-content max-content 1px max-content clamp(68px, 21vw, 76px) !important;
+    column-gap: 4px !important;
+    padding-inline: 5px !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock {
+    grid-template-columns: max-content max-content 1px max-content 36px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-device="mobile"] .desktop-shell .dock,
+  body[data-device="mobile"] .desktop-shell .dock .comet-search,
+  body[data-device="mobile"] .desktop-shell .dock #collapseCometButton {
+    transition: none !important;
+  }
+}
+body.reduce-motion[data-device="mobile"] .desktop-shell .dock,
+body.reduce-motion[data-device="mobile"] .desktop-shell .dock .comet-search,
+body.reduce-motion[data-device="mobile"] .desktop-shell .dock #collapseCometButton {
+  transition: none !important;
+}
