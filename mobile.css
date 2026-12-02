@@ -121,6 +121,9 @@ body[data-device="mobile"].mobile-widgets-open .widget-sidebar {
 }
 
 body[data-device="mobile"] .mobile-widgets-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
   z-index: 10021;
   top: calc(58px + env(safe-area-inset-top));
