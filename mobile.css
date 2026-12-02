@@ -1109,3 +1109,123 @@ body[data-device="mobile"] .settings-backdrop[hidden] {
     max-width: 48px !important;
   }
 }
+
+
+/* Final mobile dock spacing and stable Wippix AI collapse behaviour. */
+@media (max-width: 760px) {
+  body[data-device="mobile"] .desktop-shell .dock {
+    column-gap: clamp(4px, 1.5vw, 7px) !important;
+    justify-content: space-between !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock-apps {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    gap: clamp(4px, 1.4vw, 6px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock-area .dock .dock-app,
+  body[data-device="mobile"] .desktop-shell .dock-area .dock .dock-apps > .dock-app,
+  body[data-device="mobile"] .desktop-shell .dock-area .dock > #startMenuButton,
+  body[data-device="mobile"] .desktop-shell .dock-area .dock > #dockBinButton {
+    box-sizing: border-box !important;
+    flex: 0 0 clamp(29px, 9vw, 36px) !important;
+    width: clamp(29px, 9vw, 36px) !important;
+    min-width: clamp(29px, 9vw, 36px) !important;
+    max-width: clamp(29px, 9vw, 36px) !important;
+    height: clamp(29px, 9vw, 36px) !important;
+    min-height: clamp(29px, 9vw, 36px) !important;
+    max-height: clamp(29px, 9vw, 36px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .dock-divider {
+    flex: 0 0 1px !important;
+    width: 1px !important;
+    margin: 0 1px !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock .comet-search {
+    flex: 0 1 62px !important;
+    width: 62px !important;
+    min-width: 48px !important;
+    max-width: 66px !important;
+    margin: 0 !important;
+  }
+
+  /* Collapsing Wippix AI must not resize or animate the rest of the dock. */
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) {
+    width: calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
+    max-width: 560px !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 55px !important;
+    max-width: 100% !important;
+    gap: clamp(4px, 1.5vw, 7px) !important;
+    padding: 6px 7px !important;
+    justify-content: space-between !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock-apps {
+    flex: 0 0 auto !important;
+    gap: clamp(4px, 1.4vw, 6px) !important;
+    opacity: 1 !important;
+    width: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock .dock-app,
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock .dock-apps > .dock-app,
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock > #startMenuButton,
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock > #dockBinButton {
+    flex: 0 0 clamp(29px, 9vw, 36px) !important;
+    width: clamp(29px, 9vw, 36px) !important;
+    min-width: clamp(29px, 9vw, 36px) !important;
+    max-width: clamp(29px, 9vw, 36px) !important;
+    height: clamp(29px, 9vw, 36px) !important;
+    min-height: clamp(29px, 9vw, 36px) !important;
+    max-height: clamp(29px, 9vw, 36px) !important;
+    opacity: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock .comet-search,
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .comet-search.comet-collapsed {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 370px) {
+  body[data-device="mobile"] .desktop-shell .dock-apps {
+    gap: 4px !important;
+  }
+  body[data-device="mobile"] .desktop-shell .dock {
+    column-gap: 4px !important;
+    padding-inline: 5px !important;
+  }
+}
