@@ -1,18 +1,38 @@
-/* Automatically classify the current Wippix viewport/input as mobile or desktop. */
+/* Wippix automatic device layout detection.
+   Prefer device identity as well as viewport width so mobile browsers using
+   "Desktop site" still receive the phone layout. */
 (() => {
+  const mobileUserAgent = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile/i;
+  const widthQuery = window.matchMedia("(max-width: 760px)");
+  const coarseQuery = window.matchMedia("(pointer: coarse)");
   const mobileQuery = window.matchMedia("(max-width: 760px), (pointer: coarse)");
+  const isMobileDevice = () => {
+    const ua = navigator.userAgent || "";
+    const uaDataMobile = navigator.userAgentData?.mobile === true;
+    const phoneOrTabletUA = mobileUserAgent.test(ua);
+    const compactViewport = widthQuery.matches;
+    const touchSizedViewport = coarseQuery.matches && window.innerWidth <= 1024;
+    return uaDataMobile || phoneOrTabletUA || compactViewport || touchSizedViewport;
+  };
+
   const applyDeviceMode = () => {
-    const mode = mobileQuery.matches ? "mobile" : "desktop";
-    document.body.dataset.device = mode;
+    const mode = isMobileDevice() ? "mobile" : "desktop";
     document.documentElement.dataset.device = mode;
+    document.body.dataset.device = mode;
   };
 
   applyDeviceMode();
-  if (typeof mobileQuery.addEventListener === "function") {
-    mobileQuery.addEventListener("change", applyDeviceMode);
-  } else {
-    mobileQuery.addListener(applyDeviceMode);
-  }
+  const refreshLayout = () => {
+    applyDeviceMode();
+    window.dispatchEvent(new Event("resize"));
+  };
+
+  [widthQuery, coarseQuery].forEach(query => {
+    if (typeof query.addEventListener === "function") query.addEventListener("change", refreshLayout);
+    else query.addListener(refreshLayout);
+  });
+  window.addEventListener("orientationchange", refreshLayout);
+  window.visualViewport?.addEventListener("resize", refreshLayout);
 
   const widgetButton = document.getElementById("mobileWidgetsButton");
   const sidebar = document.getElementById("widgetSidebar");
@@ -39,6 +59,9 @@
         !widgetButton.contains(event.target)
       ) setWidgetsOpen(false);
     });
-    mobileQuery.addEventListener?.("change", () => setWidgetsOpen(false));
+    [widthQuery, coarseQuery].forEach(query => {
+      if (typeof query.addEventListener === "function") query.addEventListener("change", () => setWidgetsOpen(false));
+      else query.addListener(() => setWidgetsOpen(false));
+    });
   }
 })();
