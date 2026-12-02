@@ -556,3 +556,53 @@ body.reduce-motion .desktop-shell .dock .dock-app {
   width: 448px;
   height: 64px;
 }
+
+
+/* Direct IMG renderer for the seven-cell icon sprite. */
+.desktop-shell .dock .dock-app > .wippix-icon {
+  position: relative !important;
+  display: block !important;
+  flex: 0 0 56px !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background: none !important;
+  aspect-ratio: 1 / 1;
+}
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-strip {
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 700% !important;
+  min-width: 700% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  transform: none !important;
+  pointer-events: none !important;
+}
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-strip.wippix-icon-finder { left: 0 !important; }
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-strip.wippix-icon-safari { left: -100% !important; }
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-strip.wippix-icon-photos { left: -200% !important; }
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-strip.wippix-icon-music { left: -300% !important; }
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-strip.wippix-icon-notes { left: -400% !important; }
+.desktop-shell .dock .dock-app > .wippix-icon > .wippix-icon-strip.wippix-icon-trash { left: -500% !important; }
+
+@media (max-width: 850px) {
+  .desktop-shell .dock .dock-app > .wippix-icon {
+    flex-basis: 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+  }
+}
+@media (max-width: 620px) {
+  .desktop-shell .dock .dock-app > .wippix-icon {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+}
