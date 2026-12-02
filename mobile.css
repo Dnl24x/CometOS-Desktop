@@ -407,3 +407,98 @@ body[data-device="mobile"] .workspace {
   min-height: 0;
   background: transparent !important;
 }
+
+
+/* Mobile finishing pass: keep desktop CSS untouched. */
+html.wallpaper-renderer-fallback,
+html.wallpaper-renderer-fallback body {
+  background:
+    radial-gradient(ellipse at 18% 78%, rgba(22,164,174,.55), transparent 42%),
+    radial-gradient(ellipse at 82% 22%, rgba(89,83,181,.48), transparent 44%),
+    linear-gradient(145deg, #071629, #103e59 55%, #101b3b) !important;
+}
+html.wallpaper-renderer-fallback #wallpaperCanvas { display: none !important; }
+
+body[data-device="mobile"] .mobile-widgets-trigger {
+  position: fixed !important;
+  top: calc(58px + env(safe-area-inset-top)) !important;
+  left: auto !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+  z-index: 10030 !important;
+  min-height: 36px;
+  padding: 0 13px;
+  white-space: nowrap;
+}
+
+body[data-device="mobile"].mobile-widgets-open .mobile-widgets-trigger {
+  left: auto !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+}
+
+body[data-device="mobile"] .widget-sidebar {
+  z-index: 10029 !important;
+  top: calc(102px + env(safe-area-inset-top)) !important;
+  bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+  max-height: calc(100dvh - 194px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body[data-device="mobile"] .dock-area {
+  position: fixed !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  left: 50% !important;
+  width: calc(100vw - 16px) !important;
+  max-width: 560px !important;
+  transform: translate3d(-50%, 0, 0) !important;
+  z-index: 10020 !important;
+}
+
+body[data-device="mobile"] .dock {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  justify-content: space-between;
+}
+
+body[data-device="mobile"] .dock-apps {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+body[data-device="mobile"] .comet-search {
+  flex: 0 1 82px !important;
+  min-width: 54px !important;
+  max-width: 82px !important;
+}
+
+body[data-device="mobile"] .dock,
+body[data-device="mobile"] .widget-sidebar,
+body[data-device="mobile"] .mobile-widgets-trigger,
+body[data-device="mobile"] .app-window,
+body[data-device="mobile"] .settings-modal {
+  -webkit-backdrop-filter: blur(12px) saturate(145%) !important;
+  backdrop-filter: blur(12px) saturate(145%) !important;
+}
+
+body[data-device="mobile"] .dock-app,
+body[data-device="mobile"] .widget-sidebar,
+body[data-device="mobile"] .app-window,
+body[data-device="mobile"] .settings-modal,
+body[data-device="mobile"] .mobile-widgets-trigger {
+  transition-duration: .16s !important;
+}
+
+@media (max-width: 390px) {
+  body[data-device="mobile"] .dock { gap: 3px !important; padding: 5px !important; }
+  body[data-device="mobile"] .dock-apps { gap: 2px !important; }
+  body[data-device="mobile"] .dock-area .dock .dock-app,
+  body[data-device="mobile"] .dock-area .dock .dock-apps > .dock-app,
+  body[data-device="mobile"] .dock-area .dock > #startMenuButton,
+  body[data-device="mobile"] .dock-area .dock > #dockBinButton {
+    --dock-icon-size: 34px;
+  }
+}
