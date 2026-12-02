@@ -6,7 +6,10 @@
   const widthQuery = window.matchMedia("(max-width: 760px)");
   const coarseQuery = window.matchMedia("(pointer: coarse)");
   const mobileQuery = window.matchMedia("(max-width: 760px), (pointer: coarse)");
+  const previewMode = new URLSearchParams(window.location.search).get("wippix-preview-device");
   const isMobileDevice = () => {
+    if (previewMode === "mobile") return true;
+    if (previewMode === "desktop") return false;
     const ua = navigator.userAgent || "";
     const uaDataMobile = navigator.userAgentData?.mobile === true;
     const phoneOrTabletUA = mobileUserAgent.test(ua);
