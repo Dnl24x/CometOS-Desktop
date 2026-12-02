@@ -1492,7 +1492,9 @@ const collapseCometButton = $("#collapseCometButton");
 function setCometCollapsed(collapsed) {
   cometForm.classList.toggle("comet-collapsed", collapsed);
   cometForm.setAttribute("aria-label", collapsed ? "Wippix AI collapsed" : "Wippix AI");
-  collapseCometButton.setAttribute("aria-label", collapsed ? "Expand Wippix AI" : "Collapse Wippix AI");
+  collapseCometButton.setAttribute("aria-label", collapsed ? "Expand Wippix AI" : "Minimise Wippix AI");
+  collapseCometButton.title = collapsed ? "Expand Wippix AI" : "Minimise Wippix AI";
+  cometForm.title = "Wippix AI";
   collapseCometButton.textContent = collapsed ? "✦" : "−";
   if (!collapsed) setTimeout(() => cometInput.focus(), 280);
 }
