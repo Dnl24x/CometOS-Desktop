@@ -247,6 +247,21 @@ try {
 // Tray cards are always draggable
 queryAll(".tray-card", widgetTray).forEach(card => {
   card.draggable = true;
+
+  // Native HTML drag-and-drop is unavailable or awkward on phones.
+  // A tap adds the selected widget to the centre of the visible workspace.
+  card.addEventListener("click", () => {
+    if (document.body.dataset.device !== "mobile") return;
+    const bounds = workspace.getBoundingClientRect();
+    const count = placedWidgets.children.length;
+    const x = Math.max(10, Math.min(bounds.width / 2 - 96 + (count % 3) * 12, bounds.width - 205));
+    const y = Math.max(10, Math.min(bounds.height / 2 - 55 + (count % 3) * 12, bounds.height - 125));
+    if (addWidget(card.dataset.widget, x, y)) {
+      saveWidgets();
+      showToast(`${widgetInfo[card.dataset.widget].title} added.`);
+      window.dispatchEvent(new CustomEvent("wippix:widget-added"));
+    }
+  });
 });
 
 widgetTray.addEventListener("dragstart", event => {
