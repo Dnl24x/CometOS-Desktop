@@ -63,7 +63,6 @@
       if (typeof query.addEventListener === "function") query.addEventListener("change", () => setWidgetsOpen(false));
       else query.addListener(() => setWidgetsOpen(false));
     });
+    window.addEventListener("wippix:widget-added", () => setWidgetsOpen(false));
   }
-
-  window.addEventListener("wippix:widget-added", () => setWidgetsOpen(false));
 })();
