@@ -504,6 +504,15 @@ body[data-device="mobile"] .mobile-widgets-trigger {
 }
 
 
+
+
+/* Never let responsive display rules override native hidden overlays. */
+body[data-device="mobile"] .app-window-backdrop[hidden],
+body[data-device="mobile"] .modal-backdrop[hidden],
+body[data-device="mobile"] .settings-backdrop[hidden] {
+  display: none !important;
+}
+
 /* Wippix phone layout — final responsive pass */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1024px) {
   html, body {
