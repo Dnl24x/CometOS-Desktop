@@ -1758,3 +1758,27 @@ body.reduce-motion[data-device="mobile"] .desktop-shell .dock .comet-search,
 body.reduce-motion[data-device="mobile"] .desktop-shell .dock #collapseCometButton {
   transition: none !important;
 }
+
+
+/* Final specificity guard for the older collapsed-pill sizing rules. */
+@media (max-width: 760px) {
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock > .comet-search.comet-collapsed {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    justify-self: stretch !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+@media (max-width: 370px) {
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock > .comet-search.comet-collapsed {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+  }
+}
