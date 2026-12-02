@@ -373,3 +373,37 @@ body[data-device="mobile"] .control-centre {
 @media (prefers-reduced-motion: reduce) {
   body[data-device="mobile"] .widget-sidebar { transition: none !important; }
 }
+
+
+/* Keep the wallpaper renderer fitted to the real phone viewport. */
+body[data-device="mobile"] #wallpaperCanvas,
+body[data-device="mobile"] .vignette {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  pointer-events: none !important;
+}
+
+body[data-device="mobile"] #wallpaperCanvas {
+  z-index: 0 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body[data-device="mobile"] .desktop-shell {
+  position: relative;
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+body[data-device="mobile"] .workspace {
+  position: relative;
+  min-height: 0;
+  background: transparent !important;
+}
