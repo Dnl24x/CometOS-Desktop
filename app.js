@@ -994,7 +994,7 @@ function renderPinnedApps() {
     button.dataset.open = name; button.dataset.pinnedApp = name;
     button.style.left = "20px"; button.style.top = `${220 + index * 88}px`; button.style.right = "auto";
     button.title = `${name} · Right-click or long-press to unpin from desktop`;
-    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"><img class="wippix-icon-strip wippix-icon-${appIconNames[name]}" src="assets/icons/macos-27-apps.png?v=20261202-5" alt="" draggable="false"></span></span><span>${name}</span>`;
+    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"><img class="wippix-icon-strip wippix-icon-${appIconNames[name]}" src="assets/icons/desktop-${appIconNames[name]}.png?v=20261202-desktop-1" alt="" draggable="false"></span></span><span>${name}</span>`;
     button.addEventListener("click", () => openApp(name, button));
     $(".desktop-icons").appendChild(button);
   });
