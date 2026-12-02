@@ -509,7 +509,7 @@ body.reduce-motion .desktop-shell .dock .dock-app {
   height: 56px !important;
   min-width: 0 !important;
   aspect-ratio: 1 / 1;
-  background-image: url("assets/icons/macos-27-apps.webp?v=20261202-dockfix") !important;
+  background-image: url("assets/icons/macos-27-apps.png?v=20261202-5") !important;
   background-repeat: no-repeat !important;
   background-size: 700% 100% !important;
   background-color: transparent !important;
