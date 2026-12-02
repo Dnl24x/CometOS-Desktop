@@ -2969,7 +2969,7 @@ html, body {
   width: 100%;
   height: 100%;
   aspect-ratio: 1 / 1;
-  background-image: url("assets/icons/macos-27-apps.webp?v=20261202-3");
+  background-image: url("assets/icons/macos-27-apps.png?v=20261202-4");
   background-repeat: no-repeat;
   background-size: 700% 100%;
   pointer-events: none;
@@ -3004,7 +3004,7 @@ html, body {
   border: 0;
   border-radius: 0;
   background-color: transparent;
-  background-image: url("assets/icons/macos-27-apps.webp?v=20261202-3") !important;
+  background-image: url("assets/icons/macos-27-apps.png?v=20261202-4") !important;
   box-shadow: none;
   color: transparent;
   font-size: 0;
