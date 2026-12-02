@@ -12,11 +12,13 @@
   <link rel="stylesheet" href="welcome.css?v=20261201-4">
   <link rel="stylesheet" href="dock.css?v=20261201-4">
   <link rel="stylesheet" href="menubar.css?v=20261201-3">
+  <link rel="stylesheet" href="mobile.css?v=20261202-1">
   <script src="glass.js?v=20261201-20" defer></script>
   <script src="app.js?v=20261201-32" defer></script>
   <script src="dock.js?v=20261201-3" defer></script>
   <script src="menubar.js?v=20261201-3" defer></script>
   <script src="welcome.js?v=20261201-8" defer></script>
+  <script src="mobile.js?v=20261202-1" defer></script>
 </head>
 <body>
   <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
@@ -241,6 +243,7 @@
     <label class="control-slider"><span><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11"/></svg><b>Sound</b></span><input id="soundSlider" type="range" min="0" max="100" value="72"></label>
   </div>
   <button class="sidebar-reopen-button" id="showWidgetsButton" type="button" aria-label="Show widgets" title="Show widgets">› <span>Widgets</span></button>
+  <button class="mobile-widgets-trigger" id="mobileWidgetsButton" type="button" aria-label="Open widgets" aria-expanded="false">Widgets</button>
 
   <section class="lock-screen" id="lockScreen" aria-label="Desktop lock screen" aria-hidden="true">
     <div class="lock-screen-wallpaper" aria-hidden="true"></div>
