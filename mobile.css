@@ -1460,3 +1460,49 @@ body[data-device="mobile"] .settings-backdrop[hidden] {
     max-height: 42px !important;
   }
 }
+
+
+/* Let the mobile dock shrink and grow with the Wippix AI pill. */
+@media (max-width: 760px) {
+  body[data-device="mobile"] .desktop-shell .dock-area {
+    width: max-content !important;
+    max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock {
+    width: max-content !important;
+    max-width: 100% !important;
+    grid-template-columns: max-content max-content 1px max-content max-content !important;
+    justify-content: center !important;
+    transition: width .2s ease, min-width .2s ease;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock > .comet-search {
+    flex: 0 0 clamp(72px, 22vw, 88px) !important;
+    width: clamp(72px, 22vw, 88px) !important;
+    min-width: clamp(72px, 22vw, 88px) !important;
+    max-width: clamp(72px, 22vw, 88px) !important;
+    justify-self: stretch !important;
+    transition: width .2s ease, min-width .2s ease, flex-basis .2s ease, border-radius .2s ease !important;
+  }
+
+  body[data-device="mobile"] .desktop-shell .dock > .comet-search.comet-collapsed {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    justify-self: center !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+  }
+
+  /* The collapsed-state override must use content-sized tracks too. */
+  body[data-device="mobile"] .desktop-shell .dock-area:has(.comet-search.comet-collapsed) .dock {
+    width: max-content !important;
+    max-width: 100% !important;
+    grid-template-columns: max-content max-content 1px max-content max-content !important;
+    justify-content: center !important;
+  }
+}
+
