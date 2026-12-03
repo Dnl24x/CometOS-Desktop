@@ -27,4 +27,5 @@ Any later Explorer integration requires all of the following before implementati
 - The live `main` optical-glass cascade was repaired on an isolated review branch; the Start menu's viewport positioning was also fixed and visually checked.
 - A phone app-window overlap was fixed and visually checked.
 - The public Pages site has not been deployed or changed.
-- The marketing website, broader browser QA, and native companion remain future roadmap work.
+- A project introduction page is drafted with an illustrated interface preview and direct link to the interactive desktop; visual review and real captured screenshots remain pending.
+- Broader browser QA and the native companion remain future roadmap work.
