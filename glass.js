@@ -362,6 +362,7 @@
     if(!surface||opticalInstallations.has(surface)) return opticalSurfaces.get(surface);
     const backdropSource=sourceOverride||wallpaperSource;
     const isAppWindowSurface=!!surface.closest("#appWindowBackdrop");
+    const isWindowSurface=isAppWindowSurface||!!surface.closest("#settingsBackdrop");
     // Mark before inserting the canvas: the body observer also sees that insertion.
     // Failed WebGL setup must not trigger an endless retry/insertion loop.
     opticalInstallations.add(surface);
@@ -372,7 +373,7 @@
     const glGlass=layer.getContext("webgl2",{
       alpha:true,
       antialias:true,
-      powerPreference:isAppWindowSurface?"high-performance":"low-power"
+      powerPreference:isWindowSurface?"high-performance":"low-power"
     });
     if(!glGlass) {
       console.warn("Desktop: WebGL 2 unavailable for optical glass; using translucent fallback.");
@@ -449,7 +450,7 @@
       glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,Math.min(24*dpr,width*.22,height*.22));
       glGlass.uniform1f(locations.glassPower,glassPower);
-      glGlass.uniform1f(locations.windowGlass,isAppWindowSurface?1:0);
+      glGlass.uniform1f(locations.windowGlass,isWindowSurface?1:0);
       glGlass.uniform1f(locations.time,frameTime*.00022);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     };
@@ -463,7 +464,7 @@
       glGlass.uniform2f(locations.origin,0,0);
       glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
       glGlass.uniform1f(locations.cornerRadius,.02); glGlass.uniform1f(locations.glassPower,glassPower);
-      glGlass.uniform1f(locations.windowGlass,isAppWindowSurface?1:0);
+      glGlass.uniform1f(locations.windowGlass,isWindowSurface?1:0);
       glGlass.uniform1f(locations.time,0.0);
       glGlass.drawArrays(glGlass.TRIANGLES,0,3);
     }
@@ -537,6 +538,7 @@
 
   const settingsBackdrop=document.getElementById("settingsBackdrop");
   const settingsSurface=settingsBackdrop?.querySelector(".settings-modal");
+  if(settingsSurface) installOpticalGlass(settingsSurface,settingsBackdrop);
   if(controlPanel) installOpticalGlass(controlPanel);
 
   const dockSurface=document.querySelector(".dock");
@@ -544,7 +546,7 @@
   document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
 
   const installWindowMaterials=()=>{
-    document.querySelectorAll(".app-window, .settings-modal, .comet-system-menu, .start-menu").forEach(surface=>{
+    document.querySelectorAll(".app-window, .settings-modal, .comet-system-menu, .start-menu, .dock-settings-panel").forEach(surface=>{
       surface.classList.add("comet-liquid-window");
     });
   };
@@ -1034,6 +1036,29 @@
         backdrop-filter:blur(.65px) saturate(190%) contrast(1.12) !important;
         -webkit-backdrop-filter:url(#cometWindowLens) blur(4px) saturate(190%) contrast(1.12) !important;
         backdrop-filter:url(#cometWindowLens) blur(4px) saturate(190%) contrast(1.12) !important;
+      }
+      #settingsBackdrop .settings-modal.comet-liquid-window {
+        background:
+          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.075),transparent 48%),
+          linear-gradient(155deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 55%,rgba(255,255,255,.02)),
+          rgba(18,31,48,.055) !important;
+        border:1px solid rgba(248,250,253,.28) !important;
+        box-shadow:
+          0 24px 66px rgba(0,0,0,.28),
+          inset 0 1px 0 rgba(255,255,255,.30),
+          inset 0 -1px 0 rgba(0,0,0,.10),
+          inset 1px 0 0 rgba(255,255,255,.08),
+          inset -1px 0 0 rgba(255,255,255,.08) !important;
+        -webkit-backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(135%) contrast(1.02) !important;
+        backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(135%) contrast(1.02) !important;
+      }
+      .dock-settings-panel.comet-liquid-window {
+        background:
+          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.075),transparent 48%),
+          linear-gradient(155deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 55%,rgba(255,255,255,.02)),
+          rgba(18,31,48,.055) !important;
+        -webkit-backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(135%) contrast(1.02) !important;
+        backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(135%) contrast(1.02) !important;
       }
       #appWindowBackdrop .app-window > canvas.comet-optical-glass {
         position:absolute !important;

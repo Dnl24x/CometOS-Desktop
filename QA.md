@@ -14,6 +14,8 @@ This is a working review record, not release approval. The feature branch has no
 | Phone app-window overlap | 390 × 844 preview showed Notes filling the phone without desktop chrome over its controls | Visually checked |
 | Storage-blocked behavior | Safe storage helpers added; syntax checks passed | Runtime simulation pending |
 | Settings keyboard focus | Tab trap, focus return, and topmost Escape handling added | Runtime keyboard check pending |
+| Dock settings access | Added View menu entry for mouse, touch, and keyboard access; focus returns on close | Runtime interaction check pending |
+| Settings and dock-settings material | Added the optical lens layer to Settings and reduced dock-settings blur to a thin fallback | Visual review pending |
 | Homepage and privacy layout | Static links and page code checked | Visual review pending |
 | Console, network, WebGL and GPU use | No complete post-change run recorded | Pending |
 

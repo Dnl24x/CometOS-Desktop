@@ -340,14 +340,14 @@ body.reduce-motion .desktop-shell .dock .dock-app {
   background:
     radial-gradient(130% 115% at 8% -12%, rgba(255,255,255,.24), transparent 58%),
     linear-gradient(145deg, rgba(255,255,255,.15), rgba(255,255,255,.045) 60%, rgba(160,205,255,.09)),
-    rgba(15,29,48,.74);
+    rgba(18,31,48,.055);
   box-shadow:
     0 22px 55px rgba(0,0,0,.34),
     0 3px 12px rgba(0,0,0,.16),
     inset 0 1px 0 rgba(255,255,255,.56),
     inset 0 -1px 0 rgba(0,0,0,.17);
-  -webkit-backdrop-filter: blur(30px) saturate(190%) contrast(1.05);
-  backdrop-filter: blur(30px) saturate(190%) contrast(1.05);
+  -webkit-backdrop-filter: blur(.65px) saturate(135%) contrast(1.02);
+  backdrop-filter: blur(.65px) saturate(135%) contrast(1.02);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

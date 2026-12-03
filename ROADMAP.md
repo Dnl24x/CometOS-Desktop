@@ -30,6 +30,7 @@ Any later Explorer integration requires all of the following before implementati
 - Music and Photos now release temporary file previews when replacing a selection, switching apps, closing the app, or leaving the page.
 - The app window now receives keyboard focus when opened, traps Tab navigation while modal, and returns focus to its launcher when closed or minimized.
 - The Settings dialog now traps Tab navigation, returns focus to its opener, and Escape closes only the topmost surface.
+- Dock settings are now reachable from the View menu for touch and keyboard use; closing restores focus. Settings and the dock-settings popover now use the shared optical lens styling, with visual review pending.
 - Pinned Settings now opens the Settings panel instead of falling through to the Files demo.
 - Files demo folder names are escaped before rendering, and saved folder trees are bounded and normalized before use.
 - Browser storage access now fails safely: the desktop can use session defaults when storage is blocked, and the optional demo PIN reports when it cannot be saved.

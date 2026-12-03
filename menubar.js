@@ -24,6 +24,7 @@
     View: [
       { label: "Hide / Show Widgets", action: "view.widgets" },
       { label: "Hide / Show Desktop Icons", action: "view.icons" },
+      { label: "Dock Settings", action: "view.dock-settings" },
       { separator: true },
       { label: "Toggle Full Screen", action: "view.fullscreen", shortcut: "⌃⌘F" },
       { label: "Reload Desktop", action: "view.reload", shortcut: "⌘R" }
@@ -231,6 +232,11 @@
         try { localStorage.setItem("desktop.menubar.icons-hidden.v1", String(layer.style.display === "none")); } catch {}
         break;
       }
+      case "view.dock-settings":
+        window.dispatchEvent(new CustomEvent("wippix:open-dock-settings", {
+          detail: { returnFocus: menuBar.querySelector('[data-desktop-menu="View"]') }
+        }));
+        break;
       case "view.fullscreen":
         try {
           if (document.fullscreenElement) await document.exitFullscreen();

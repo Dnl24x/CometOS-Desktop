@@ -14,6 +14,7 @@
   let preferences = { ...DEFAULTS };
   let pointerX = null;
   let frameId = 0;
+  let panelOpener = null;
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -59,7 +60,7 @@
       </span>
       <input id="dockMagnificationRange" type="range" min="80" max="220" step="10">
     </label>
-    <p class="dock-settings-hint">Right-click the dock again or press Escape to close</p>
+    <p class="dock-settings-hint">Open from View › Dock Settings. Press Escape to close.</p>
   `;
   dockArea.appendChild(panel);
 
@@ -115,24 +116,40 @@
     clearMagnification();
   };
 
-  const closePanel = () => {
+  const closePanel = ({ restoreFocus = false } = {}) => {
     panel.classList.remove("is-open");
     dock.setAttribute("aria-expanded", "false");
     panel.hidden = true;
+    if (restoreFocus) {
+      const target = panelOpener?.isConnected ? panelOpener : dock.querySelector(".dock-app");
+      panelOpener = null;
+      target?.focus({ preventScroll: true });
+    }
   };
 
-  const openPanel = () => {
+  const openPanel = (opener = document.activeElement) => {
     reset();
+    panelOpener = opener?.isConnected && !panel.contains(opener)
+      ? opener
+      : dock.querySelector(".dock-app");
     panel.hidden = false;
     updatePanel();
-    requestAnimationFrame(() => panel.classList.add("is-open"));
+    requestAnimationFrame(() => {
+      panel.classList.add("is-open");
+      panel.querySelector(".dock-settings-close")?.focus({ preventScroll: true });
+    });
     dock.setAttribute("aria-expanded", "true");
   };
 
   const togglePanel = () => {
-    if (!panel.hidden && panel.classList.contains("is-open")) closePanel();
+    if (!panel.hidden && panel.classList.contains("is-open")) closePanel({ restoreFocus: true });
     else openPanel();
   };
+
+  window.addEventListener("wippix:open-dock-settings", event => {
+    if (panel.hidden) openPanel(event.detail?.returnFocus);
+    else closePanel({ restoreFocus: true });
+  });
 
   const render = () => {
     frameId = 0;
@@ -211,7 +228,7 @@
     savePreferences();
   });
 
-  panel.querySelector(".dock-settings-close").addEventListener("click", closePanel);
+  panel.querySelector(".dock-settings-close").addEventListener("click", () => closePanel({ restoreFocus: true }));
 
   document.addEventListener("pointerdown", event => {
     if (panel.hidden) return;
@@ -223,7 +240,7 @@
   });
 
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !panel.hidden) closePanel();
+    if (event.key === "Escape" && !panel.hidden) closePanel({ restoreFocus: true });
   });
 
   window.addEventListener("blur", reset);
