@@ -2,6 +2,16 @@
   const canvas = document.getElementById("wallpaperCanvas");
   if (!canvas) return;
 
+  // Detect phones before mobile.js runs: glass.js is loaded first in the page.
+  // This keeps the first wallpaper frame from using desktop GPU resolution.
+  const isMobileViewport = () => {
+    if (document.body?.dataset.device === "mobile") return true;
+    if (navigator.userAgentData?.mobile === true) return true;
+    if (/Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile/i.test(navigator.userAgent || "")) return true;
+    if (window.matchMedia("(max-width: 760px)").matches) return true;
+    return window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 1024;
+  };
+
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: true,
@@ -15,7 +25,7 @@
     let fallbackWallpaperPhoto = null;
     let fallbackWallpaperRequest = 0;
     const paintFallback = () => {
-      const mobileRender = document.body?.dataset.device === "mobile";
+      const mobileRender = isMobileViewport();
     const dpr = Math.min(window.devicePixelRatio || 1, mobileRender ? 1.15 : 1.75);
       canvas.width = Math.round(innerWidth * dpr);
       canvas.height = Math.round(innerHeight * dpr);
@@ -426,7 +436,7 @@
       // Keep one fixed pixel density during opening, dragging, and resting.
       const dragging=isAppWindowSurface&&!!surface.querySelector(".app-window-header.is-dragging");
       const deviceScale=window.devicePixelRatio||1;
-      const mobileRender=document.body?.dataset.device==="mobile";
+      const mobileRender=isMobileViewport();
       const dpr=Math.min(deviceScale,mobileRender?1.0:(dragging?1.1:1.75));
       const width=Math.max(1,Math.round(layoutWidth*dpr)), height=Math.max(1,Math.round(layoutHeight*dpr));
       if(layer.width!==width||layer.height!==height) { layer.width=width; layer.height=height; }
@@ -472,7 +482,7 @@
             return;
           }
           const dragging=!!surface.querySelector(".app-window-header.is-dragging");
-          const mobileRender=document.body?.dataset.device==="mobile";
+          const mobileRender=isMobileViewport();
           const frameInterval=mobileRender?1000/18:(dragging?1000/60:1000/24);
           if(now-lastLiquidFrame>=frameInterval){
             draw(now);
@@ -1104,7 +1114,7 @@
     });
 
   function resizeAndDraw() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport() ? 1.15 : 1.75);
     const width = Math.round(innerWidth * dpr);
     const height = Math.round(innerHeight * dpr);
     if (canvas.width !== width || canvas.height !== height) {
