@@ -174,13 +174,14 @@ const widgetInfo = {
   },
   tasks: {
     title: "Quick tasks",
-    body: `<p class="task-line">◯ Buy groceries</p>
+    body: `<p class="task-line"><strong>Sample reminders</strong></p>
+           <p class="task-line">◯ Buy groceries</p>
            <p class="task-line">◯ Walk the dog</p>
            <p class="task-line">◯ Watch Netflix</p>`
   },
   schedule: {
     title: "Today",
-    body: "<p><strong>11:30 — 12:30</strong></p><p>Design review</p><p>Business meeting</p>"
+    body: "<p><strong>Sample schedule</strong></p><p><strong>11:30 — 12:30</strong></p><p>Design review</p><p>Business meeting</p>"
   },
   stocks: {
     title: "Activity",

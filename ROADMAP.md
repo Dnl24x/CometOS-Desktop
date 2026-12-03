@@ -32,6 +32,7 @@ Any later Explorer integration requires all of the following before implementati
 - The Settings dialog now traps Tab navigation, returns focus to its opener, and Escape closes only the topmost surface.
 - Dock settings are now reachable from the View menu for touch and keyboard use; closing restores focus. Settings and the dock-settings popover now use the shared optical lens styling, with visual review pending.
 - The Browser launcher now uses a Wippix-made browser mark and the brand-neutral “Browser” label.
+- Calendar, reminders, activity and weather examples now identify themselves as sample data; the privacy page clarifies they do not connect to personal or live services.
 - Pinned Settings now opens the Settings panel instead of falling through to the Files demo.
 - Files demo folder names are escaped before rendering, and saved folder trees are bounded and normalized before use.
 - Browser storage access now fails safely: the desktop can use session defaults when storage is blocked, and the optional demo PIN reports when it cannot be saved.

@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="menubar.css?v=20261201-3">
   <link rel="stylesheet" href="mobile.css?v=20261203-phone-window-1">
   <script src="glass.js?v=20261203-settings-optical-1" defer></script>
-  <script src="app.js?v=20261203-browser-brand-1" defer></script>
+  <script src="app.js?v=20261203-sample-data-1" defer></script>
   <script src="dock.js?v=20261203-accessible-settings-1" defer></script>
   <script src="menubar.js?v=20261203-dock-settings-1" defer></script>
   <script src="welcome.js?v=20261203-storage-fallback-1" defer></script>
@@ -91,7 +91,7 @@
       <section class="clock-widget">
         <div class="clock-meta">
           <span id="clockDate">Nov 27</span>
-          <span class="weather-label"><span aria-hidden="true">☼</span> Chișinău</span>
+          <span class="weather-label" title="Sample weather display; not a live forecast"><span aria-hidden="true">☼</span> Sample · Chișinău</span>
         </div>
 
         <div class="analog-clock" id="analogClock" aria-label="Local time">
@@ -122,13 +122,13 @@
 
         <article class="tray-card glass-card" draggable="false" data-widget="tasks">
           <span class="tray-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 2.5 2.5L16.5 8.5"/></svg></span>
-          <span><strong>Quick tasks</strong><small>Three reminders</small></span>
+          <span><strong>Quick tasks</strong><small>Sample reminders</small></span>
           <span class="drag-grip" aria-hidden="true">⠿</span>
         </article>
 
         <article class="tray-card glass-card" draggable="false" data-widget="schedule">
           <span class="tray-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
-          <span><strong>Schedule</strong><small>Upcoming events</small></span>
+          <span><strong>Schedule</strong><small>Sample agenda</small></span>
           <span class="drag-grip" aria-hidden="true">⠿</span>
         </article>
 
@@ -241,9 +241,9 @@
         <div class="lock-greeting" id="lockGreeting">Welcome back</div>
       </div>
       <div class="lock-widgets" id="lockWidgets">
-        <article class="lock-widget glass-panel liquid-surface lock-weather"><span class="lock-widget-icon">☀</span><div><strong>18°</strong><small>Clear skies</small></div></article>
-        <article class="lock-widget glass-panel liquid-surface"><span class="lock-widget-icon">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
-        <article class="lock-widget glass-panel liquid-surface"><span class="lock-widget-icon">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
+        <article class="lock-widget glass-panel liquid-surface lock-weather"><span class="lock-widget-icon" aria-hidden="true">☀</span><div><strong>18°</strong><small>Sample · Clear skies</small></div></article>
+        <article class="lock-widget glass-panel liquid-surface"><span class="lock-widget-icon" aria-hidden="true">◷</span><div><strong>Next up</strong><small>Sample agenda</small></div></article>
+        <article class="lock-widget glass-panel liquid-surface"><span class="lock-widget-icon" aria-hidden="true">▦</span><div><strong>Calendar</strong><small>Sample · Nothing scheduled</small></div></article>
       </div>
       <div class="lock-account-area">
         <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Unlock as selected account">

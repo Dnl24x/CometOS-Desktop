@@ -17,6 +17,7 @@ This is a working review record, not release approval. The feature branch has no
 | Dock settings access | Added View menu entry for mouse, touch, and keyboard access; focus returns on close | Runtime interaction check pending |
 | Settings and dock-settings material | Added the optical lens layer to Settings and reduced dock-settings blur to a thin fallback | Visual review pending |
 | Browser app identity | Removed the Safari label and icon from its launcher; added a Wippix browser mark for dock, launcher and pinned app | Static references checked; visual review pending |
+| Sample data disclosure | Calendar, reminders, activity and weather now carry visible sample labels; privacy page names the services they do not connect to | Source checked; visual review pending |
 | Homepage and privacy layout | Static links and page code checked | Visual review pending |
 | Console, network, WebGL and GPU use | No complete post-change run recorded | Pending |
 
