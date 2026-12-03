@@ -1782,3 +1782,13 @@ body.reduce-motion[data-device="mobile"] .desktop-shell .dock #collapseCometButt
     max-height: 36px !important;
   }
 }
+
+/* Pass 1: mobile desktop shortcuts use the phone's vertical stack.
+   Clear desktop coordinates restored from local storage so they cannot
+   push shortcuts outside the narrow mobile icon rail. */
+body[data-device="mobile"] .desktop-icons .desktop-icon {
+  left: auto !important;
+}
+
+/* Reopening the phone widget drawer must clear the desktop-only collapsed
+   sidebar state, which otherwise leaves the drawer at zero width. */
