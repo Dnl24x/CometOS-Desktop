@@ -43,6 +43,7 @@
 
   if (widgetButton && sidebar) {
     const setWidgetsOpen = open => {
+      if (open) document.body.classList.remove("widgets-hidden");
       document.body.classList.toggle("mobile-widgets-open", open);
       widgetButton.setAttribute("aria-expanded", String(open));
       widgetButton.textContent = open ? "Close widgets" : "Widgets";
