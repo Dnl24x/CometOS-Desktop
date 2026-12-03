@@ -695,6 +695,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   pointer-events: auto !important;
 }
 .dock-area:has(.comet-search.comet-collapsed) .dock-apps .dock-app,
+.dock-area:has(.comet-search.comet-collapsed) #startMenuButton,
 .dock-area:has(.comet-search.comet-collapsed) .dock-divider,
 .dock-area:has(.comet-search.comet-collapsed) .dock-bin {
   flex: 0 0 auto !important;
