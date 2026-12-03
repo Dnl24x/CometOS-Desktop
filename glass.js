@@ -373,7 +373,7 @@
     const glGlass=layer.getContext("webgl2",{
       alpha:true,
       antialias:true,
-      powerPreference:isWindowSurface?"high-performance":"low-power"
+      powerPreference:isAppWindowSurface?"high-performance":"low-power"
     });
     if(!glGlass) {
       console.warn("Desktop: WebGL 2 unavailable for optical glass; using translucent fallback.");
