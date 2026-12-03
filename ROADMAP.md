@@ -31,6 +31,7 @@ Any later Explorer integration requires all of the following before implementati
 - The app window now receives keyboard focus when opened, traps Tab navigation while modal, and returns focus to its launcher when closed or minimized.
 - Pinned Settings now opens the Settings panel instead of falling through to the Files demo.
 - Files demo folder names are escaped before rendering, and saved folder trees are bounded and normalized before use.
+- Browser storage access now fails safely: the desktop can use session defaults when storage is blocked, and the optional demo PIN reports when it cannot be saved.
 - Added a data note covering browser-local storage, selected-file previews, the non-secure demo PIN, Google Fonts, and external sites opened by the Browser demo.
 - The public Pages site has not been deployed or changed.
 - The introduction page is now the public entry point at `index.html`; the interactive desktop is available at `desktop.html`. Its preview is an illustration, and visual review with real screenshots remains pending.

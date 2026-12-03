@@ -1,5 +1,18 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const queryAll = (selector, root = document) => [...root.querySelectorAll(selector)];
+const browserStorage = (() => { try { return window["localStorage"]; } catch { return null; } })();
+function safeStorageGet(key, fallback = null) {
+  try { const value = browserStorage?.getItem(key); return value == null ? fallback : value; }
+  catch { return fallback; }
+}
+function safeStorageSet(key, value) {
+  try { if (!browserStorage) return false; browserStorage.setItem(key, String(value)); return true; }
+  catch { return false; }
+}
+function safeStorageRemove(key) {
+  try { if (!browserStorage) return false; browserStorage.removeItem(key); return true; }
+  catch { return false; }
+}
 
 // Migrate saved preferences from the previous internal namespace.
 const previousStoragePrefix = ["come", "tos."].join("");
@@ -12,18 +25,18 @@ const currentStoragePrefix = "desktop.";
   try {
     const previousKey = previousStoragePrefix + suffix;
     const currentKey = currentStoragePrefix + suffix;
-    const previousValue = localStorage.getItem(previousKey);
-    if (localStorage.getItem(currentKey) === null && previousValue !== null) {
-      localStorage.setItem(currentKey, previousValue);
+    const previousValue = safeStorageGet(previousKey);
+    if (safeStorageGet(currentKey) === null && previousValue !== null) {
+      safeStorageSet(currentKey, previousValue);
     }
-    localStorage.removeItem(previousKey);
+    safeStorageRemove(previousKey);
   } catch {}
 });
 
  // Desktop UI sounds: lightweight synthesized effects, no external audio files.
 let uiAudioContext = null;
-let uiSoundsEnabled = localStorage.getItem("desktop.ui-sounds") !== "off";
-let uiSoundVolume = Math.max(0, Math.min(1, Number(localStorage.getItem("desktop.ui-sound-volume") ?? 42) / 100));
+let uiSoundsEnabled = safeStorageGet("desktop.ui-sounds") !== "off";
+let uiSoundVolume = Math.max(0, Math.min(1, Number(safeStorageGet("desktop.ui-sound-volume") ?? 42) / 100));
 
 function playUISound(kind = "click") {
   if (!uiSoundsEnabled || uiSoundVolume <= 0) return;
@@ -187,7 +200,7 @@ function saveWidgets() {
     y: parseFloat(card.style.top) || 0
   }));
 
-  localStorage.setItem(storageKey, JSON.stringify(widgets));
+  safeStorageSet(storageKey, JSON.stringify(widgets));
 }
 
 function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toString(16).slice(2)}`) {
@@ -235,13 +248,13 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
 
 // Restore previously placed widgets
 try {
-  const savedWidgets = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  const savedWidgets = JSON.parse(safeStorageGet(storageKey) || "[]");
 
   savedWidgets.forEach(item => {
     addWidget(item.kind, item.x, item.y, item.id);
   });
 } catch {
-  localStorage.removeItem(storageKey);
+  safeStorageRemove(storageKey);
 }
 
 // Tray cards are always draggable
@@ -349,7 +362,7 @@ function saveDesktopIcons() {
     x: parseFloat(icon.style.left),
     y: parseFloat(icon.style.top)
   })).filter(item => Number.isFinite(item.x) && Number.isFinite(item.y));
-  try { localStorage.setItem(desktopIconStorageKey, JSON.stringify(positions)); }
+  try { safeStorageSet(desktopIconStorageKey, JSON.stringify(positions)); }
   catch (error) { console.warn("Could not save desktop icon positions.", error); }
 }
 desktopIcons.forEach((icon, index) => {
@@ -414,7 +427,7 @@ desktopIcons.forEach((icon, index) => {
   }, true);
 });
 try {
-  const savedPositions = JSON.parse(localStorage.getItem(desktopIconStorageKey) || "[]");
+  const savedPositions = JSON.parse(safeStorageGet(desktopIconStorageKey) || "[]");
   savedPositions.forEach(item => {
     const icon = desktopIcons.find(candidate => candidate.dataset.desktopIcon === item.id);
     if (!icon || !Number.isFinite(item.x) || !Number.isFinite(item.y)) return;
@@ -423,16 +436,16 @@ try {
     icon.style.right = "auto";
   });
 } catch {
-  localStorage.removeItem(desktopIconStorageKey);
+  safeStorageRemove(desktopIconStorageKey);
 }
 
 // Recycling Bin: deleted widgets are recoverable until permanently cleared.
 const trashStorageKey = "desktop.recycle-bin.v1";
 let recycledWidgets = [];
-try { recycledWidgets = JSON.parse(localStorage.getItem(trashStorageKey) || "[]"); }
+try { recycledWidgets = JSON.parse(safeStorageGet(trashStorageKey) || "[]"); }
 catch { recycledWidgets = []; }
 function saveTrash() {
-  try { localStorage.setItem(trashStorageKey, JSON.stringify(recycledWidgets)); }
+  try { safeStorageSet(trashStorageKey, JSON.stringify(recycledWidgets)); }
   catch (error) { console.warn("Could not save Recycling Bin.", error); }
 }
 function recycleWidget(card) {
@@ -631,8 +644,8 @@ const networkStatusIsland = $("#networkStatusIsland");
 const controlWifiToggle = $("#controlWifiToggle");
 const controlCentreButton = $("#controlCentreButton");
 const controlCentre = $("#controlCentre");
-let wifiEnabled = localStorage.getItem("desktop.wifi") !== "off";
-let bluetoothEnabled = localStorage.getItem("desktop.bluetooth") !== "off";
+let wifiEnabled = safeStorageGet("desktop.wifi") !== "off";
+let bluetoothEnabled = safeStorageGet("desktop.bluetooth") !== "off";
 function renderNetworkStatus() {
   wifiButton.classList.toggle("is-disabled", !wifiEnabled);
   wifiButton.setAttribute("aria-pressed", String(wifiEnabled));
@@ -673,13 +686,13 @@ function renderBluetooth() {
 function toggleWifi() {
   playUISound("toggle");
   wifiEnabled = !wifiEnabled;
-  localStorage.setItem("desktop.wifi", wifiEnabled ? "on" : "off");
+  safeStorageSet("desktop.wifi", wifiEnabled ? "on" : "off");
   renderWifi();
 }
 function toggleBluetooth() {
   playUISound("toggle");
   bluetoothEnabled = !bluetoothEnabled;
-  localStorage.setItem("desktop.bluetooth", bluetoothEnabled ? "on" : "off");
+  safeStorageSet("desktop.bluetooth", bluetoothEnabled ? "on" : "off");
   renderBluetooth();
 }
 wifiButton.addEventListener("click", toggleWifi);
@@ -903,11 +916,11 @@ const escapeFilesHtml = value => String(value).replace(/[&<>"']/g, character => 
 }[character]));
 let filesTree;
 try {
-  filesTree = normalizeFilesFolder(JSON.parse(localStorage.getItem(filesStorageKey) || "null"), 0, true) || defaultFilesTree;
+  filesTree = normalizeFilesFolder(JSON.parse(safeStorageGet(filesStorageKey) || "null"), 0, true) || defaultFilesTree;
 } catch { filesTree = defaultFilesTree; }
 let filesPath = [];
 function saveFilesTree() {
-  try { localStorage.setItem(filesStorageKey, JSON.stringify(filesTree)); }
+  try { safeStorageSet(filesStorageKey, JSON.stringify(filesTree)); }
   catch (error) { console.warn("Could not save Files folders.", error); }
 }
 function getFilesFolder(path = filesPath) {
@@ -982,8 +995,8 @@ function openApp(name, sourceElement) {
   if (name === "Notes") {
     appContent.innerHTML = `<textarea class="notes-area" id="notesArea" placeholder="Write a note..."></textarea>`;
     const notes = $("#notesArea");
-    notes.value = localStorage.getItem("desktop.notes") || "";
-    notes.addEventListener("input", () => localStorage.setItem("desktop.notes", notes.value));
+    notes.value = safeStorageGet("desktop.notes") || "";
+    notes.addEventListener("input", () => safeStorageSet("desktop.notes", notes.value));
   } else if (name === "Music") {
     appContent.innerHTML = `
       <div class="app-empty-state">
@@ -1053,9 +1066,9 @@ const appIconNames = {
   Settings: "system-settings"
 };
 let pinnedApps = [];
-try { pinnedApps = JSON.parse(localStorage.getItem(pinnedAppsKey) || "[]").filter(name => appNames.includes(name) && name !== "Files"); }
+try { pinnedApps = JSON.parse(safeStorageGet(pinnedAppsKey) || "[]").filter(name => appNames.includes(name) && name !== "Files"); }
 catch { pinnedApps = []; }
-function savePinnedApps() { localStorage.setItem(pinnedAppsKey, JSON.stringify(pinnedApps)); }
+function savePinnedApps() { safeStorageSet(pinnedAppsKey, JSON.stringify(pinnedApps)); }
 function updateDesktopPinHints() {
   queryAll(".dock-app[data-open]").forEach(button => {
     const pinned = pinnedApps.includes(button.dataset.open);
@@ -1529,7 +1542,7 @@ soundEffectsToggle.checked = uiSoundsEnabled;
 soundEffectsVolume.value = Math.round(uiSoundVolume * 100);
 function setUISoundsEnabled(enabled) {
   uiSoundsEnabled = enabled;
-  localStorage.setItem("desktop.ui-sounds", enabled ? "on" : "off");
+  safeStorageSet("desktop.ui-sounds", enabled ? "on" : "off");
 }
 soundEffectsToggle.addEventListener("change", event => {
   setUISoundsEnabled(event.target.checked);
@@ -1537,7 +1550,7 @@ soundEffectsToggle.addEventListener("change", event => {
 });
 soundEffectsVolume.addEventListener("input", event => {
   uiSoundVolume = Number(event.target.value) / 100;
-  localStorage.setItem("desktop.ui-sound-volume", String(event.target.value));
+  safeStorageSet("desktop.ui-sound-volume", String(event.target.value));
   if (uiSoundsEnabled && uiSoundVolume > 0) playUISound("click");
 });
 const soundEffectsStyle = document.createElement("style");
@@ -1621,7 +1634,7 @@ function saveAppearance() {
     liquidIcons: liquidIconsToggle.checked
   };
   try {
-    localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance));
+    if (!safeStorageSet(appearanceStorageKey, JSON.stringify(appearance))) return false;
     return true;
   } catch (error) {
     console.warn("Desktop could not save appearance settings.", error);
@@ -1629,7 +1642,7 @@ function saveAppearance() {
   }
 }
 try {
-  const savedAppearance = JSON.parse(localStorage.getItem(appearanceStorageKey) || "null");
+  const savedAppearance = JSON.parse(safeStorageGet(appearanceStorageKey) || "null");
   if (savedAppearance) {
     if (Number.isFinite(Number(savedAppearance.glass))) {
       $("#glassSlider").value = String(Math.max(0, Math.min(100, Number(savedAppearance.glass))));
@@ -1721,7 +1734,7 @@ let lockStartY = null;
 let lockUnlockTimer = null;
 
 function readLockPrefs() {
-  try { return JSON.parse(localStorage.getItem(lockPrefsKey) || "{}"); }
+  try { return JSON.parse(safeStorageGet(lockPrefsKey) || "{}"); }
   catch { return {}; }
 }
 function saveLockPrefs() {
@@ -1734,7 +1747,7 @@ function saveLockPrefs() {
     backgroundImage: previous.backgroundImage || "",
     greeting: $("#lockGreetingInput").value.trim() || "Welcome back"
   };
-  localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+  safeStorageSet(lockPrefsKey, JSON.stringify(prefs));
   applyLockPrefs(prefs);
 }
 function applyLockPrefs(prefs = readLockPrefs()) {
@@ -1781,7 +1794,7 @@ setInterval(updateLockClock, 1000);
 applyLockPrefs();
 function refreshLockPinStatus() {
   let credential = null;
-  try { credential = JSON.parse(localStorage.getItem(lockPinKey) || "null"); } catch {}
+  try { credential = JSON.parse(safeStorageGet(lockPinKey) || "null"); } catch {}
   const hasPin = Boolean(credential && credential.value);
   const label = credential?.type === "password" ? "password" : "PIN";
   $("#lockPinStatus").textContent = hasPin ? `A ${label} is enabled for this browser` : "No PIN or password is set · swipe or click to unlock";
@@ -1818,7 +1831,7 @@ function closeLockScreen() {
   }, 820);
 }
 function requestUnlock() {
-  if (localStorage.getItem(lockPinKey)) {
+  if (safeStorageGet(lockPinKey)) {
     lockPinPanel.hidden = false;
     lockPinEntry.value = "";
     $("#lockPinError").textContent = "";
@@ -1831,7 +1844,7 @@ function requestUnlock() {
 $("#lockPinBack").addEventListener("click", () => { lockPinPanel.hidden = true; });
 function submitLockPin() {
   let credential = null;
-  try { credential = JSON.parse(localStorage.getItem(lockPinKey) || "null"); } catch {}
+  try { credential = JSON.parse(safeStorageGet(lockPinKey) || "null"); } catch {}
   if (!credential?.value) { closeLockScreen(); return; }
   if (lockPinEntry.value === credential.value) {
     closeLockScreen();
@@ -1882,7 +1895,7 @@ function saveLockCustomizePanel() {
   prefs.clockSize = Number($("#lockScreenClockSize").value);
   prefs.animations = $("#lockScreenAnimationsToggle").checked;
   prefs.quickActions = $("#lockScreenQuickActionsToggle").checked;
-  localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+  safeStorageSet(lockPrefsKey, JSON.stringify(prefs));
   applyLockPrefs(prefs);
   $("#lockWidgetsToggle").checked = prefs.widgets === true;
   $("#lockNotificationsToggle").checked = prefs.notifications;
@@ -1910,7 +1923,7 @@ queryAll("[data-lock-wallpaper]").forEach(button => button.addEventListener("cli
   const prefs = readLockPrefs();
   prefs.wallpaper = button.dataset.lockWallpaper;
   prefs.backgroundImage = "";
-  localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+  safeStorageSet(lockPrefsKey, JSON.stringify(prefs));
   $("#lockWallpaperSelect").value = prefs.wallpaper;
   $("#lockWallpaperUpload").value = "";
   applyLockPrefs(prefs);
@@ -1931,7 +1944,7 @@ $("#lockScreenPhotoInput").addEventListener("change", event => {
       const prefs = readLockPrefs();
       prefs.backgroundImage = canvas.toDataURL("image/jpeg",.82);
       prefs.wallpaper = "desktop";
-      localStorage.setItem(lockPrefsKey,JSON.stringify(prefs));
+      safeStorageSet(lockPrefsKey,JSON.stringify(prefs));
       applyLockPrefs(prefs);
       syncLockCustomizePanel();
       showToast("Lock-screen photo applied.");
@@ -1943,20 +1956,20 @@ $("#lockScreenPhotoInput").addEventListener("change", event => {
 // Lock-screen power button opens the same Desktop system menu via delegated handling.
 function readLockAccounts() {
   try {
-    const saved = JSON.parse(localStorage.getItem(lockAccountsKey) || "null");
+    const saved = JSON.parse(safeStorageGet(lockAccountsKey) || "null");
     if (Array.isArray(saved) && saved.length) return [...new Set(saved.map(name => String(name).trim()).filter(Boolean))].slice(0, 20);
   } catch {}
   let defaultName = "Daniel";
-  try { defaultName = JSON.parse(localStorage.getItem("desktop.setup.v1") || "{}").name || defaultName; } catch {}
+  try { defaultName = JSON.parse(safeStorageGet("desktop.setup.v1") || "{}").name || defaultName; } catch {}
   return [defaultName, "Guest"];
 }
 let lockAccounts = readLockAccounts();
-let activeLockAccount = localStorage.getItem("desktop.lock-account.v1") || lockAccounts[0];
+let activeLockAccount = safeStorageGet("desktop.lock-account.v1") || lockAccounts[0];
 if (!lockAccounts.includes(activeLockAccount)) activeLockAccount = lockAccounts[0];
 function selectLockAccount(name) {
   if (!lockAccounts.includes(name)) return;
   activeLockAccount = name;
-  localStorage.setItem("desktop.lock-account.v1", name);
+  safeStorageSet("desktop.lock-account.v1", name);
   $("#lockAccountName").textContent = name;
   $("#lockAvatar").textContent = name.slice(0, 1).toUpperCase();
   $("#lockPinName").textContent = name;
@@ -2003,7 +2016,7 @@ $("#addLockAccount").addEventListener("click", () => {
   if (lockAccounts.length >= 20) return showToast("You can add up to 20 accounts.");
   if (lockAccounts.some(item => item.toLowerCase() === name.toLowerCase())) return showToast("That account already exists.");
   lockAccounts.push(name);
-  localStorage.setItem(lockAccountsKey, JSON.stringify(lockAccounts));
+  safeStorageSet(lockAccountsKey, JSON.stringify(lockAccounts));
   field.value = "";
   selectLockAccount(name);
   renderLockAccounts();
@@ -2016,7 +2029,7 @@ $("#lockAccountList").addEventListener("click", event => {
   const index = Number(remove.dataset.removeAccount);
   const removed = lockAccounts[index];
   lockAccounts.splice(index, 1);
-  localStorage.setItem(lockAccountsKey, JSON.stringify(lockAccounts));
+  safeStorageSet(lockAccountsKey, JSON.stringify(lockAccounts));
   if (activeLockAccount === removed) activeLockAccount = lockAccounts[0];
   renderLockAccounts();
   showToast("Account removed.");
@@ -2079,7 +2092,7 @@ if (!initialLockPrefs.widgetDefaultsMigrated) {
   initialLockPrefs.widgetNext = false;
   initialLockPrefs.widgetCalendar = false;
   initialLockPrefs.widgetDefaultsMigrated = true;
-  try { localStorage.setItem(lockPrefsKey, JSON.stringify(initialLockPrefs)); } catch {}
+  try { safeStorageSet(lockPrefsKey, JSON.stringify(initialLockPrefs)); } catch {}
 }
 if (!initialLockPrefs.defaultWallpaperMigrated) {
   if (!initialLockPrefs.backgroundImage) initialLockPrefs.wallpaper = "desktop";
@@ -2088,7 +2101,7 @@ if (!initialLockPrefs.defaultWallpaperMigrated) {
   initialLockPrefs.widgetNext = false;
   initialLockPrefs.widgetCalendar = false;
   initialLockPrefs.defaultWallpaperMigrated = true;
-  try { localStorage.setItem(lockPrefsKey, JSON.stringify(initialLockPrefs)); } catch {}
+  try { safeStorageSet(lockPrefsKey, JSON.stringify(initialLockPrefs)); } catch {}
 }
 $("#lockDepthToggle").checked = initialLockPrefs.depth !== false;
 $("#lockWidgetsToggle").checked = initialLockPrefs.widgets === true;
@@ -2117,7 +2130,7 @@ $("#lockWallpaperUpload").addEventListener("change", event => {
       canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
       const prefs = readLockPrefs();
       prefs.backgroundImage = canvas.toDataURL("image/jpeg", .82);
-      localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+      safeStorageSet(lockPrefsKey, JSON.stringify(prefs));
       applyLockPrefs(prefs);
       showToast("Lock-screen wallpaper updated.");
     };
@@ -2129,7 +2142,7 @@ $("#lockWallpaperUpload").addEventListener("change", event => {
 $("#clearLockWallpaper").addEventListener("click", () => {
   const prefs = readLockPrefs();
   prefs.backgroundImage = "";
-  localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
+  safeStorageSet(lockPrefsKey, JSON.stringify(prefs));
   applyLockPrefs(prefs);
   $("#lockWallpaperUpload").value = "";
   showToast("Default lock-screen wallpaper restored.");
@@ -2145,13 +2158,16 @@ $("#saveLockPin").addEventListener("click", () => {
     showToast("Choose a password with 4–32 characters.");
     return;
   }
-  localStorage.setItem(lockPinKey, JSON.stringify({ type, value: code }));
+  if (!safeStorageSet(lockPinKey, JSON.stringify({ type, value: code }))) {
+    showToast("This browser could not save the demo PIN or password.");
+    return;
+  }
   $("#lockPinInput").value = "";
   refreshLockPinStatus();
   showToast(`Lock-screen ${type} set.`);
 });
 $("#removeLockPin").addEventListener("click", () => {
-  localStorage.removeItem(lockPinKey);
+  safeStorageRemove(lockPinKey);
   $("#lockPinInput").value = "";
   refreshLockPinStatus();
   showToast("Lock-screen PIN removed.");
@@ -2161,16 +2177,15 @@ refreshLockPinStatus();
 // Keep the startup lock-screen choice available after the setup guide.
 const startupLockToggle = $("#startupLockToggle");
 let savedSetup = {};
-try { savedSetup = JSON.parse(localStorage.getItem("desktop.setup.v1") || "{}") || {}; } catch {}
+try { savedSetup = JSON.parse(safeStorageGet("desktop.setup.v1") || "{}") || {}; } catch {}
 startupLockToggle.checked = savedSetup.lockScreen !== false;
 startupLockToggle.addEventListener("change", () => {
   let currentSetup = {};
-  try { currentSetup = JSON.parse(localStorage.getItem("desktop.setup.v1") || "{}") || {}; } catch {}
+  try { currentSetup = JSON.parse(safeStorageGet("desktop.setup.v1") || "{}") || {}; } catch {}
   currentSetup.lockScreen = startupLockToggle.checked;
-  try {
-    localStorage.setItem("desktop.setup.v1", JSON.stringify(currentSetup));
+  if (safeStorageSet("desktop.setup.v1", JSON.stringify(currentSetup))) {
     showToast(startupLockToggle.checked ? "Lock screen will appear at startup." : "Startup lock screen disabled.");
-  } catch {
+  } else {
     startupLockToggle.checked = !startupLockToggle.checked;
     showToast("Could not save the startup preference.");
   }

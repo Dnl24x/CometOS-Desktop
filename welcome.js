@@ -6,7 +6,7 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let setup = null;
-  try { setup = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { localStorage.removeItem(KEY); }
+  try { setup = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { try { localStorage.removeItem(KEY); } catch {} }
 
   function applyPreferences(data) {
     document.body.classList.toggle("theme-light", data?.theme === "light");
