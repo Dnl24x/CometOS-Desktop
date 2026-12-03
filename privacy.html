@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How the Wippix Desktop browser demo stores preferences and handles selected files.">
+  <meta name="theme-color" content="#080c18">
+  <title>Privacy &amp; data — Wippix Desktop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=20261203-1">
+  <link rel="stylesheet" href="privacy.css?v=20261203-1">
+  <script src="site.js?v=20261203-1" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="site.html" aria-label="Wippix Desktop home"><span class="brand-star" aria-hidden="true">✦</span> Wippix <span class="wordmark-light">Desktop</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span><span class="sr-only">Open navigation</span></button>
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation"><a href="site.html#features">Features</a><a href="site.html#about">About</a><a href="site.html#faq">FAQ</a><a href="privacy.html" aria-current="page">Privacy</a><a class="nav-cta" href="index.html">Open the demo <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main id="main" class="section-wrap policy-page">
+    <p class="eyebrow">Plain-language project note</p>
+    <h1>Privacy <em>&amp; data.</em></h1>
+    <p class="policy-intro">Wippix Desktop is a fan-made browser demo. This page describes what the current demo code does. The project is still in development, so check back when features change.</p>
+    <p class="policy-updated">Reviewed 3 December 2026</p>
+
+    <section><h2>Saved in this browser</h2><p>The demo uses this browser’s local storage to remember settings on this device. Depending on which features you use, it can include your setup choice and display name, Notes text, widget and desktop icon positions, dock and appearance settings, sample Files folder names, lock-screen choices, and optional demo PIN or password.</p><p>This information is not synced between devices by Wippix. It remains in the browser profile for this site until you clear that site’s stored data or the browser removes it.</p></section>
+
+    <section class="policy-callout"><h2>The PIN is only a demo</h2><p>The optional lock-screen PIN or password is saved in browser storage and is not protected like a Windows account credential. Do not use a real password or private information in the demo. It does not secure your device or your files.</p></section>
+
+    <section><h2>Files you choose</h2><p>Music and Photos use a file picker so you can choose an audio or image file for a local preview. The demo creates a temporary browser preview link and releases it when you replace the file, switch apps, close the app, or leave the page. The app code does not upload those selected media files.</p><p>If you choose a wallpaper, the demo resizes it and stores a copy in browser storage so it can display again later. You can reset the wallpaper in Settings; clearing this site’s browser data also removes the saved copy.</p></section>
+
+    <section><h2>Network connections</h2><p>The project loads DM Sans and Manrope fonts from Google Fonts. Your browser contacts Google’s font service for those fonts; system fonts are used if the service is unavailable.</p><p>The current project source contains no analytics or advertising code. If you enter a web address in the Browser demo, Wippix opens that external site in a new tab. That site has its own privacy practices.</p></section>
+
+    <section><h2>Clear saved demo data</h2><p>Use your browser’s site settings to clear storage for the Wippix site. This removes saved notes, setup preferences, demo folders, and other local choices. Your browser may label this option “Clear site data” or “Clear cookies and site data.”</p><p>Wippix does not replace Windows Explorer, access your files in the background, or control Windows system settings.</p></section>
+
+    <p class="policy-note">Wippix Desktop is not affiliated with Apple or Microsoft. This is a project information page, not legal advice.</p>
+    <a class="text-link" href="site.html">Back to the project page <span aria-hidden="true">↗</span></a>
+  </main>
+  <footer class="site-footer section-wrap"><a class="wordmark" href="site.html"><span class="brand-star" aria-hidden="true">✦</span> Wippix <span class="wordmark-light">Desktop</span></a><p>Fan-made concept by Dnl24x · Not affiliated with Apple or Microsoft.</p><div><a href="site.html">About</a><a href="index.html">Desktop demo</a></div></footer>
+</body>
+</html>
