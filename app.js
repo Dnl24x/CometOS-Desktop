@@ -1435,17 +1435,48 @@ document.addEventListener("click", event => {
 }, true);
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeCreditsPage();
-    dismissAppWindow("close");
-    if (!$("#settingsBackdrop").hidden) playUISound("close");
-    $("#settingsBackdrop").hidden = true;
-    closeCometMenu();
-  }
+  if (event.key !== "Escape") return;
+  if (!settingsBackdrop.hidden) { closeSettings(); return; }
+  if ($("#creditsScreen").classList.contains("is-open")) { closeCreditsPage(); return; }
+  if (!appBackdrop.hidden) { dismissAppWindow("close"); return; }
+  closeCometMenu();
 });
 
 // Settings
 const settingsBackdrop = $("#settingsBackdrop");
+const settingsDialog = $(".settings-modal", settingsBackdrop);
+let settingsReturnFocus = null;
+
+function closeSettings() {
+  if (settingsBackdrop.hidden) return;
+  playUISound("close");
+  settingsBackdrop.hidden = true;
+  const returnTarget = settingsReturnFocus?.isConnected && settingsReturnFocus !== document.body
+    ? settingsReturnFocus
+    : $("#openSettings");
+  settingsReturnFocus = null;
+  returnTarget?.focus({ preventScroll: true });
+}
+
+settingsDialog.addEventListener("keydown", event => {
+  if (event.key !== "Tab" || settingsBackdrop.hidden) return;
+  const tabStops = queryAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])', settingsDialog)
+    .filter(element => element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length > 0);
+  if (!tabStops.length) {
+    event.preventDefault();
+    settingsDialog.focus({ preventScroll: true });
+    return;
+  }
+  const first = tabStops[0];
+  const last = tabStops[tabStops.length - 1];
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === settingsDialog)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !settingsDialog.contains(document.activeElement))) {
+    event.preventDefault();
+    first.focus();
+  }
+});
 
 const iconGlassStyles = document.createElement("style");
 iconGlassStyles.textContent = `
@@ -1558,22 +1589,21 @@ soundEffectsStyle.textContent = '.sound-effects-controls{display:flex;align-item
 document.head.appendChild(soundEffectsStyle);
 
 
-$("#openSettings").addEventListener("click", () => {
+$("#openSettings").addEventListener("click", event => {
+  if (!settingsBackdrop.hidden) {
+    $("#closeSettings").focus();
+    return;
+  }
+  settingsReturnFocus = document.activeElement === document.body ? event.currentTarget : document.activeElement;
   playUISound("open");
   settingsBackdrop.hidden = false;
   $("#closeSettings").focus();
 });
 
-$("#closeSettings").addEventListener("click", () => {
-  playUISound("close");
-  settingsBackdrop.hidden = true;
-});
+$("#closeSettings").addEventListener("click", closeSettings);
 
 settingsBackdrop.addEventListener("click", event => {
-  if (event.target === settingsBackdrop) {
-    playUISound("close");
-    settingsBackdrop.hidden = true;
-  }
+  if (event.target === settingsBackdrop) closeSettings();
 });
 
 $("#glassSlider").addEventListener("input", event => {
