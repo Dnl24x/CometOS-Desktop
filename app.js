@@ -453,35 +453,45 @@ function recycleWidget(card) {
   }, 260);
   showToast("Moved to Recycling Bin.");
 }
-function openRecycleBin() {
+function openRecycleBin(event) {
+  if (appWindowBusy) return;
+  const alreadyOpen = !appBackdrop.hidden && activeAppName === "Recycling Bin";
+  activeAppName = "Recycling Bin";
+  appOriginElement = event?.currentTarget || appOriginElement || $("#dockBinButton");
+  appIsMinimized = false;
+  appWindow.style.setProperty("--window-drag-x", "0px");
+  appWindow.style.setProperty("--window-drag-y", "0px");
   appTitle.textContent = "Recycling Bin";
-  appBackdrop.hidden = false;
+
   if (!recycledWidgets.length) {
     appContent.innerHTML = '<div class="bin-empty"><span>♲</span><h3>Bin is empty</h3><p>Items you remove from the desktop will appear here.</p></div>';
-    return;
+  } else {
+    appContent.innerHTML = `
+      <div class="bin-toolbar"><span>${recycledWidgets.length} item${recycledWidgets.length === 1 ? "" : "s"}</span><button type="button" id="emptyBinButton">Empty Bin</button></div>
+      <div class="bin-items">${recycledWidgets.map((item,index) => {
+        const title = widgetInfo[item.kind]?.title || "Widget";
+        return `<div class="bin-item"><span class="bin-item-icon">▤</span><span><strong>${title}</strong><small>Desktop widget</small></span><button type="button" data-restore-bin="${index}">Restore</button></div>`;
+      }).join("")}</div>`;
+    $("#emptyBinButton").addEventListener("click", () => {
+      recycledWidgets = [];
+      saveTrash();
+      openRecycleBin();
+      showToast("Recycling Bin emptied.");
+    });
+    queryAll(".bin-item [data-restore-bin]").forEach(button => button.addEventListener("click", () => {
+      const index = Number(button.dataset.restoreBin);
+      const item = recycledWidgets[index];
+      if (!item) return;
+      addWidget(item.kind, item.x, item.y, item.id);
+      recycledWidgets.splice(index, 1);
+      saveTrash();
+      saveWidgets();
+      openRecycleBin();
+      showToast("Widget restored to desktop.");
+    }));
   }
-  appContent.innerHTML = `
-    <div class="bin-toolbar"><span>${recycledWidgets.length} item${recycledWidgets.length === 1 ? "" : "s"}</span><button type="button" id="emptyBinButton">Empty Bin</button></div>
-    <div class="bin-items">${recycledWidgets.map((item,index) => {
-      const title = widgetInfo[item.kind]?.title || "Widget";
-      return `<div class="bin-item"><span class="bin-item-icon">▤</span><span><strong>${title}</strong><small>Desktop widget</small></span><button type="button" data-restore-bin="${index}">Restore</button></div>`;
-    }).join("")}</div>`;
-  $("#emptyBinButton").addEventListener("click", () => {
-    recycledWidgets = [];
-    saveTrash();
-    openRecycleBin();
-    showToast("Recycling Bin emptied.");
-  });
-  queryAll(".bin-item [data-restore-bin]").forEach(button => button.addEventListener("click", () => {
-    const item = recycledWidgets[Number(button.dataset.restoreBin)];
-    if (!item) return;
-    addWidget(item.kind, item.x, item.y, item.id);
-    recycledWidgets.splice(Number(button.dataset.restoreBin), 1);
-    saveTrash();
-    saveWidgets();
-    openRecycleBin();
-    showToast("Widget restored to desktop.");
-  }));
+
+  if (!alreadyOpen) playWindowArrival(appOriginElement);
 }
 $("#recycleBin").addEventListener("click", openRecycleBin);
 $("#dockBinButton").addEventListener("click", openRecycleBin);
