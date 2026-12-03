@@ -1,6 +1,8 @@
-# Desktop Environment
+# Wippix Desktop
 
-A web-based desktop environment with a custom interface, glass-inspired visuals, widgets, and a growing collection of desktop features. This repository contains an early concept and interactive prototype.
+A fan-made browser desktop concept with a custom interface, optical-glass experiments, widgets, and a growing collection of demo features. This repository contains an interactive prototype.
+
+Wippix Desktop is not affiliated with Apple or Microsoft. It does not replace Windows Explorer or change Windows settings. The browser version simulates desktop features; it does not have general access to the computer's files or native applications.
 
 ## Overview
 
@@ -18,11 +20,11 @@ The desktop environment is designed to feel like its own workspace while running
 
 ## Getting started
 
-Open the project's GitHub Pages deployment when it is enabled, or serve the repository files locally with a static web server.
+Serve the repository files locally with a static web server. The GitHub Pages site is not part of this review branch.
 
 ## Project status
 
-This project is a work in progress. Some controls use demo data and do not manage equivalent Windows system features.
+This project is a work in progress. Some controls use demo data and do not manage equivalent Windows system features. See [ROADMAP.md](ROADMAP.md) for the staged browser plan and the later, safety-first Windows companion phase.
 
 ## Roadmap
 
@@ -30,7 +32,7 @@ This project is a work in progress. Some controls use demo data and do not manag
 - A fuller application launcher and notification centre
 - A functional file manager
 - More complete Calendar and widget functionality
-- Native Windows integrations for system controls
+- A separately reviewed, opt-in Windows companion app
 - Further visual polish, themes, and personalisation
 
 ## Credits
