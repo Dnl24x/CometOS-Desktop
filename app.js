@@ -180,8 +180,18 @@ const widgetInfo = {
            <p class="task-line"><label><input type="checkbox" data-task-index="2"><span>Watch a movie</span></label></p>`
   },
   schedule: {
-    title: "Today",
-    body: "<p><strong>Sample schedule</strong></p><p><strong>11:30 — 12:30</strong></p><p>Design review</p><p>Business meeting</p>"
+    title: "Calendar",
+    body: `<div class="calendar-widget-content">
+      <p class="calendar-today" data-calendar-today></p>
+      <ul class="calendar-event-list" data-calendar-events></ul>
+      <p class="calendar-empty" data-calendar-empty>No events yet.</p>
+      <button class="calendar-add-trigger" type="button" data-calendar-add>＋ Add event</button>
+      <form class="calendar-event-form" data-calendar-form hidden>
+        <label>Event name<input type="text" maxlength="64" required data-calendar-name></label>
+        <label>Date and time<input type="datetime-local" required data-calendar-date></label>
+        <div><button type="button" data-calendar-cancel>Cancel</button><button type="submit">Save event</button></div>
+      </form>
+    </div>`
   },
   stocks: {
     title: "Activity",
@@ -192,6 +202,100 @@ const widgetInfo = {
       </svg>`
   }
 };
+
+const calendarStorageKey = "desktop.calendar-events.v1";
+function readCalendarEvents() {
+  try {
+    const saved = JSON.parse(safeStorageGet(calendarStorageKey) || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(item => item && typeof item.id === "string" && typeof item.title === "string" && item.title.length <= 64 && typeof item.dateTime === "string" && Number.isFinite(new Date(item.dateTime).getTime())).slice(0, 100);
+  } catch {
+    safeStorageRemove(calendarStorageKey);
+    return [];
+  }
+}
+let calendarEvents = readCalendarEvents();
+function saveCalendarEvents() {
+  return safeStorageSet(calendarStorageKey, JSON.stringify(calendarEvents));
+}
+function toLocalDateTimeValue(date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+function renderCalendarWidget(card) {
+  const root = $(".calendar-widget-content", card);
+  if (!root) return;
+  $("[data-calendar-today]", root).textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" }).format(new Date());
+  const list = $(`[data-calendar-events]`, root);
+  const empty = $("[data-calendar-empty]", root);
+  const upcoming = calendarEvents.slice().sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+  list.replaceChildren();
+  empty.hidden = upcoming.length > 0;
+  upcoming.forEach(item => {
+    const row = document.createElement("li");
+    const details = document.createElement("span");
+    const title = document.createElement("strong");
+    const when = document.createElement("small");
+    const remove = document.createElement("button");
+    title.textContent = item.title;
+    when.textContent = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(item.dateTime));
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", `Remove event: ${item.title}`);
+    remove.addEventListener("click", () => {
+      calendarEvents = calendarEvents.filter(event => event.id !== item.id);
+      const saved = saveCalendarEvents();
+      queryAll('.placed-widget[data-kind="schedule"]', placedWidgets).forEach(renderCalendarWidget);
+      ($("[data-calendar-events] button", root) || $("[data-calendar-add]", root))?.focus({ preventScroll: true });
+      if (!saved) showToast("Event removed for this session; it could not be saved.");
+    });
+    details.append(title, when);
+    row.append(details, remove);
+    list.appendChild(row);
+  });
+
+  if (root.dataset.bound === "true") return;
+  const form = $("[data-calendar-form]", root);
+  const trigger = $("[data-calendar-add]", root);
+  const nameInput = $("[data-calendar-name]", root);
+  const dateInput = $("[data-calendar-date]", root);
+  trigger.addEventListener("click", () => {
+    trigger.hidden = true;
+    form.hidden = false;
+    const now = new Date();
+    dateInput.min = toLocalDateTimeValue(now);
+    dateInput.value = toLocalDateTimeValue(new Date(now.getTime() + 60 * 60 * 1000));
+    nameInput.focus({ preventScroll: true });
+  });
+  $("[data-calendar-cancel]", root).addEventListener("click", () => {
+    form.reset();
+    form.hidden = true;
+    trigger.hidden = false;
+    trigger.focus({ preventScroll: true });
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const titleValue = nameInput.value.trim();
+    const dateValue = new Date(dateInput.value);
+    if (!titleValue || !Number.isFinite(dateValue.getTime()) || dateValue < new Date()) {
+      showToast("Choose an event name and a future date and time.");
+      return;
+    }
+    if (calendarEvents.length >= 100) {
+      showToast("This demo calendar holds up to 100 events.");
+      return;
+    }
+    calendarEvents.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, title: titleValue, dateTime: dateValue.toISOString() });
+    const saved = saveCalendarEvents();
+    form.reset();
+    form.hidden = true;
+    trigger.hidden = false;
+    queryAll('.placed-widget[data-kind="schedule"]', placedWidgets).forEach(renderCalendarWidget);
+    trigger.focus({ preventScroll: true });
+    if (saved) showToast("Event added to this browser’s calendar.");
+    else showToast("Event added for this session; it could not be saved.");
+  });
+  root.dataset.bound = "true";
+}
 
 function saveWidgets() {
   const widgets = queryAll(".placed-widget", placedWidgets).map(card => ({
@@ -232,6 +336,7 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
       saveWidgets();
     });
   });
+  if (kind === "schedule") renderCalendarWidget(card);
 
   $(".widget-close", card).addEventListener("click", event => {
     event.stopPropagation();

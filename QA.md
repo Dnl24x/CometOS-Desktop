@@ -17,8 +17,9 @@ This is a working review record, not release approval. The feature branch has no
 | Dock settings access | Added View menu entry for mouse, touch, and keyboard access; focus returns on close | Runtime interaction check pending |
 | Settings and dock-settings material | Added the optical lens layer to Settings and reduced dock-settings blur to a thin fallback | Visual review pending |
 | Browser app identity | Removed the Safari label and icon from its launcher; added a Wippix browser mark for dock, launcher and pinned app | Static references checked; visual review pending |
-| Sample data disclosure | Calendar, reminders, activity and weather now carry visible sample labels; privacy page names the services they do not connect to | Source checked; visual review pending |
+| Sample data disclosure | Lock-screen widgets, reminders, activity and weather carry visible sample labels; privacy page separates these from local Calendar events | Source checked; visual review pending |
 | Quick Tasks widget | Sample tasks can be checked, saved with widget state, and restored from Recycling Bin | Syntax check passed; interaction run pending |
+| Calendar widget | Shows the current local date and supports adding/removing up to 100 browser-local events | Syntax check passed; interaction and storage-failure runs pending |
 | Homepage and privacy layout | Static links and page code checked | Visual review pending |
 | Console, network, WebGL and GPU use | No complete post-change run recorded | Pending |
 
