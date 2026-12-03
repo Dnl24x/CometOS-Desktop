@@ -205,8 +205,8 @@ body {
 .comet-search input::placeholder { color: rgba(218,234,251,.56); }
 .comet-search button { background: linear-gradient(145deg,#d9efff,#83c8f5); color: #10243a; font-weight: 800; }
 
-/* Windows and menus use a readable standard material, not Liquid Glass. */
-.settings-modal, .app-window, .comet-system-menu {
+/* Settings and system menus keep their own material; app windows use the optical-glass renderer. */
+.settings-modal, .comet-system-menu {
   border: 1px solid rgba(211,231,255,.18) !important;
   border-radius: 24px;
   background: linear-gradient(145deg, rgba(255,255,255,.09), transparent 42%), rgba(8,17,31,.90) !important;
@@ -1205,14 +1205,14 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
     border-radius .42s cubic-bezier(.2,.82,.2,1) !important;
 }
 
-/* App windows use the browser's live backdrop so desktop objects remain visible through glass. */
+/* App windows use a lightly softened live backdrop beneath the optical refraction canvas. */
 .app-window {
   background:
-    radial-gradient(130% 150% at 8% 0%, rgba(255,255,255,.16), transparent 48%),
-    linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.018) 55%, rgba(255,255,255,.04)),
-    rgba(8,17,31,.34) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
-  backdrop-filter: blur(28px) saturate(150%) !important;
+    radial-gradient(130% 150% at 8% 0%, rgba(255,255,255,.13), transparent 48%),
+    linear-gradient(155deg, rgba(255,255,255,.055), rgba(255,255,255,.012) 55%, rgba(255,255,255,.025)),
+    rgba(18,31,48,.22) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(155%) contrast(1.05) !important;
+  backdrop-filter: blur(3px) saturate(155%) contrast(1.05) !important;
 }
 .app-window > canvas.comet-optical-glass {
   position: absolute !important;
