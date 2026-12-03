@@ -69,7 +69,7 @@
     wizard.innerHTML =
       '<div class="onboarding-card">' +
         '<div class="onboarding-brand"><span class="onboarding-mark">✦</span><span>Wippix Desktop</span></div>' +
-        '<div class="onboarding-step" id="onboardingStep"><span class="onboarding-eyebrow">A NEW DESKTOP EXPERIENCE</span><h1>Welcome.</h1><p>Your space, your style. Let’s get your desktop ready.</p><button class="onboarding-primary" id="welcomeNext" type="button">Get started <span>→</span></button></div>' +
+        '<div class="onboarding-step" id="onboardingStep"><span class="onboarding-eyebrow">A NEW DESKTOP EXPERIENCE</span><h1>Welcome.</h1><p>Your space, your style. Let’s get your desktop ready.</p><button class="onboarding-primary" id="welcomeNext" type="button">Get started <span>→</span></button><button class="onboarding-skip" id="skipSetup" type="button">Skip setup</button></div>' +
         '<div class="onboarding-step" id="customiseStep" hidden>' +
           '<span class="onboarding-eyebrow">MAKE IT YOURS</span><h1>Set things up.</h1><p>Choose your name and the look of your desktop.</p>' +
           '<label class="onboarding-field">Your name<input id="profileName" maxlength="24" autocomplete="nickname" placeholder="What should we call you?"></label>' +
@@ -85,6 +85,13 @@
     let theme = "dark";
 
     $("#welcomeNext", wizard).addEventListener("click", () => { welcome.hidden = true; customise.hidden = false; $("#profileName", wizard).focus(); });
+    $("#skipSetup", wizard).addEventListener("click", async () => {
+      setup = {complete:true,name:"User",theme:"dark",wallpaper:"silver",lockScreen:false};
+      try { localStorage.setItem(KEY, JSON.stringify(setup)); } catch { /* Keep the chosen defaults for this session. */ }
+      applyPreferences(setup);
+      wizard.remove();
+      await showHello();
+    });
     $("#setupBack", wizard).addEventListener("click", () => { customise.hidden = true; welcome.hidden = false; });
     $$("[data-theme-choice]", wizard).forEach(button => button.addEventListener("click", () => {
       theme = button.dataset.themeChoice;

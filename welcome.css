@@ -46,6 +46,9 @@
 .onboarding-error{min-height:16px;margin:9px 0 0;color:#ffaaa8;font-size:10px}
 .onboarding-actions{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
 .onboarding-footnote{margin:18px 0 0;color:rgba(235,241,250,.42);font-size:9px}
+.onboarding-skip{display:block;margin:12px 0 0;padding:4px 0;border:0;background:transparent;color:rgba(235,241,250,.72);font:600 11px "DM Sans",sans-serif;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(235,241,250,.35);text-underline-offset:3px}
+.onboarding-skip:hover{color:#fff;text-decoration-color:currentColor}
+.onboarding-skip:focus-visible{outline:2px solid #b9d8ff;outline-offset:3px;border-radius:3px}
 .comet-hello-screen{display:grid;align-content:center;justify-items:center;gap:10px;color:#f8fbff;background:radial-gradient(ellipse at 50% 48%,#233c5e 0,#101a2b 38%,#070b12 100%);animation:hello-arrive .5s ease both}
 .hello-orbit{display:grid;place-items:center;width:76px;height:76px;margin-bottom:15px;border:1px solid rgba(206,229,255,.4);border-radius:50%;color:#e8f4ff;font-size:35px;box-shadow:0 0 45px rgba(115,176,245,.34),inset 0 0 25px rgba(115,176,245,.12);animation:hello-pulse 1.4s ease-in-out infinite}
 .comet-hello-screen p{margin:0;color:rgba(232,241,252,.64);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
