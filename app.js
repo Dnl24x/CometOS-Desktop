@@ -174,10 +174,10 @@ const widgetInfo = {
   },
   tasks: {
     title: "Quick tasks",
-    body: `<p class="task-line"><strong>Sample reminders</strong></p>
-           <p class="task-line">◯ Buy groceries</p>
-           <p class="task-line">◯ Walk the dog</p>
-           <p class="task-line">◯ Watch Netflix</p>`
+    body: `<p class="task-sample-label">Sample reminders</p>
+           <p class="task-line"><label><input type="checkbox" data-task-index="0"><span>Buy groceries</span></label></p>
+           <p class="task-line"><label><input type="checkbox" data-task-index="1"><span>Walk the dog</span></label></p>
+           <p class="task-line"><label><input type="checkbox" data-task-index="2"><span>Watch a movie</span></label></p>`
   },
   schedule: {
     title: "Today",
@@ -198,13 +198,14 @@ function saveWidgets() {
     id: card.dataset.id,
     kind: card.dataset.kind,
     x: parseFloat(card.style.left) || 0,
-    y: parseFloat(card.style.top) || 0
+    y: parseFloat(card.style.top) || 0,
+    doneTasks: queryAll("[data-task-index]:checked", card).map(input => Number(input.dataset.taskIndex))
   }));
 
   safeStorageSet(storageKey, JSON.stringify(widgets));
 }
 
-function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toString(16).slice(2)}`) {
+function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toString(16).slice(2)}`, doneTasks = []) {
   const info = widgetInfo[kind];
   if (!info) return null;
 
@@ -215,12 +216,22 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
   card.style.left = `${x}px`;
   card.style.top = `${y}px`;
   card.draggable = true;
+  const completedTasks = new Set(Array.isArray(doneTasks) ? doneTasks.filter(index => Number.isInteger(index) && index >= 0 && index < 3) : []);
 
   card.innerHTML = `
     <button class="widget-close" type="button" aria-label="Remove widget">×</button>
     <h3>${info.title}</h3>
     <div>${info.body}</div>
   `;
+
+  queryAll("[data-task-index]", card).forEach(input => {
+    input.checked = completedTasks.has(Number(input.dataset.taskIndex));
+    input.closest(".task-line")?.classList.toggle("is-done", input.checked);
+    input.addEventListener("change", () => {
+      input.closest(".task-line")?.classList.toggle("is-done", input.checked);
+      saveWidgets();
+    });
+  });
 
   $(".widget-close", card).addEventListener("click", event => {
     event.stopPropagation();
@@ -229,7 +240,7 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
   });
 
   card.addEventListener("dragstart", event => {
-    if (event.target.closest(".widget-close")) {
+    if (event.target.closest(".widget-close, input, label, button, a")) {
       event.preventDefault();
       return;
     }
@@ -252,7 +263,7 @@ try {
   const savedWidgets = JSON.parse(safeStorageGet(storageKey) || "[]");
 
   savedWidgets.forEach(item => {
-    addWidget(item.kind, item.x, item.y, item.id);
+    addWidget(item.kind, item.x, item.y, item.id, item.doneTasks);
   });
 } catch {
   safeStorageRemove(storageKey);
@@ -457,6 +468,7 @@ function recycleWidget(card) {
     kind: card.dataset.kind,
     x: parseFloat(card.style.left) || 0,
     y: parseFloat(card.style.top) || 0,
+    doneTasks: queryAll("[data-task-index]:checked", card).map(input => Number(input.dataset.taskIndex)),
     recycledAt: Date.now()
   });
   card.classList.add("recycling-out");
@@ -497,7 +509,7 @@ function openRecycleBin(event) {
       const index = Number(button.dataset.restoreBin);
       const item = recycledWidgets[index];
       if (!item) return;
-      addWidget(item.kind, item.x, item.y, item.id);
+      addWidget(item.kind, item.x, item.y, item.id, item.doneTasks);
       recycledWidgets.splice(index, 1);
       saveTrash();
       saveWidgets();
