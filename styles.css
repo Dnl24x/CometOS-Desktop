@@ -2975,7 +2975,11 @@ html, body {
   pointer-events: none;
 }
 .wippix-icon-finder { background-position: 0% 0%; }
-.wippix-icon-safari { background-position: 16.666667% 0%; }
+.wippix-icon-browser {
+  background-image: url("assets/icons/desktop-browser.svg?v=20261203-brand-1");
+  background-position: center;
+  background-size: 100% 100%;
+}
 .wippix-icon-photos { background-position: 33.333333% 0%; }
 .wippix-icon-music { background-position: 50% 0%; }
 .wippix-icon-notes { background-position: 66.666667% 0%; }

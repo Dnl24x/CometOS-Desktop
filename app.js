@@ -1059,7 +1059,7 @@ const pinnedAppsKey = "desktop.pinned-apps.v1";
 const appNames = ["Files", "Browser", "Gallery", "Music", "Notes", "Settings"];
 const appIconNames = {
   Files: "finder",
-  Browser: "safari",
+  Browser: "browser",
   Gallery: "photos",
   Music: "music",
   Notes: "notes",
@@ -1087,7 +1087,8 @@ function renderPinnedApps() {
     button.dataset.open = name; button.dataset.pinnedApp = name;
     button.style.left = "20px"; button.style.top = `${220 + index * 88}px`; button.style.right = "auto";
     button.title = `${name} · Right-click or long-press to unpin from desktop`;
-    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"><img class="desktop-app-icon" src="assets/icons/desktop-${appIconNames[name]}.png?v=20261203-desktop-2" alt="" draggable="false"></span></span><span>${name}</span>`;
+    const iconExtension = name === "Browser" ? "svg" : "png";
+    button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"><img class="desktop-app-icon" src="assets/icons/desktop-${appIconNames[name]}.${iconExtension}?v=20261203-browser-brand-1" alt="" draggable="false"></span></span><span>${name}</span>`;
     button.addEventListener("click", () => openApp(name, button));
     $(".desktop-icons").appendChild(button);
   });
@@ -1172,7 +1173,7 @@ function openStartMenu() {
         <span class="start-menu-app-icon wippix-icon wippix-icon-finder" aria-hidden="true"></span><span>Files</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Browser" data-search="browser internet web">
-        <span class="start-menu-app-icon wippix-icon wippix-icon-safari" aria-hidden="true"></span><span>Browser</span>
+        <span class="start-menu-app-icon wippix-icon wippix-icon-browser" aria-hidden="true"></span><span>Browser</span>
       </button>
       <button class="start-menu-app" type="button" data-start-item data-start-app="Gallery" data-search="gallery photos images">
         <span class="start-menu-app-icon wippix-icon wippix-icon-photos" aria-hidden="true"></span><span>Gallery</span>

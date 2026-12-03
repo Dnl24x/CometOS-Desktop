@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Wippix Browser">
+  <defs>
+    <linearGradient id="shell" x1="14" y1="8" x2="111" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63e5d2"/>
+      <stop offset=".48" stop-color="#25a8d8"/>
+      <stop offset="1" stop-color="#5362db"/>
+    </linearGradient>
+    <linearGradient id="page" x1="30" y1="31" x2="96" y2="107" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#d8f1ff"/>
+    </linearGradient>
+    <linearGradient id="globe" x1="43" y1="50" x2="87" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#28d3c1"/>
+      <stop offset="1" stop-color="#4670ed"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="31" fill="url(#shell)"/>
+  <rect x="24" y="25" width="80" height="78" rx="16" fill="#123c69" fill-opacity=".2"/>
+  <rect x="22" y="21" width="84" height="82" rx="16" fill="url(#page)"/>
+  <path d="M22 37a16 16 0 0 1 16-16h52a16 16 0 0 1 16 16v5H22z" fill="#f2fbff"/>
+  <circle cx="34" cy="31" r="3" fill="#ff827d"/>
+  <circle cx="44" cy="31" r="3" fill="#ffc761"/>
+  <circle cx="54" cy="31" r="3" fill="#62d5a5"/>
+  <rect x="34" y="49" width="60" height="43" rx="12" fill="#e6f6ff"/>
+  <circle cx="64" cy="70" r="18" fill="url(#globe)"/>
+  <path d="M47 70h34M64 52c6 5 9 11 9 18s-3 13-9 18m0-36c-6 5-9 11-9 18s3 13 9 18M51 59c8 4 18 4 26 0m-26 22c8-4 18-4 26 0" fill="none" stroke="#ecffff" stroke-linecap="round" stroke-width="2.3" opacity=".9"/>
+  <path d="M13 94c6 14 19 24 35 28" fill="none" stroke="#d9fff7" stroke-linecap="round" stroke-width="3" opacity=".42"/>
+</svg>
