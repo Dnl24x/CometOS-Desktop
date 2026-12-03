@@ -493,6 +493,7 @@ function openRecycleBin(event) {
   }
 
   if (!alreadyOpen) playWindowArrival(appOriginElement);
+  else appWindow.focus({ preventScroll: true });
 }
 $("#recycleBin").addEventListener("click", openRecycleBin);
 $("#dockBinButton").addEventListener("click", openRecycleBin);
@@ -839,12 +840,44 @@ function playWindowArrival(sourceElement) {
   void appWindow.offsetWidth;
   appWindow.classList.add("is-origin-opening");
   window.setTimeout(() => appWindow.classList.remove("is-origin-opening"), 660);
+  window.requestAnimationFrame(() => {
+    if (!appBackdrop.hidden) appWindow.focus({ preventScroll: true });
+  });
 }
+
+function getAppWindowTabStops() {
+  return queryAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])', appWindow)
+    .filter(element => element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length > 0);
+}
+
+appWindow.addEventListener("keydown", event => {
+  if (event.key !== "Tab" || appBackdrop.hidden) return;
+  const tabStops = getAppWindowTabStops();
+  if (!tabStops.length) {
+    event.preventDefault();
+    appWindow.focus({ preventScroll: true });
+    return;
+  }
+  const first = tabStops[0];
+  const last = tabStops[tabStops.length - 1];
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === appWindow)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !appWindow.contains(document.activeElement))) {
+    event.preventDefault();
+    first.focus();
+  }
+});
 
 function restoreMinimizedApp() {
   if (!appIsMinimized || !activeAppName) return;
   appIsMinimized = false;
   playWindowArrival(appOriginElement);
+}
+
+function returnFocusToAppLauncher() {
+  const launcher = appOriginElement?.isConnected ? appOriginElement : $("#startMenuButton");
+  launcher?.focus({ preventScroll: true });
 }
 
 
@@ -1208,6 +1241,7 @@ function dismissAppWindow(mode = "close") {
       appWindow.classList.remove("is-minimizing");
       appBackdrop.hidden = true;
       appWindowBusy = false;
+      returnFocusToAppLauncher();
     }, 620);
   } else {
     playUISound("close");
@@ -1217,9 +1251,10 @@ function dismissAppWindow(mode = "close") {
       appWindow.classList.remove("is-closing");
       appBackdrop.hidden = true;
       activeAppName = null;
-      appOriginElement = null;
       clearAppPreviewUrls();
       appWindowBusy = false;
+      returnFocusToAppLauncher();
+      appOriginElement = null;
     }, 360);
   }
 }

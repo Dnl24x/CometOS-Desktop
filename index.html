@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="menubar.css?v=20261201-3">
   <link rel="stylesheet" href="mobile.css?v=20261203-phone-window-1">
   <script src="glass.js?v=20261203-floating-menus-1" defer></script>
-  <script src="app.js?v=20261203-file-preview-cleanup-1" defer></script>
+  <script src="app.js?v=20261203-modal-focus-trap-1" defer></script>
   <script src="dock.js?v=20261201-3" defer></script>
   <script src="menubar.js?v=20261201-3" defer></script>
   <script src="welcome.js?v=20261203-setup-skip-1" defer></script>
@@ -380,7 +380,7 @@
   </div>
 
   <div class="app-window-backdrop" id="appWindowBackdrop" hidden>
-    <section class="app-window glass-panel" role="dialog" aria-modal="true" aria-labelledby="appWindowTitle">
+    <section class="app-window glass-panel" role="dialog" aria-modal="true" aria-labelledby="appWindowTitle" tabindex="-1">
       <header class="app-window-header">
         <div class="window-lights" aria-label="Window controls">
           <button class="window-control window-close" type="button" data-window-action="close" aria-label="Close window" title="Close"></button>
