@@ -29,6 +29,7 @@ Serve the repository files locally with a static web server. The GitHub Pages si
 ## Project status
 
 This project is a work in progress. Some controls use demo data and do not manage equivalent Windows system features. See [ROADMAP.md](ROADMAP.md) for the staged browser plan and the later, safety-first Windows companion phase.
+See [QA.md](QA.md) for the checks already recorded and the remaining browser regression work.
 
 ## Roadmap
 

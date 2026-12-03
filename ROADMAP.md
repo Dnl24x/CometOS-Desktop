@@ -37,4 +37,5 @@ Any later Explorer integration requires all of the following before implementati
 - The public Pages site has not been deployed or changed.
 - The introduction page is now the public entry point at `index.html`; the interactive desktop is available at `desktop.html`. Its preview is an illustration, and visual review with real screenshots remains pending.
 - A privacy and data page is drafted and its local links are checked; visual review remains pending.
+- A QA matrix records prior focused visual checks, current static checks, and the desktop, phone, tablet, keyboard, storage, accessibility, and performance runs still needed.
 - Broader browser QA and the native companion remain future roadmap work.
