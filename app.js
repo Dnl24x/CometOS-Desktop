@@ -1369,7 +1369,7 @@ function runCometMenuAction(action) {
       $("#openSettings").click();
       break;
     case "about":
-      window.location.href = "site.html";
+      window.location.href = "index.html";
       break;
     case "lock-screen":
       openLockScreen();

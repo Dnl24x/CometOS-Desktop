@@ -22,9 +22,9 @@ The desktop environment is designed to feel like its own workspace while running
 
 Serve the repository files locally with a static web server. The GitHub Pages site is not part of this review branch.
 
-- Project introduction: [`site.html`](site.html)
+- Project introduction: [`index.html`](index.html)
 - Privacy and data note: [`privacy.html`](privacy.html)
-- Interactive desktop demo: [`index.html`](index.html)
+- Interactive desktop demo: [`desktop.html`](desktop.html)
 
 ## Project status
 

@@ -33,6 +33,6 @@ Any later Explorer integration requires all of the following before implementati
 - Files demo folder names are escaped before rendering, and saved folder trees are bounded and normalized before use.
 - Added a data note covering browser-local storage, selected-file previews, the non-secure demo PIN, Google Fonts, and external sites opened by the Browser demo.
 - The public Pages site has not been deployed or changed.
-- A project introduction page is drafted with an illustrated interface preview and direct link to the interactive desktop; visual review and real captured screenshots remain pending.
+- The introduction page is now the public entry point at `index.html`; the interactive desktop is available at `desktop.html`. Its preview is an illustration, and visual review with real screenshots remains pending.
 - A privacy and data page is drafted and its local links are checked; visual review remains pending.
 - Broader browser QA and the native companion remain future roadmap work.
