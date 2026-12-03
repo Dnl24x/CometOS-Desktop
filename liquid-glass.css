@@ -565,7 +565,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
     gap .55s var(--comet-layout-spring),border-radius .55s var(--comet-layout-spring),
     transform .55s var(--comet-layout-spring),box-shadow .55s ease;
 }
-.dock-apps,.dock-divider,.dock-bin {
+.dock-apps,.dock-divider,.dock-bin,#startMenuButton {
   transition:opacity .24s ease,transform .48s var(--comet-layout-spring),
     width .48s var(--comet-layout-spring),margin .48s var(--comet-layout-spring);
 }
@@ -583,6 +583,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 }
 .dock-area:has(.comet-search.comet-collapsed) .dock-apps,
 .dock-area:has(.comet-search.comet-collapsed) .dock-divider,
+.dock-area:has(.comet-search.comet-collapsed) #startMenuButton,
 .dock-area:has(.comet-search.comet-collapsed) .dock-bin {
   opacity:0;
   transform:scale(.55) translateY(8px);
