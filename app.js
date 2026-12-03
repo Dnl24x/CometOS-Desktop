@@ -949,6 +949,10 @@ function renderFilesApp() {
 
 function openApp(name, sourceElement) {
   if (appWindowBusy) return;
+  if (name === "Settings") {
+    $("#openSettings").click();
+    return;
+  }
   if (appIsMinimized && activeAppName === name) {
     restoreMinimizedApp();
     return;
