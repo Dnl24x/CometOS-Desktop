@@ -456,6 +456,7 @@ function recycleWidget(card) {
 function openRecycleBin(event) {
   if (appWindowBusy) return;
   const alreadyOpen = !appBackdrop.hidden && activeAppName === "Recycling Bin";
+  if (!alreadyOpen) clearAppPreviewUrls();
   activeAppName = "Recycling Bin";
   appOriginElement = event?.currentTarget || appOriginElement || $("#dockBinButton");
   appIsMinimized = false;
@@ -732,6 +733,27 @@ let activeAppName = null;
 let appOriginElement = null;
 let appIsMinimized = false;
 let appWindowBusy = false;
+const appPreviewUrls = new Set();
+
+function clearAppPreviewUrls() {
+  for (const url of appPreviewUrls) URL.revokeObjectURL(url);
+  appPreviewUrls.clear();
+}
+
+function setAppFilePreview(input, target) {
+  if (!input.files?.[0]) return;
+  const previous = target.dataset.previewUrl;
+  if (previous) {
+    URL.revokeObjectURL(previous);
+    appPreviewUrls.delete(previous);
+  }
+  const url = URL.createObjectURL(input.files[0]);
+  appPreviewUrls.add(url);
+  target.dataset.previewUrl = url;
+  target.src = url;
+}
+
+window.addEventListener("pagehide", clearAppPreviewUrls);
 
 let windowDrag = null;
 let windowDragFrame = 0;
@@ -900,6 +922,7 @@ function openApp(name, sourceElement) {
   }
   if (!appBackdrop.hidden && activeAppName === name) return;
 
+  clearAppPreviewUrls();
   activeAppName = name;
   appOriginElement = sourceElement || null;
   appWindow.style.setProperty("--window-drag-x", "0px");
@@ -923,8 +946,7 @@ function openApp(name, sourceElement) {
         <audio id="audioPlayer" controls></audio>
       </div>`;
     $("#audioFile").addEventListener("change", event => {
-      const file = event.target.files[0];
-      if (file) $("#audioPlayer").src = URL.createObjectURL(file);
+      setAppFilePreview(event.target, $("#audioPlayer"));
     });
   } else if (name === "Gallery") {
     appContent.innerHTML = `
@@ -939,7 +961,7 @@ function openApp(name, sourceElement) {
       const file = event.target.files[0];
       if (!file) return;
       const preview = $("#galleryPreview");
-      preview.src = URL.createObjectURL(file);
+      setAppFilePreview(event.target, preview);
       preview.hidden = false;
     });
   } else if (name === "Browser") {
@@ -1196,6 +1218,7 @@ function dismissAppWindow(mode = "close") {
       appBackdrop.hidden = true;
       activeAppName = null;
       appOriginElement = null;
+      clearAppPreviewUrls();
       appWindowBusy = false;
     }, 360);
   }
