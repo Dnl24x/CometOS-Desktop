@@ -504,63 +504,10 @@
   }
 
 
-  // Lock-screen glass samples the lock-screen wallpaper itself, not the desktop canvas.
-  const lockWallpaperCanvas=document.createElement("canvas");
-  lockWallpaperCanvas.width=1600; lockWallpaperCanvas.height=900;
-  const lockWallpaperContext=lockWallpaperCanvas.getContext("2d");
-  const lockGlassDraws=[];
-  let lockWallpaperImage=null, lockWallpaperImageUrl="";
-  function paintLockWallpaperFallback() {
-    const w=lockWallpaperCanvas.width,h=lockWallpaperCanvas.height;
-    const mode=["midnight","aurora","blue"].find(name=>document.getElementById("lockScreen")?.classList.contains("lock-wallpaper-"+name))||"desktop";
-    const palettes={
-      midnight:["#07152d","#102b56","#050b1a"],
-      aurora:["#081b35","#102b4b","#061322"],
-      blue:["#102c59","#15549a","#071b3d"],
-      desktop:["#071a35","#1252a0","#091b48"]
-    };
-    const colors=palettes[mode];
-    const gradient=lockWallpaperContext.createLinearGradient(0,0,w,h);
-    gradient.addColorStop(0,colors[0]); gradient.addColorStop(.52,colors[1]); gradient.addColorStop(1,colors[2]);
-    lockWallpaperContext.fillStyle=gradient; lockWallpaperContext.fillRect(0,0,w,h);
-    const glow=lockWallpaperContext.createRadialGradient(w*.22,h*.28,0,w*.22,h*.28,w*.48);
-    glow.addColorStop(0,mode==="aurora"?"rgba(43,205,176,.38)":"rgba(100,164,255,.34)");
-    glow.addColorStop(1,"rgba(0,0,0,0)");
-    lockWallpaperContext.fillStyle=glow; lockWallpaperContext.fillRect(0,0,w,h);
-    const second=lockWallpaperContext.createRadialGradient(w*.78,h*.22,0,w*.78,h*.22,w*.42);
-    second.addColorStop(0,mode==="aurora"?"rgba(106,119,255,.42)":"rgba(100,83,220,.30)");
-    second.addColorStop(1,"rgba(0,0,0,0)");
-    lockWallpaperContext.fillStyle=second; lockWallpaperContext.fillRect(0,0,w,h);
-  }
-  function refreshLockWallpaperSource() {
-    const wallpaper=document.querySelector(".lock-screen-wallpaper");
-    if(!wallpaper) return;
-    const imageMatch=getComputedStyle(wallpaper).backgroundImage.match(/url\(["']?(.*?)["']?\)/);
-    const imageUrl=imageMatch?.[1]||"";
-    if(imageUrl) {
-      if(imageUrl!==lockWallpaperImageUrl) {
-        lockWallpaperImageUrl=imageUrl;
-        const image=new Image();
-        lockWallpaperImage=image;
-        image.onload=()=>{
-          const w=lockWallpaperCanvas.width,h=lockWallpaperCanvas.height;
-          const scale=Math.max(w/image.width,h/image.height);
-          const dw=image.width*scale,dh=image.height*scale;
-          lockWallpaperContext.clearRect(0,0,w,h);
-          lockWallpaperContext.drawImage(image,(w-dw)/2,(h-dh)/2,dw,dh);
-          lockGlassDraws.forEach(draw=>requestAnimationFrame(draw));
-        };
-        image.onerror=()=>{paintLockWallpaperFallback();lockGlassDraws.forEach(draw=>requestAnimationFrame(draw));};
-        image.src=imageUrl;
-      }
-    } else {
-      lockWallpaperImageUrl="";
-      lockWallpaperImage=null;
-      paintLockWallpaperFallback();
-    }
-    lockGlassDraws.forEach(draw=>requestAnimationFrame(draw));
-  }
-  const lockScreenElement=document.getElementById("lockScreen");
+  // The lock screen is intentionally CSS-only Liquid Glass.
+  // Do not allocate a separate WebGL context for every lock-screen card/button:
+  // those canvases are hidden by the lock-screen CSS and can exhaust the
+  // browser's WebGL context budget, taking the actual wallpaper renderer down.
   const lockGlassSelectors=[
     "#lockStatusBar",
     "#lockWidgets .lock-widget",
@@ -575,16 +522,8 @@
   lockGlassSelectors.forEach(selector=>{
     document.querySelectorAll(selector).forEach(surface=>{
       surface.classList.add("comet-lock-glass");
-      const draw=installOpticalGlass(surface,surface,lockWallpaperCanvas);
-      if(draw) lockGlassDraws.push(draw);
     });
   });
-  refreshLockWallpaperSource();
-  window.addEventListener("comet:lock-wallpaper",refreshLockWallpaperSource);
-  if(lockScreenElement) {
-    const lockWallpaperObserver=new MutationObserver(()=>requestAnimationFrame(refreshLockWallpaperSource));
-    lockWallpaperObserver.observe(lockScreenElement,{attributes:true,subtree:true,attributeFilter:["class","style"]});
-  }
 
   const settingsBackdrop=document.getElementById("settingsBackdrop");
   const settingsSurface=settingsBackdrop?.querySelector(".settings-modal");
