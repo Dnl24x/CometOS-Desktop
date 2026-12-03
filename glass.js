@@ -1049,30 +1049,23 @@
     `;
 
 
-    // Neutral silver Liquid Glass for app windows: translucent, softly frosted,
-    // with moving specular reflections instead of a blue body tint.
+    // Keep the app-window body clear so the live backdrop and lens refraction
+    // stay visible. The earlier broad blur here overrode the optical material.
     glassStyle.textContent += `
       #appWindowBackdrop .app-window.comet-liquid-window {
         background:
-          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.25),transparent 48%),
-          radial-gradient(110% 130% at 100% 100%,rgba(255,255,255,.055),transparent 58%),
-          linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 55%,rgba(235,239,245,.075)),
-          rgba(226,230,236,.12) !important;
-        border:1px solid rgba(248,250,253,.42) !important;
+          radial-gradient(130% 150% at 8% 0%,rgba(255,255,255,.075),transparent 48%),
+          linear-gradient(155deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 55%,rgba(255,255,255,.02)),
+          rgba(18,31,48,.055) !important;
+        border:1px solid rgba(248,250,253,.28) !important;
         box-shadow:
-          0 24px 66px rgba(0,0,0,.32),
-          inset 0 1.2px 0 rgba(255,255,255,.52),
-          inset 0 -1px 0 rgba(0,0,0,.14),
-          inset 1px 0 0 rgba(255,255,255,.12),
-          inset -1px 0 0 rgba(255,255,255,.12) !important;
-        -webkit-backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
-        backdrop-filter:blur(32px) saturate(190%) contrast(1.08) !important;
-      }
-      /* Keep the glass visibly frosted while moving, but reduce expensive live
-         backdrop sampling until the pointer is released. */
-      #appWindowBackdrop .app-window:has(.app-window-header.is-dragging) {
-        -webkit-backdrop-filter:blur(18px) saturate(180%) contrast(1.08) !important;
-        backdrop-filter:blur(18px) saturate(180%) contrast(1.08) !important;
+          0 24px 66px rgba(0,0,0,.28),
+          inset 0 1px 0 rgba(255,255,255,.30),
+          inset 0 -1px 0 rgba(0,0,0,.10),
+          inset 1px 0 0 rgba(255,255,255,.08),
+          inset -1px 0 0 rgba(255,255,255,.08) !important;
+        -webkit-backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(135%) contrast(1.02) !important;
+        backdrop-filter:url(#cometWindowLens) blur(.65px) saturate(135%) contrast(1.02) !important;
       }
       #appWindowBackdrop .app-window::before {
         z-index:0;
@@ -1084,10 +1077,10 @@
       #appWindowBackdrop .app-window::after {
         z-index:2;
         box-shadow:
-          inset 0 1.4px 0 rgba(255,255,255,.42),
-          inset 0 -1px 0 rgba(0,0,0,.16),
-          inset 1px 0 0 rgba(255,255,255,.13),
-          inset -1px 0 0 rgba(255,255,255,.14);
+          inset 0 1.2px 0 rgba(255,255,255,.30),
+          inset 0 -1px 0 rgba(0,0,0,.12),
+          inset 1px 0 0 rgba(255,255,255,.09),
+          inset -1px 0 0 rgba(255,255,255,.09);
       }
       #appWindowBackdrop .app-window-header {
         background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035)) !important;
