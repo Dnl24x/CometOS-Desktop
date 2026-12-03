@@ -896,6 +896,11 @@
         -webkit-backdrop-filter:url(#cometWindowLens) blur(1.2px) saturate(165%) contrast(1.045) !important;
         backdrop-filter:url(#cometWindowLens) blur(1.2px) saturate(165%) contrast(1.045) !important;
       }
+      /* Floating menus keep their viewport anchor while using the shared glass. */
+      .start-menu.comet-liquid-window,
+      .comet-system-menu.comet-liquid-window {
+        position:fixed !important;
+      }
       .comet-liquid-window::before,
       .comet-liquid-window::after {
         content:"";
