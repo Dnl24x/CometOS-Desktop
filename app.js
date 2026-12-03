@@ -889,10 +889,21 @@ const defaultFilesTree = {
     { name: "Pictures", children: [] }
   ]
 };
+function normalizeFilesFolder(folder, depth = 0, root = false) {
+  if (!folder || typeof folder !== "object" || !Array.isArray(folder.children) || depth > 16) return null;
+  const name = root ? "Home" : typeof folder.name === "string" ? folder.name.trim().slice(0, 48) : "";
+  if (!name) return null;
+  const children = folder.children.slice(0, 100)
+    .map(child => normalizeFilesFolder(child, depth + 1))
+    .filter(Boolean);
+  return { name, children };
+}
+const escapeFilesHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[character]));
 let filesTree;
 try {
-  filesTree = JSON.parse(localStorage.getItem(filesStorageKey) || "null") || defaultFilesTree;
-  if (!filesTree || !Array.isArray(filesTree.children)) filesTree = defaultFilesTree;
+  filesTree = normalizeFilesFolder(JSON.parse(localStorage.getItem(filesStorageKey) || "null"), 0, true) || defaultFilesTree;
 } catch { filesTree = defaultFilesTree; }
 let filesPath = [];
 function saveFilesTree() {
@@ -909,15 +920,15 @@ function renderFilesApp() {
   appContent.innerHTML = `
     <div class="finder-toolbar">
       <button type="button" data-files-back ${filesPath.length ? "" : "disabled"} aria-label="Go back">‹</button>
-      <div class="finder-breadcrumbs">${crumbs.map((name,index) => `<button type="button" data-files-crumb="${index}">${name}</button>`).join('<span>›</span>')}</div>
+      <div class="finder-breadcrumbs">${crumbs.map((name,index) => `<button type="button" data-files-crumb="${index}">${escapeFilesHtml(name)}</button>`).join('<span>›</span>')}</div>
       <button type="button" class="finder-new-folder" data-files-new>＋ New folder</button>
     </div>
     <div class="finder-content">
-      <aside class="finder-sidebar"><strong>Favourites</strong><button type="button" data-files-home>⌂ Home</button>${filesTree.children.map(item => `<button type="button" data-files-root="${item.name}">▰ ${item.name}</button>`).join("")}</aside>
+      <aside class="finder-sidebar"><strong>Favourites</strong><button type="button" data-files-home>⌂ Home</button>${filesTree.children.map(item => `<button type="button" data-files-root="${escapeFilesHtml(item.name)}">▰ ${escapeFilesHtml(item.name)}</button>`).join("")}</aside>
       <div class="finder-items">${folder.children.length ? folder.children.map(item => `
-        <button type="button" class="finder-folder" data-files-open="${item.name}">
+        <button type="button" class="finder-folder" data-files-open="${escapeFilesHtml(item.name)}">
           <span class="finder-folder-icon" aria-hidden="true"><svg viewBox="0 0 48 40"><path d="M3 9a4 4 0 0 1 4-4h12l5 6h17a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="url(#finderFolderGradient)"/><defs><linearGradient id="finderFolderGradient" x2="1" y2="1"><stop stop-color="#9bdcff"/><stop offset="1" stop-color="#397de8"/></linearGradient></defs><path d="M4 15h40" stroke="rgba(255,255,255,.65)" stroke-width="1.5"/></svg></span>
-          <span>${item.name}</span>
+          <span>${escapeFilesHtml(item.name)}</span>
         </button>`).join("") : '<div class="finder-empty"><span>▱</span><strong>This folder is empty</strong><small>Create a folder to get started.</small></div>'}</div>
     </div>
     <div class="finder-status">${folder.children.length} folder${folder.children.length === 1 ? "" : "s"} · Stored on this desktop</div>`;

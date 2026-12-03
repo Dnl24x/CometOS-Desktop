@@ -30,6 +30,7 @@ Any later Explorer integration requires all of the following before implementati
 - Music and Photos now release temporary file previews when replacing a selection, switching apps, closing the app, or leaving the page.
 - The app window now receives keyboard focus when opened, traps Tab navigation while modal, and returns focus to its launcher when closed or minimized.
 - Pinned Settings now opens the Settings panel instead of falling through to the Files demo.
+- Files demo folder names are escaped before rendering, and saved folder trees are bounded and normalized before use.
 - The public Pages site has not been deployed or changed.
 - A project introduction page is drafted with an illustrated interface preview and direct link to the interactive desktop; visual review and real captured screenshots remain pending.
 - Broader browser QA and the native companion remain future roadmap work.
