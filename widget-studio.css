@@ -1,0 +1,39 @@
+/* Widget Studio — configurable Liquid Glass widget collection */
+.widget-studio-tray{gap:8px;overflow:auto;min-height:0;padding:1px 2px 6px}
+.widget-studio-toolbar{display:flex;align-items:center;justify-content:space-between;padding:2px 1px 5px}
+.widget-studio-toolbar>span{font-size:9px;letter-spacing:.16em;font-weight:800;color:rgba(255,255,255,.6)}
+.widget-studio-toolbar button,.widget-studio-manager-foot button{border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:6px 10px;background:rgba(255,255,255,.12);color:inherit;font-size:10px;cursor:pointer}
+.widget-studio-item{width:100%;border:1px solid rgba(255,255,255,.16);text-align:left;cursor:pointer}
+.widget-studio-item:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.widget-studio-footer,.widget-studio-empty{font-size:9px;color:rgba(255,255,255,.52);padding:5px 2px}
+.widget-studio-manager,.widget-studio-edit{position:fixed;z-index:15000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,calc(100vw - 28px));max-height:min(680px,calc(100dvh - 40px));overflow:auto;padding:20px;border:1px solid rgba(255,255,255,.42);border-radius:25px;background:rgba(220,235,249,.78);color:#1d344b;backdrop-filter:blur(32px) saturate(1.5);-webkit-backdrop-filter:blur(32px) saturate(1.5);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.widget-studio-manager-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.widget-studio-manager-head h3{font:700 21px Manrope,sans-serif;margin:5px 0}
+.widget-studio-manager-head p{font-size:11px;opacity:.65;margin:0}
+.widget-studio-manager-head button{width:30px;height:30px;border:1px solid rgba(0,0,0,.12);border-radius:50%;background:rgba(255,255,255,.45);font-size:19px;cursor:pointer;color:inherit}
+.widget-studio-catalog{display:grid;gap:7px}
+.widget-studio-catalog-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.65);border-radius:14px;background:rgba(255,255,255,.3)}
+.widget-studio-catalog-icon{font-size:19px;text-align:center}
+.widget-studio-catalog-copy{display:grid;gap:3px}.widget-studio-catalog-copy strong{font-size:12px}.widget-studio-catalog-copy small{font-size:10px;opacity:.65}
+.widget-studio-catalog-row button,.widget-studio-manager-foot button{border:1px solid rgba(30,60,90,.18);border-radius:9px;padding:7px 10px;background:rgba(255,255,255,.55);color:inherit;font-size:10px;cursor:pointer}
+.widget-studio-manager-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px;font-size:10px;opacity:.65}
+.studio-widget{width:210px;min-width:190px;min-height:125px;padding:12px 13px 14px;border:1px solid rgba(255,255,255,.42);background:rgba(235,245,255,.24)!important;color:white;backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45);box-shadow:0 12px 35px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.45)}
+.studio-widget[data-size="small"]{width:165px;min-height:110px}.studio-widget[data-size="wide"]{width:310px;min-height:135px}
+.studio-widget-head{display:flex;align-items:center;gap:7px;margin-bottom:10px;cursor:grab;touch-action:none;user-select:none}
+.studio-widget-head:active{cursor:grabbing}
+.studio-widget-head>strong{font:700 11px Manrope,sans-serif;flex:1}
+.studio-widget-symbol{font-size:14px;opacity:.85}
+.studio-widget-actions{display:flex;gap:3px}
+.studio-widget-actions button{width:21px;height:21px;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.1);color:inherit;cursor:pointer;font-size:12px}
+.studio-widget-body{font-size:11px;min-width:0}.studio-widget-body p{margin:5px 0}
+.studio-clock-time,.studio-focus-time{font:700 34px Manrope,sans-serif;letter-spacing:-.06em}.studio-clock-date,.studio-date-month,.studio-weather-condition,.studio-weather-city{font-size:10px;opacity:.72}
+.studio-date-day{font:800 52px Manrope,sans-serif;line-height:1}.studio-date-month{text-transform:capitalize;margin-top:5px}
+.studio-weather-temp{font:700 38px Manrope,sans-serif}.studio-widget-disclaimer{font-size:8px;opacity:.5;display:block;margin-top:7px}
+.studio-task-list,.studio-links-list{display:grid;gap:7px;max-height:155px;overflow:auto}
+.studio-task{display:flex;align-items:center;gap:7px;font-size:10px}.studio-task input{accent-color:white}.studio-task span{flex:1}.studio-task span.is-done{text-decoration:line-through;opacity:.48}.studio-task button{border:0;background:transparent;color:inherit;opacity:.6;cursor:pointer}
+.studio-add-row{display:flex;gap:5px;margin-top:9px}.studio-add-row input{min-width:0;width:100%;padding:7px 8px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:rgba(255,255,255,.12);color:inherit;font-size:10px}.studio-add-row input::placeholder{color:rgba(255,255,255,.55)}.studio-add-row button,.studio-focus-actions button{border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:5px 9px;background:rgba(255,255,255,.14);color:inherit;cursor:pointer}
+.studio-note-area{width:100%;min-height:100px;resize:vertical;border:0;outline:0;background:transparent;color:inherit;font:11px/1.55 "DM Sans",sans-serif}.studio-note-area::placeholder{color:rgba(255,255,255,.6)}
+.studio-calendar-title{font-size:11px;font-weight:700;margin-bottom:8px}.studio-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.studio-calendar-grid span{display:grid;place-items:center;min-height:20px;font-size:9px;border-radius:6px}.studio-calendar-grid .studio-calendar-weekday{opacity:.5;font-weight:700}.studio-calendar-grid .is-today{background:rgba(255,255,255,.32);outline:1px solid rgba(255,255,255,.6);font-weight:800}
+.studio-focus-actions{display:flex;gap:6px;margin-top:8px}.studio-links-list a{color:inherit;text-decoration:none;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.12);font-size:10px}.studio-links-list a:hover{background:rgba(255,255,255,.24)}
+.widget-studio-edit form{display:grid;gap:12px}.widget-studio-edit form label{display:grid;gap:6px;font-size:11px;font-weight:700}.widget-studio-edit input,.widget-studio-edit textarea{width:100%;padding:10px;border:1px solid rgba(40,65,90,.2);border-radius:10px;background:rgba(255,255,255,.55);color:#1d344b}.widget-studio-edit textarea{min-height:100px;resize:vertical}.widget-studio-edit form>button{padding:10px;border:0;border-radius:10px;background:rgba(35,70,105,.85);color:white;cursor:pointer}
+@media(max-width:760px){.widget-studio-manager,.widget-studio-edit{top:auto;bottom:14px;transform:translateX(-50%);max-height:75dvh}.studio-widget[data-size="wide"]{width:min(290px,calc(100vw - 50px))}}
