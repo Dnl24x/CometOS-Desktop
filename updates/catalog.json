@@ -1,5 +1,44 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "Desktop layout",
+        "items": [
+          "Arrange Icons now aligns the desktop shortcut column along the right edge",
+          "Recycling Bin is arranged first at the top and Files last at the bottom",
+          "New pinned apps and folders join the right-side icon layout"
+        ]
+      },
+      {
+        "title": "Lock Screen Studio",
+        "items": [
+          "Refined animated lock-screen entrance and ambient aurora movement",
+          "New Soft Glass, Classic and Outline clock styles",
+          "Wallpaper dimming and Liquid Glass intensity controls",
+          "Optional account switcher and connectivity status bar",
+          "Existing wallpaper, greeting, widget, notification, depth and motion controls remain available"
+        ]
+      },
+      {
+        "title": "Liquid Glass & Files",
+        "items": [
+          "Clearer app-window material with a live optical lens, brighter edge refraction and layered bevels",
+          "Files now uses recognisable icons for folders, documents, images, audio, video, PDFs and code files"
+        ]
+      },
+      {
+        "title": "System experience",
+        "items": [
+          "Consistent subtle sounds for interactive controls, with the existing sound setting and volume respected",
+          "Cinematic Update to Wippix 0.3.0 introduction that transitions directly into release notes",
+          "Refined control feedback and lock-screen motion"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-04",
     "sections": [
