@@ -183,7 +183,7 @@
   }, true);
   ensureMenuItems();
   buildModal();
-  checkRelease();
+  if (localStorage.getItem("desktop.updates.auto-check") !== "off") checkRelease();
   checkCommitNews();
   window.WippixUpdates = {
     check: async () => { await checkRelease(); await checkCommitNews(); },
