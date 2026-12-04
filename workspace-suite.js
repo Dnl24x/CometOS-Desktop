@@ -184,6 +184,19 @@
     });
     const sections = [...modal.querySelectorAll(".settings-subheading, .lock-settings-group")];
     sections.forEach(section => section.classList.add("settings-section-card"));
+    const widgetRow = document.createElement("label");
+    widgetRow.className = "setting-row";
+    const widgetCopy = document.createElement("span");
+    const widgetTitle = document.createElement("strong"); widgetTitle.textContent = "Widget glass opacity";
+    const widgetDescription = document.createElement("small"); widgetDescription.textContent = "Adjust the clarity of desktop widget cards";
+    widgetCopy.append(widgetTitle, widgetDescription);
+    const widgetRange = document.createElement("input"); widgetRange.type = "range"; widgetRange.min = "35"; widgetRange.max = "100"; widgetRange.value = String(Math.round(Number(prefs.widgetOpacity ?? 0.78) * 100));
+    widgetRange.setAttribute("aria-label", "Widget glass opacity");
+    widgetRow.append(widgetCopy, widgetRange);
+    $(".settings-credits", modal)?.insertAdjacentElement("beforebegin", widgetRow);
+    const applyOpacity = () => document.documentElement.style.setProperty("--widget-opacity", String(Number(widgetRange.value) / 100));
+    applyOpacity();
+    widgetRange.addEventListener("input", () => { prefs.widgetOpacity = Number(widgetRange.value) / 100; save(); applyOpacity(); });
   }
 
   function init() {
