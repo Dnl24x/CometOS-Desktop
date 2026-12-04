@@ -540,7 +540,7 @@ function fitDesktopIconsToWorkspace(previousScreenPositions = null) {
   const bounds = workspace.getBoundingClientRect();
   const margin = 8;
 
-  desktopIcons.forEach(icon => {
+  getDesktopIcons().forEach(icon => {
     const visualRect = icon.getBoundingClientRect();
     const savedLeft = Number.parseFloat(icon.style.left);
     const savedTop = Number.parseFloat(icon.style.top);
@@ -564,7 +564,7 @@ function fitDesktopIconsToWorkspace(previousScreenPositions = null) {
 }
 
 function captureDesktopIconScreenPositions() {
-  return new Map(desktopIcons.map(icon => {
+  return new Map(getDesktopIcons().map(icon => {
     const rect = icon.getBoundingClientRect();
     return [icon, { left: rect.left, top: rect.top }];
   }));
