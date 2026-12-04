@@ -1004,6 +1004,8 @@ try {
   if (!filesTree || !Array.isArray(filesTree.children)) filesTree = defaultFilesTree;
 } catch { filesTree = defaultFilesTree; }
 let filesPath = [];
+let filesViewMode = localStorage.getItem("desktop.files-view-mode") === "list" ? "list" : "grid";
+let filesSortMode = localStorage.getItem("desktop.files-sort-mode") === "type" ? "type" : "name";
 function saveFilesTree() {
   try { localStorage.setItem(filesStorageKey, JSON.stringify(filesTree)); }
   catch (error) { console.warn("Could not save Files folders.", error); }
@@ -1039,21 +1041,40 @@ function renderFilesApp() {
   const folder = getFilesFolder();
   if (!folder) { filesPath = []; return renderFilesApp(); }
   const crumbs = ["Home", ...filesPath];
+  const visibleItems = [...folder.children].sort((a,b) => {
+    if (filesSortMode === "type") {
+      const typeOrder = finderFileCategory(a).localeCompare(finderFileCategory(b));
+      if (typeOrder) return typeOrder;
+    }
+    return a.name.localeCompare(b.name, undefined, {numeric:true,sensitivity:"base"});
+  });
   appContent.innerHTML = `
     <div class="finder-toolbar">
       <button type="button" data-files-back ${filesPath.length ? "" : "disabled"} aria-label="Go back">‹</button>
       <div class="finder-breadcrumbs">${crumbs.map((name,index) => `<button type="button" data-files-crumb="${index}">${name}</button>`).join('<span>›</span>')}</div>
-      <input class="finder-search" type="search" data-files-search placeholder="Search this folder…" aria-label="Search this folder"><button type="button" class="finder-new-folder" data-files-new>＋ New folder</button><button type="button" class="finder-new-file" data-files-new-file>＋ New file</button>
+      <input class="finder-search" type="search" data-files-search placeholder="Search this folder…" aria-label="Search this folder">
+      <label class="finder-sort-control"><span>Sort</span><select data-files-sort aria-label="Sort files"><option value="name">Name</option><option value="type">Type</option></select></label>
+      <button type="button" class="finder-view-toggle" data-files-view aria-label="Switch to list view" title="Switch view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+      <button type="button" class="finder-new-folder" data-files-new>＋ New folder</button><button type="button" class="finder-new-file" data-files-new-file>＋ New file</button>
     </div>
     <div class="finder-content">
       <aside class="finder-sidebar"><strong>Favourites</strong><button type="button" data-files-home>⌂ Home</button>${filesTree.children.map(item => `<button type="button" data-files-root="${item.name}">▰ ${item.name}</button>`).join("")}</aside>
-      <div class="finder-items">${folder.children.length ? folder.children.map(item => `
+      <div class="finder-items finder-items-${filesViewMode}">${visibleItems.length ? visibleItems.map(item => `
         <button type="button" class="finder-folder ${item.type === "file" ? "finder-file" : ""}" ${item.type === "file" ? `data-files-file="${item.name}"` : `data-files-open="${item.name}"`}>
           <span class="finder-folder-icon finder-icon-${finderFileCategory(item)}" aria-hidden="true">${finderIconMarkup(item)}</span>
           <span>${item.name}</span>
         </button>`).join("") : '<div class="finder-empty"><span>▱</span><strong>This folder is empty</strong><small>Create a folder or text file to get started.</small></div>'}</div>
     </div>
     <div class="finder-status">${folder.children.length} folder${folder.children.length === 1 ? "" : "s"} · Stored on this desktop</div>`;
+  const sortControl = appContent.querySelector("[data-files-sort]");
+  if (sortControl) { sortControl.value = filesSortMode; sortControl.addEventListener("change", () => { filesSortMode = sortControl.value; localStorage.setItem("desktop.files-sort-mode", filesSortMode); renderFilesApp(); }); }
+  appContent.querySelector("[data-files-view]")?.addEventListener("click", () => {
+    filesViewMode = filesViewMode === "grid" ? "list" : "grid";
+    localStorage.setItem("desktop.files-view-mode", filesViewMode);
+    renderFilesApp();
+  });
+  const viewButton = appContent.querySelector("[data-files-view]");
+  if (viewButton) { viewButton.setAttribute("aria-label", filesViewMode === "grid" ? "Switch to list view" : "Switch to grid view"); viewButton.title = filesViewMode === "grid" ? "List view" : "Grid view"; }
   appContent.querySelector("[data-files-back]")?.addEventListener("click", () => { filesPath.pop(); renderFilesApp(); });
   appContent.querySelector("[data-files-home]")?.addEventListener("click", () => { filesPath = []; renderFilesApp(); });
   queryAll("[data-files-root]", appContent).forEach(button => button.addEventListener("click", () => {
