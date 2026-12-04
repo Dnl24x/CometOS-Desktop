@@ -1,9 +1,9 @@
 {
   "product": "Wippix Desktop",
   "channel": "stable",
-  "latestVersion": "0.4.4",
+  "latestVersion": "0.4.5",
   "minimumSupportedVersion": "0.1.0",
   "publishedAt": "2026-12-04",
   "downloadUrl": "https://github.com/Dnl24x/Desktop/releases/latest",
-  "notes": "Wippix 0.4.4 rebuilds the Settings experience and makes release announcements reliably show versioned notes."
+  "notes": "Restored the missing 0.4.0 and 0.4.1 experience work: reliable Lock Screen Studio styles and scaling, live previews, correct Settings placement, refined widget tray feedback, and consistent Liquid Glass surfaces."
 }
