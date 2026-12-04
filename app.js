@@ -1060,7 +1060,7 @@ function renderFilesApp() {
     if (!name || !name.trim()) return;
     const clean = name.trim().slice(0, 48);
     if (folder.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) return showToast("An item with that name already exists.");
-    const fileName = /\\.[a-z0-9]{1,8}$/i.test(clean) ? clean : clean + ".txt";
+    const fileName = /\.[a-z0-9]{1,8}$/i.test(clean) ? clean : clean + ".txt";
     folder.children.push({ name: fileName, type: "file", content: "" });
     saveFilesTree(); renderFilesApp(); showToast("Text file created.");
   });
