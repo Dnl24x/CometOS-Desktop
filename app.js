@@ -1282,6 +1282,14 @@ function unpinApp(name) {
 }
 renderPinnedApps();
 
+// Restore user-hidden built-in desktop shortcuts without affecting their dock/start-menu apps.
+try {
+  const hiddenDefaults = JSON.parse(localStorage.getItem("desktop.hidden-default-icons") || "[]");
+  if (hiddenDefaults.includes("Files")) document.querySelector('.desktop-icons [data-open="Files"]')?.remove();
+  if (hiddenDefaults.includes("Recycling Bin")) $("#recycleBin")?.remove();
+} catch {}
+if (localStorage.getItem("desktop.icons-hidden") === "true") $(".desktop-icons")?.classList.add("desktop-icons-hidden");
+
 // Desktop folders are backed by the Files app tree and retain their positions.
 const desktopFolderStorageKey = "desktop.folder-shortcuts.v1";
 let desktopFolderShortcuts = [];
@@ -1307,12 +1315,44 @@ function renderDesktopFolders() {
     button.style.left = `${Number.isFinite(savedIconPosition?.x) ? savedIconPosition.x : Number.isFinite(shortcut.x) ? shortcut.x : 112}px`;
     button.style.top = `${Number.isFinite(savedIconPosition?.y) ? savedIconPosition.y : Number.isFinite(shortcut.y) ? shortcut.y : 20}px`;
     button.style.right = "auto";
-    button.innerHTML = `<span class="folder-icon" aria-hidden="true"><span class="desktop-folder-glyph">📁</span></span><span></span>`;
-    button.lastElementChild.textContent = folder.name;
-    button.addEventListener("click", () => openDesktopFolder(folder.name, button));
+    button.innerHTML = `<span class="folder-icon" aria-hidden="true"><svg class="desktop-folder-svg" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 10a5 5 0 0 1 5-5h17l7 7h22a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z" fill="url(#wippixFolderFill)" stroke="rgba(255,255,255,.78)" stroke-width="1.4"/><path d="M5 20h54l-5 23a5 5 0 0 1-5 4H10a5 5 0 0 1-5-5Z" fill="rgba(255,255,255,.22)"/><defs><linearGradient id="wippixFolderFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8dcff"/><stop offset="1" stop-color="#568ed1"/></linearGradient></defs></svg></span><span class="desktop-folder-label" title="Click to rename"></span>`;
+    const label = button.querySelector(".desktop-folder-label");
+    label.textContent = folder.name;
+    label.addEventListener("click", event => { event.stopPropagation(); beginDesktopFolderRename(button, label); });
+    button.addEventListener("click", event => { if (!event.target.closest(".desktop-folder-label")) openDesktopFolder(folder.name, button); });
     $(".desktop-icons").appendChild(button);
     registerDesktopIconDrag(button);
   });
+}
+function beginDesktopFolderRename(button, label) {
+  if (!button || !label || label.isContentEditable) return;
+  const original = button.dataset.folderName || label.textContent;
+  label.contentEditable = "true";
+  label.spellcheck = false;
+  label.classList.add("is-renaming");
+  label.focus();
+  const range = document.createRange(); range.selectNodeContents(label);
+  const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+  const finish = commit => {
+    if (!label.isContentEditable) return;
+    label.contentEditable = "false";
+    label.classList.remove("is-renaming");
+    const requested = label.textContent.trim().slice(0, 40);
+    if (!commit || !requested) { label.textContent = original; return; }
+    const folder = filesTree.children.find(item => item.name === original);
+    if (!folder) { label.textContent = original; return; }
+    if (filesTree.children.some(item => item !== folder && item.name.toLowerCase() === requested.toLowerCase())) {
+      label.textContent = original; showToast("A folder with that name already exists."); return;
+    }
+    folder.name = requested;
+    desktopFolderShortcuts.forEach(item => { if (item.name === original) item.name = requested; });
+    saveFilesTree(); saveDesktopFolderShortcuts(); renderDesktopFolders(); showToast("Folder renamed.");
+  };
+  label.onkeydown = event => {
+    if (event.key === "Enter") { event.preventDefault(); finish(true); }
+    if (event.key === "Escape") { event.preventDefault(); finish(false); }
+  };
+  label.onblur = () => finish(true);
 }
 function openDesktopFolder(name, sourceElement = null) {
   filesPath = [name];
@@ -1345,20 +1385,22 @@ function removeDesktopFolderShortcut(folder) {
   showToast("Folder removed from Desktop. Its contents remain in Files.");
 }
 function createDesktopFolder() {
-  const name = prompt("Name your new desktop folder:");
-  if (!name || !name.trim()) return;
-  const clean = name.trim().slice(0, 40);
-  if (filesTree.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) {
-    showToast("A folder with that name already exists.");
-    return;
-  }
+  const base = "Unnamed Folder";
+  let clean = base, suffix = 2;
+  while (filesTree.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) clean = `${base} ${suffix++}`;
   filesTree.children.push({ name: clean, children: [] });
   const count = desktopFolderShortcuts.length;
-  desktopFolderShortcuts.push({ name: clean, x: 112 + (count % 3) * 92, y: 20 + Math.floor(count / 3) * 98 });
+  desktopFolderShortcuts.push({ name: clean, x: 12, y: 12 + count * 98 });
   saveFilesTree();
   saveDesktopFolderShortcuts();
   renderDesktopFolders();
-  showToast("Desktop folder created.");
+  const created = $(".desktop-folder-icon[data-folder-name]");
+  const target = [...queryAll(".desktop-folder-icon", $(".desktop-icons"))].find(item => item.dataset.folderName === clean);
+  if (target) {
+    const label = target.querySelector(".desktop-folder-label");
+    beginDesktopFolderRename(target, label);
+  }
+  showToast("Folder created. Click its name to rename it.");
 }
 function showDesktopContextMenu(event) {
   event.preventDefault();
@@ -1376,24 +1418,25 @@ function showDesktopContextMenu(event) {
   addAction("Arrange Icons", () => {
     const icons = getDesktopIcons();
     const bounds = workspace.getBoundingClientRect();
-    const gapX = 12, gapY = 14;
-    const stepX = (icons[0]?.offsetWidth || 78) + gapX;
-    const stepY = (icons[0]?.offsetHeight || 90) + gapY;
-    const columns = Math.max(1, Math.floor((bounds.width - 16) / stepX));
+    const stepY = 96, stepX = 94;
+    const rows = Math.max(1, Math.floor((bounds.height - 24) / stepY));
     icons.forEach((icon, index) => {
-      const width = icon.offsetWidth || 78;
-      const height = icon.offsetHeight || 90;
-      const column = index % columns;
-      const row = Math.floor(index / columns);
-      const x = Math.max(8, bounds.width - 8 - width - column * stepX);
-      const y = Math.min(Math.max(8, bounds.height - height - 8), 12 + row * stepY);
-      icon.style.left = `${x}px`;
-      icon.style.top = `${y}px`;
+      const column = Math.floor(index / rows);
+      const row = index % rows;
+      icon.style.left = `${12 + column * stepX}px`;
+      icon.style.top = `${12 + row * stepY}px`;
       icon.style.right = "auto";
       icon.style.transform = "none";
     });
     saveDesktopIcons();
-    showToast("Desktop icons arranged.");
+    showToast("Desktop icons arranged vertically.");
+  });
+  const iconsHidden = localStorage.getItem("desktop.icons-hidden") === "true";
+  addAction(iconsHidden ? "Show Desktop Icons" : "Hide Desktop Icons", () => {
+    const hidden = !document.querySelector(".desktop-icons").classList.contains("desktop-icons-hidden");
+    document.querySelector(".desktop-icons").classList.toggle("desktop-icons-hidden", hidden);
+    localStorage.setItem("desktop.icons-hidden", String(hidden));
+    showToast(hidden ? "Desktop icons hidden." : "Desktop icons restored.");
   });
   addAction("Refresh Desktop", () => {
     window.dispatchEvent(new Event("resize"));
@@ -1428,12 +1471,28 @@ function showIconContextMenu(event, name, pinned, folder = null) {
   };
   if (folder) {
     addAction("Open folder", () => openDesktopFolder(folder.name));
-    addAction("Rename", () => renameDesktopFolder(folder));
+    addAction("Rename", () => {
+      const node = [...queryAll(".desktop-folder-icon", $(".desktop-icons"))].find(item => item.dataset.folderName === folder.name);
+      if (node) beginDesktopFolderRename(node, node.querySelector(".desktop-folder-label"));
+    });
     addAction("Remove from Desktop", () => removeDesktopFolderShortcut(folder));
   } else {
-    addAction("Open", () => name === "Recycling Bin" ? openRecycleBin({ currentTarget: $("#recycleBin") }) : openApp(name, event.target.closest(".desktop-icon, .dock-app")));
-    if (name !== "Files" && name !== "Recycling Bin" && appNames.includes(name)) {
-      addAction(pinned ? "Unpin from Desktop" : "Pin to Desktop", () => pinned ? unpinApp(name) : pinApp(name));
+    const sourceIcon = event.target.closest(".desktop-icon");
+    if (sourceIcon && (sourceIcon.dataset.open === "Files" || sourceIcon.id === "recycleBin")) {
+      addAction("Open", () => name === "Recycling Bin" ? openRecycleBin({ currentTarget: $("#recycleBin") }) : openApp(name, sourceIcon));
+      addAction("Unpin from Desktop", () => {
+        sourceIcon.remove();
+        const key = "desktop.hidden-default-icons";
+        let hidden = []; try { hidden = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}
+        if (!hidden.includes(name)) hidden.push(name);
+        localStorage.setItem(key, JSON.stringify(hidden));
+        showToast(`${name} removed from Desktop.`);
+      });
+    } else {
+      addAction("Open", () => name === "Recycling Bin" ? openRecycleBin({ currentTarget: $("#recycleBin") }) : openApp(name, event.target.closest(".desktop-icon, .dock-app")));
+      if (name !== "Files" && name !== "Recycling Bin" && appNames.includes(name)) {
+        addAction(pinned ? "Unpin from Desktop" : "Pin to Desktop", () => pinned ? unpinApp(name) : pinApp(name));
+      }
     }
   }
   document.body.appendChild(iconContextMenu);
