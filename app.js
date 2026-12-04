@@ -1505,6 +1505,7 @@ function showDesktopContextMenu(event) {
       icon.style.left = `${Math.max(8, bounds.width - width - 18)}px`;
       icon.style.top = `${y}px`;
       icon.style.right = "auto";
+      icon.style.bottom = "auto";
       icon.style.transform = "none";
       y += Math.max(stepY, icon.getBoundingClientRect().height + 18);
     });
