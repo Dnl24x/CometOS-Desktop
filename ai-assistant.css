@@ -18,14 +18,14 @@
   position: fixed;
   z-index: 120;
   left: 50%;
-  bottom: 112px;
+  bottom: 126px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 58px;
-  height: 58px;
-  padding: 7px;
+  gap: 9px;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
   overflow: hidden;
   border: 1px solid rgba(246,251,255,.52);
   border-radius: 30px;
@@ -45,24 +45,25 @@
 }
 .wippix-ai-panel.is-visible { opacity: 1; pointer-events: auto; }
 .wippix-ai-panel.is-open {
-  width: min(460px, calc(100vw - 28px));
-  height: 66px;
-  padding: 8px 10px;
-  border-radius: 25px;
+  width: min(350px, calc(100vw - 32px));
+  height: 54px;
+  padding: 6px 8px;
+  gap: 8px;
+  border-radius: 21px;
   transform: translate(-50%, 0) scale(1);
 }
 .wippix-ai-orb {
   display: grid;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
   place-items: center;
   border: 1px solid rgba(255,255,255,.42);
-  border-radius: 15px;
+  border-radius: 12px;
   background: linear-gradient(145deg, rgba(255,255,255,.25), rgba(255,255,255,.07));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 5px 14px rgba(0,0,0,.18);
 }
-.wippix-ai-orb svg { width: 22px; height: 22px; }
+.wippix-ai-orb svg { width: 18px; height: 18px; }
 .wippix-ai-form {
   display: flex;
   flex: 1 1 auto;
@@ -78,12 +79,12 @@
 .wippix-ai-form input {
   flex: 1 1 auto;
   min-width: 0;
-  height: 42px;
+  height: 36px;
   border: 0;
   outline: 0;
   color: #f7fbff;
   background: transparent;
-  font: 500 14px "DM Sans", sans-serif;
+  font: 500 13px "DM Sans", sans-serif;
 }
 .wippix-ai-form input::placeholder { color: rgba(226,239,252,.62); }
 .wippix-ai-submit, .wippix-ai-minimise {
@@ -99,9 +100,9 @@
   cursor: pointer;
 }
 .wippix-ai-minimise {
-  flex-basis: 28px;
-  width: 28px;
-  height: 28px;
+  flex-basis: 24px;
+  width: 24px;
+  height: 24px;
   color: rgba(247,251,255,.9);
   background: rgba(255,255,255,.10);
   opacity: 0;
@@ -111,8 +112,10 @@
 .wippix-ai-panel.is-open .wippix-ai-minimise { opacity: 1; pointer-events: auto; }
 @media (max-width: 620px) {
   .wippix-ai-trigger { width: 36px; min-width: 36px; min-height: 36px; }
-  .wippix-ai-panel { bottom: 82px; }
-  .wippix-ai-panel.is-open { width: min(430px, calc(100vw - 20px)); }
+  .wippix-ai-panel { bottom: 88px; }
+  .wippix-ai-panel.is-open { width: min(330px, calc(100vw - 20px)); height: 50px; }
+  .wippix-ai-orb { flex-basis: 32px; width: 32px; height: 32px; }
+  .wippix-ai-form input { height: 34px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wippix-ai-panel, .wippix-ai-form, .wippix-ai-minimise { transition: none !important; }
