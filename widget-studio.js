@@ -40,11 +40,24 @@
   }
   canvas.querySelectorAll(".placed-widget:not(.studio-widget)").forEach(card=>{if(card._focusInterval)clearInterval(card._focusInterval);card.remove();});
   try { localStorage.removeItem("desktop.widgets.v1"); } catch {}
+  state.layouts = state.layouts && typeof state.layouts==="object" ? state.layouts : {};
+  function snapshotLayout(){return state.widgets.map(item=>({id:item.id,type:item.type,x:item.x,y:item.y,width:item.width||null,height:item.height||null,size:item.size||"medium",data:item.data||defaultData(item.type)}));}
+  function saveLayout(){
+    const name=(window.prompt("Name this widget layout:","My layout")||"").trim().slice(0,32);
+    if(!name)return;
+    state.layouts[name]=snapshotLayout();persist();renderTray();toast("Layout saved: "+name);
+  }
+  function loadLayout(name){
+    const layout=state.layouts?.[name];if(!Array.isArray(layout))return;
+    canvas.querySelectorAll(".studio-widget").forEach(card=>card.remove());
+    state.widgets=JSON.parse(JSON.stringify(layout));persist();
+    state.widgets.forEach(item=>add(item.type,item.data,item));toast("Layout loaded: "+name);
+  }
   function renderTray() {
     tray.innerHTML = "";
     tray.classList.add("widget-studio-tray");
     const toolbar = document.createElement("div"); toolbar.className="widget-studio-toolbar";
-    toolbar.innerHTML='<span>YOUR WIDGETS</span><button type="button" id="widgetStudioManage">Manage</button>';
+    toolbar.innerHTML='<span>YOUR WIDGETS</span><div class="widget-studio-toolbar-actions"><button type="button" id="widgetStudioSaveLayout">Save layout</button><button type="button" id="widgetStudioManage">Manage</button></div>';
     tray.append(toolbar);
     state.tray.forEach(type=>{
       const meta=catalog(type); if(!meta)return;
@@ -61,6 +74,11 @@
     const footer=document.createElement("div"); footer.className="widget-studio-footer"; footer.textContent=state.tray.length+" widgets in your tray";
     tray.append(footer);
     $("#widgetStudioManage")?.addEventListener("click",openManager);
+    $("#widgetStudioSaveLayout")?.addEventListener("click",saveLayout);
+    const layoutSelect=document.createElement("select");layoutSelect.id="widgetStudioLayoutSelect";layoutSelect.setAttribute("aria-label","Load saved widget layout");
+    layoutSelect.innerHTML='<option value="">Layouts</option>'+Object.keys(state.layouts||{}).map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join("");
+    layoutSelect.addEventListener("change",()=>{if(layoutSelect.value)loadLayout(layoutSelect.value);layoutSelect.value="";});
+    toolbar.querySelector(".widget-studio-toolbar-actions")?.prepend(layoutSelect);
     const hint=$("#trayHint"); if(hint) hint.textContent="Choose Manage to customise";
   }
   function openManager() {
@@ -128,7 +146,7 @@
     const bounds=workspace.getBoundingClientRect(),count=canvas.children.length;
     const item=saved||{id:uid(),type,x:Math.max(12,bounds.width/2-100+(count%4)*18),y:Math.max(12,bounds.height/2-65+(count%4)*18),size:"medium",data};
     const card=document.createElement("article");card.className="placed-widget glass-panel studio-widget";card.dataset.studioId=item.id;card.dataset.studioType=type;card.dataset.size=item.size||"medium";
-    card.style.left=(Number(item.x)||12)+"px";card.style.top=(Number(item.y)||12)+"px";
+    card.style.left=(Number.isFinite(Number(item.x))?Number(item.x):12)+"px";card.style.top=(Number.isFinite(Number(item.y))?Number(item.y):12)+"px";if(Number(item.width)>0)card.style.width=Math.max(165,Number(item.width))+"px";if(Number(item.height)>0)card.style.height=Math.max(110,Number(item.height))+"px";
     const head=document.createElement("header");head.className="studio-widget-head";head.innerHTML='<span class="studio-widget-symbol">'+meta[3]+'</span><strong>'+meta[1]+'</strong><div class="studio-widget-actions"><button type="button" data-size title="Change size" aria-label="Change size">↗</button><button type="button" data-edit title="Edit widget" aria-label="Edit widget">⋯</button><button type="button" data-remove title="Remove widget" aria-label="Remove widget">×</button></div>';
     const body=document.createElement("div");body.className="studio-widget-body";
     card._studioData=item.data||defaultData(type);createContent(type,card._studioData,body,card);
@@ -140,12 +158,12 @@
     let drag=null;
     head.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button"))return;const r=card.getBoundingClientRect(),b=workspace.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left-b.left,top:r.top-b.top,moved:false};head.setPointerCapture(e.pointerId);});
     head.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<3)return;drag.moved=true;const b=workspace.getBoundingClientRect();card.style.left=Math.max(6,Math.min(b.width-card.offsetWidth-6,drag.left+dx))+"px";card.style.top=Math.max(6,Math.min(b.height-card.offsetHeight-6,drag.top+dy))+"px";});
-    const finish=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.moved){item.x=parseFloat(card.style.left);item.y=parseFloat(card.style.top);persist();}drag=null;};
+    const finish=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.moved){item.x=parseFloat(card.style.left);item.y=parseFloat(card.style.top);if(localStorage.getItem("desktop.widget-snap")!=="off"){const grid=16;item.x=Math.round(item.x/grid)*grid;item.y=Math.round(item.y/grid)*grid;card.style.left=item.x+"px";card.style.top=item.y+"px";}persist();}drag=null;};
     head.addEventListener("pointerup",finish);head.addEventListener("pointercancel",finish);
     let sizing=null;
     resize.addEventListener("pointerdown",e=>{if(e.button!==0)return;const r=card.getBoundingClientRect();sizing={id:e.pointerId,x:e.clientX,y:e.clientY,w:r.width,h:r.height};resize.setPointerCapture(e.pointerId);e.preventDefault();});
     resize.addEventListener("pointermove",e=>{if(!sizing||sizing.id!==e.pointerId)return;const b=workspace.getBoundingClientRect();card.style.width=Math.max(165,Math.min(b.width-12-parseFloat(card.style.left),sizing.w+e.clientX-sizing.x))+"px";card.style.height=Math.max(110,Math.min(b.height-12-parseFloat(card.style.top),sizing.h+e.clientY-sizing.y))+"px";});
-    const finishSize=e=>{if(!sizing||sizing.id!==e.pointerId)return;item.width=card.offsetWidth;item.height=card.offsetHeight;persist();sizing=null;};
+    const finishSize=e=>{if(!sizing||sizing.id!==e.pointerId)return;item.width=card.offsetWidth;item.height=card.offsetHeight;item.x=parseFloat(card.style.left)||0;item.y=parseFloat(card.style.top)||0;if(localStorage.getItem("desktop.widget-snap")!=="off"){const grid=16;item.width=Math.max(165,Math.round(item.width/grid)*grid);item.height=Math.max(110,Math.round(item.height/grid)*grid);card.style.width=item.width+"px";card.style.height=item.height+"px";}persist();sizing=null;};
     resize.addEventListener("pointerup",finishSize);resize.addEventListener("pointercancel",finishSize);
     if(!state.widgets.some(x=>x.id===item.id))state.widgets.push(item);
     persist();window.dispatchEvent(new CustomEvent("wippix:widget-added"));return card;
