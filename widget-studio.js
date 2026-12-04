@@ -131,7 +131,8 @@
     const head=document.createElement("header");head.className="studio-widget-head";head.innerHTML='<span class="studio-widget-symbol">'+meta[3]+'</span><strong>'+meta[1]+'</strong><div class="studio-widget-actions"><button type="button" data-size title="Change size" aria-label="Change size">↗</button><button type="button" data-edit title="Edit widget" aria-label="Edit widget">⋯</button><button type="button" data-remove title="Remove widget" aria-label="Remove widget">×</button></div>';
     const body=document.createElement("div");body.className="studio-widget-body";
     card._studioData=item.data||defaultData(type);createContent(type,card._studioData,body,card);
-    card.append(head,body);canvas.append(card);
+    const resize=document.createElement("button");resize.type="button";resize.className="studio-widget-resize";resize.title="Drag to resize";resize.setAttribute("aria-label","Resize widget");resize.textContent="⌟";
+    card.append(head,body,resize);canvas.append(card);
     head.querySelector("[data-remove]").addEventListener("click",()=>{card.remove();state.widgets=state.widgets.filter(x=>x.id!==item.id);persist();});
     head.querySelector("[data-size]").addEventListener("click",()=>{const sizes=["small","medium","wide"];card.dataset.size=sizes[(sizes.indexOf(card.dataset.size)+1)%sizes.length];const r=card.getBoundingClientRect(),b=workspace.getBoundingClientRect();item.size=card.dataset.size;item.x=Math.min(r.left-b.left,b.width-card.offsetWidth-8);persist();});
     head.querySelector("[data-edit]").addEventListener("click",()=>editWidget(card));
@@ -140,8 +141,13 @@
     head.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<3)return;drag.moved=true;const b=workspace.getBoundingClientRect();card.style.left=Math.max(6,Math.min(b.width-card.offsetWidth-6,drag.left+dx))+"px";card.style.top=Math.max(6,Math.min(b.height-card.offsetHeight-6,drag.top+dy))+"px";});
     const finish=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.moved){item.x=parseFloat(card.style.left);item.y=parseFloat(card.style.top);persist();}drag=null;};
     head.addEventListener("pointerup",finish);head.addEventListener("pointercancel",finish);
+    let sizing=null;
+    resize.addEventListener("pointerdown",e=>{if(e.button!==0)return;const r=card.getBoundingClientRect();sizing={id:e.pointerId,x:e.clientX,y:e.clientY,w:r.width,h:r.height};resize.setPointerCapture(e.pointerId);e.preventDefault();});
+    resize.addEventListener("pointermove",e=>{if(!sizing||sizing.id!==e.pointerId)return;const b=workspace.getBoundingClientRect();card.style.width=Math.max(165,Math.min(b.width-12-parseFloat(card.style.left),sizing.w+e.clientX-sizing.x))+"px";card.style.height=Math.max(110,Math.min(b.height-12-parseFloat(card.style.top),sizing.h+e.clientY-sizing.y))+"px";});
+    const finishSize=e=>{if(!sizing||sizing.id!==e.pointerId)return;item.width=card.offsetWidth;item.height=card.offsetHeight;persist();sizing=null;};
+    resize.addEventListener("pointerup",finishSize);resize.addEventListener("pointercancel",finishSize);
     if(!state.widgets.some(x=>x.id===item.id))state.widgets.push(item);
-    persist();return card;
+    persist();window.dispatchEvent(new CustomEvent("wippix:widget-added"));return card;
   }
   function editWidget(card){
     const type=card.dataset.studioType,data=card._studioData;
@@ -154,7 +160,7 @@
     fields.forEach(([key,label])=>{const wrap=document.createElement("label");wrap.textContent=label;const input=key==="text"?document.createElement("textarea"):document.createElement("input");input.value=data[key]??(key==="format"?"24":key==="minutes"?"25":"");input.name=key;if(key==="minutes")input.type="number";wrap.append(input);form.append(wrap);});
     const save=document.createElement("button");save.type="submit";save.textContent="Save changes";form.append(save);
     panel.querySelector("button").addEventListener("click",()=>panel.remove());
-    form.addEventListener("submit",e=>{e.preventDefault();new FormData(form).forEach((v,k)=>{data[k]=k==="minutes"?Math.max(1,Math.min(180,Number(v)||25)):String(v).slice(0,2000);});const item=state.widgets.find(x=>x.id===card.dataset.studioId);if(item)item.data=data;persist();panel.remove();const replacement=add(type,data,{...item,x:parseFloat(card.style.left)||10,y:parseFloat(card.style.top)||10,size:card.dataset.size});card.remove();toast("Widget updated.");});
+    form.addEventListener("submit",e=>{e.preventDefault();new FormData(form).forEach((v,k)=>{data[k]=k==="minutes"?Math.max(1,Math.min(180,Number(v)||25)):String(v).slice(0,2000);});const item=state.widgets.find(x=>x.id===card.dataset.studioId);if(item)item.data=data;persist();panel.remove();const replacement=add(type,data,{...item,x:parseFloat(card.style.left)||10,y:parseFloat(card.style.top)||10,size:card.dataset.size,width:card.offsetWidth,height:card.offsetHeight});card.remove();toast("Widget updated.");});
     document.body.append(panel);
   }
   state.widgets.forEach(item=>{if(item&&catalog(item.type))add(item.type,item.data,item);});
