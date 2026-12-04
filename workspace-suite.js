@@ -56,21 +56,26 @@
     panel.innerHTML = '<header><div><span class="eyebrow">WIPPIX DESKTOP</span><h2>Notifications</h2></div><button type="button" data-notification-clear>Clear all</button></header><div class="notification-centre-list"><p class="notification-centre-empty">You’re all caught up.</p></div>';
     document.body.appendChild(panel);
     const list = $(".notification-centre-list", panel);
-    const history = [];
-    function add(message, title = "Wippix") {
-      const item = { message: String(message), title, time: new Date() };
-      history.unshift(item);
-      history.splice(30);
-      const empty = $(".notification-centre-empty", list);
-      empty?.remove();
-      const card = document.createElement("article");
-      card.className = "notification-centre-item";
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem("desktop.notifications.v1") || "[]"); } catch {}
+    function renderCard(item, isNew = false) {
+      const empty = $(".notification-centre-empty", list); empty?.remove();
+      const card = document.createElement("article"); card.className = "notification-centre-item";
       const icon = document.createElement("span"); icon.textContent = "✦";
       const body = document.createElement("div");
-      const strong = document.createElement("strong"); strong.textContent = title;
-      const text = document.createElement("p"); text.textContent = item.message;
-      const time = document.createElement("small"); time.textContent = "Just now";
+      const strong = document.createElement("strong"); strong.textContent = item.title || "Wippix";
+      const text = document.createElement("p"); text.textContent = item.message || "";
+      const time = document.createElement("small"); time.textContent = isNew ? "Just now" : new Date(item.time).toLocaleString();
       body.append(strong, text, time); card.append(icon, body); list.prepend(card);
+    }
+    history.slice(0, 30).reverse().forEach(item => renderCard(item));
+    if (history.length) button.classList.add("has-notifications");
+    function add(message, title = "Wippix") {
+      const item = { message: String(message), title, time: new Date() };
+      history.unshift({ message: item.message, title, time: item.time.toISOString() });
+      history.splice(30);
+      try { localStorage.setItem("desktop.notifications.v1", JSON.stringify(history)); } catch {}
+      renderCard(item, true);
       button.classList.add("has-notifications");
     }
     button.addEventListener("click", event => {
@@ -82,7 +87,9 @@
     panel.addEventListener("click", event => {
       if (event.target.closest("[data-notification-clear]")) {
         list.innerHTML = '<p class="notification-centre-empty">You’re all caught up.</p>';
-        history.length = 0;
+        history = [];
+        localStorage.removeItem("desktop.notifications.v1");
+        button.classList.remove("has-notifications");
       }
     });
     document.addEventListener("pointerdown", event => {
