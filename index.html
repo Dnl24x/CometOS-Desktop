@@ -34,10 +34,10 @@
   <link rel="stylesheet" href="refinement-wave.css?v=20261204-0.4.4">
   <link rel="stylesheet" href="experience-overhaul.css?v=20261204-0.4.5">
   <link rel="stylesheet" href="experience-completion.css?v=20261204-0.5.0">
-  <link rel="stylesheet" href="experience-051.css?v=20261204-0.5.1-optical-clock2">
+  <link rel="stylesheet" href="experience-051.css?v=20261204-0.5.2-lockscreen-rebuild">
   <script src="evolution-wave.js?v=20261204-0.4.4" defer></script>
   <script src="experience-overhaul.js?v=20261204-0.5.1" defer></script>
-  <script src="experience-051.js?v=20261204-0.5.1-fix2" defer></script>
+  <script src="experience-051.js?v=20261204-0.5.2-lockscreen-rebuild" defer></script>
 </head>
 <body>
   <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
@@ -245,7 +245,7 @@
   <button class="sidebar-reopen-button" id="showWidgetsButton" type="button" aria-label="Show widgets" title="Show widgets">› <span>Widgets</span></button>
   <button class="mobile-widgets-trigger" id="mobileWidgetsButton" type="button" aria-label="Open widgets" aria-expanded="false">Widgets</button>
 
-  <section class="lock-screen" id="lockScreen" aria-label="Desktop lock screen" aria-hidden="true">
+  <section class="lock-screen" id="lockScreen" aria-label="Wippix lock screen" aria-hidden="true">
     <svg class="lock-glass-definitions" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
       <defs>
         <filter id="wippixLiquidGlassClock" x="-18%" y="-20%" width="136%" height="145%" color-interpolation-filters="sRGB">
@@ -260,57 +260,93 @@
           <feGaussianBlur in="lowerEdge" stdDeviation="1.6" result="lowerEdgeBlur"/>
           <feFlood flood-color="#061426" flood-opacity=".32" result="edgeShade"/>
           <feComposite in="edgeShade" in2="lowerEdgeBlur" operator="in" result="depthEdge"/>
-          <feMerge>
-            <feMergeNode in="depthEdge"/>
-            <feMergeNode in="refractedGlass"/>
-            <feMergeNode in="highlightInside"/>
-          </feMerge>
+          <feMerge><feMergeNode in="depthEdge"/><feMergeNode in="refractedGlass"/><feMergeNode in="highlightInside"/></feMerge>
         </filter>
       </defs>
     </svg>
+
     <div class="lock-screen-wallpaper" aria-hidden="true"></div>
+    <div class="lock-scene-shade" aria-hidden="true"></div>
+
     <header class="lock-screen-top" aria-label="Lock-screen status">
-      <span id="lockTopDate"></span>
+      <div class="lock-date-island">
+        <span class="lock-live-dot" aria-hidden="true"></span>
+        <span id="lockTopDate"></span>
+      </div>
       <div class="lock-status-bar liquid-surface" id="lockStatusBar" aria-label="Connectivity controls">
-        <button class="lock-status-toggle" id="lockWifiToggle" type="button" aria-label="Toggle Wi-Fi" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a8.5 8.5 0 0 1 11 0M10 16.5a3.2 3.2 0 0 1 4 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></button>
-        <button class="lock-status-toggle" id="lockBluetoothToggle" type="button" aria-label="Toggle Bluetooth" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg></button>
+        <button class="lock-status-toggle" id="lockWifiToggle" type="button" aria-label="Toggle Wi-Fi" aria-pressed="true" title="Wi-Fi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a8.5 8.5 0 0 1 11 0M10 16.5a3.2 3.2 0 0 1 4 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <span class="lock-status-divider" aria-hidden="true"></span>
+        <button class="lock-status-toggle" id="lockBluetoothToggle" type="button" aria-label="Toggle Bluetooth" aria-pressed="true" title="Bluetooth">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>
+        </button>
       </div>
     </header>
+
     <aside class="lock-quick-bar" id="lockQuickBar" aria-label="Active quick actions" hidden>
-      <button class="liquid-surface" type="button" data-lock-quick="record" hidden aria-label="Recording active">◉</button>
-      <button class="liquid-surface" type="button" data-lock-quick="message" hidden aria-label="Quick message active">✉</button>
+      <button class="liquid-surface" type="button" data-lock-quick="record" hidden aria-label="Recording active" title="Recording active">◉</button>
+      <button class="liquid-surface" type="button" data-lock-quick="message" hidden aria-label="Quick message active" title="Quick message active">✉</button>
     </aside>
+
     <main class="lock-main">
-      <div class="lock-clock-block">
-        <div class="lock-date" id="lockDate"></div>
-        <div class="lock-time" id="lockTime">10:16</div>
-        <div class="lock-greeting" id="lockGreeting">Welcome back</div>
-      </div>
-      <div class="lock-widgets" id="lockWidgets">
-        <article class="lock-widget glass-panel liquid-surface lock-weather"><span class="lock-widget-icon">☀</span><div><strong>18°</strong><small>Clear skies</small></div></article>
-        <article class="lock-widget glass-panel liquid-surface"><span class="lock-widget-icon">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
-        <article class="lock-widget glass-panel liquid-surface"><span class="lock-widget-icon">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
-      </div>
-      <div class="lock-account-area">
-        <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Unlock as selected account">
-          <span class="lock-avatar" id="lockAvatar">D</span><span><strong id="lockAccountName">Daniel</strong><small>Local account</small></span><span class="lock-account-chevron">⌄</span>
-        </button>
-        <div class="lock-account-menu" id="lockAccountMenu" hidden></div>
-      </div>
-      <section class="lock-notifications" id="lockNotifications">
-        <div class="lock-notifications-heading">NOTIFICATIONS <span><button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button> <button id="clearLockNotifications" type="button">Clear</button></span></div>
-        <article class="lock-notification liquid-surface"><span class="notification-app-icon">✦</span><div><strong>Wippix</strong><p>Your desktop is ready when you are.</p><small>Now</small></div></article>
-        <article class="lock-notification liquid-surface"><span class="notification-app-icon">▣</span><div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div></article>
+      <section class="lock-hero" aria-label="Time and greeting">
+        <div class="lock-clock-block">
+          <div class="lock-date" id="lockDate"></div>
+          <div class="lock-time" id="lockTime">10:16</div>
+          <div class="lock-greeting" id="lockGreeting">Welcome back</div>
+        </div>
       </section>
+
+      <div class="lock-widgets" id="lockWidgets" aria-label="Lock-screen widgets">
+        <article class="lock-widget liquid-surface lock-weather"><span class="lock-widget-icon" aria-hidden="true">☀</span><div><strong>18°</strong><small>Clear skies</small></div></article>
+        <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
+        <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
+      </div>
     </main>
-    <footer class="lock-screen-footer">
-      <button class="liquid-surface" id="lockQuickSettings" type="button" aria-label="Customise lock screen" title="Customise lock screen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1-.1-1.8l-1.8-.3v-2.8l1.8-.3a8 8 0 0 1 .8-1.7L7.6 6.2 10 4.8l1.1 1.4a8 8 0 0 1 1.8-.1l.3-1.8H16l.3 1.8a8 8 0 0 1 1.7.8l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 .1 1.8l1.8.3v2.8l-1.8.3Z"/></svg></button>
-      
-      <button class="liquid-surface" id="lockPowerButton" type="button" aria-label="Power options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a8 8 0 1 0 11.6 0"/></svg></button>
+
+    <section class="lock-notifications" id="lockNotifications" aria-label="Notifications">
+      <div class="lock-notifications-heading">
+        <span>NOTIFICATIONS</span>
+        <span class="lock-notification-actions">
+          <button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button>
+          <button id="clearLockNotifications" type="button">Clear</button>
+        </span>
+      </div>
+      <article class="lock-notification liquid-surface">
+        <span class="notification-app-icon" aria-hidden="true">✦</span>
+        <div><strong>Wippix</strong><p>Your desktop is ready when you are.</p><small>Now</small></div>
+      </article>
+      <article class="lock-notification liquid-surface">
+        <span class="notification-app-icon" aria-hidden="true">▣</span>
+        <div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div>
+      </article>
+    </section>
+
+    <div class="lock-account-area">
+      <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Unlock as selected account">
+        <span class="lock-avatar" id="lockAvatar">D</span>
+        <span class="lock-account-copy"><strong id="lockAccountName">Daniel</strong><small>Local account</small></span>
+      </button>
+      <button class="lock-account-switch liquid-surface" id="lockAccountMenuToggle" type="button" aria-label="Switch account" aria-expanded="false" aria-controls="lockAccountMenu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <div class="lock-account-menu liquid-surface" id="lockAccountMenu" hidden></div>
+    </div>
+
+    <footer class="lock-screen-footer" aria-label="Lock-screen actions">
+      <button class="liquid-surface" id="lockQuickSettings" type="button" aria-label="Customise lock screen" title="Customise lock screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1-.1-1.8l-1.8-.3v-2.8l1.8-.3a8 8 0 0 1 .8-1.7L7.6 6.2 10 4.8l1.1 1.4a8 8 0 0 1 1.8-.1l.3-1.8H16l.3 1.8a8 8 0 0 1 1.7.8l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 .1 1.8l1.8.3v2.8l-1.8.3Z"/></svg>
+      </button>
+      <div class="lock-unlock-hint" aria-hidden="true">Click your account or swipe up to unlock</div>
+      <button class="liquid-surface" id="lockPowerButton" type="button" aria-label="Power options" aria-expanded="false" title="Power options">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a8 8 0 1 0 11.6 0"/></svg>
+      </button>
     </footer>
-    <section class="lock-customize-panel liquid-surface" id="lockCustomizePanel" aria-label="Personalise lock screen" hidden>
+
+    <section class="lock-customize-panel liquid-surface" id="lockCustomizePanel" aria-label="Personalise lock screen" role="dialog" aria-modal="true" aria-labelledby="lockCustomizeTitle" hidden>
       <div class="lock-customize-heading">
-        <div><span class="eyebrow">PERSONALISATION STUDIO</span><h2>Lock Screen Studio</h2></div>
+        <div><span class="eyebrow">PERSONALISATION STUDIO</span><h2 id="lockCustomizeTitle">Lock Screen Studio</h2></div>
         <button type="button" id="closeLockCustomize" aria-label="Close customisation">×</button>
       </div>
       <div class="lock-customize-section">
@@ -326,10 +362,10 @@
       <div class="lock-customize-section lock-clock-customize">
         <strong>Clock & motion</strong>
         <label><span><strong>Time format</strong><small>Choose 12-hour or 24-hour time</small></span><select id="lockScreenClockFormat"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
-        <label><span><strong>Clock size</strong><small>Adjust the main lock-screen clock</small></span><input id="lockScreenClockSize" type="range" min="80" max="140" step="5" value="100"></label>
-        <label><span><strong>Clock appearance</strong><small>Choose the lock-screen time style</small></span><select id="lockScreenClockStyle"><option value="soft">Soft glass</option><option value="classic">Classic</option><option value="outline">Outline</option></select></label>
+        <label><span><strong>Clock size</strong><small>Adjust the main lock-screen clock</small></span><input id="lockScreenClockSize" type="range" min="65" max="180" step="5" value="100"></label>
+        <label><span><strong>Clock appearance</strong><small>Choose the lock-screen time style</small></span><select id="lockScreenClockStyle"><option value="soft">Soft glass</option><option value="classic">Classic</option><option value="outline">Outline</option><option value="glass">Liquid Glass</option><option value="minimal">Minimal</option></select></label>
         <label><span><strong>Wallpaper dimming</strong><small>Adjust contrast behind the clock and cards</small></span><input id="lockScreenWallpaperDim" type="range" min="0" max="65" step="5" value="18"></label>
-        <label><span><strong>Glass intensity</strong><small>Adjust the strength of lock-screen glass</small></span><input id="lockScreenGlassStrength" type="range" min="35" max="100" step="5" value="82"></label>
+        <label><span><strong>Glass intensity</strong><small>Adjust the shared Liquid Glass material</small></span><input id="lockScreenGlassStrength" type="range" min="35" max="100" step="5" value="82"></label>
         <label><span><strong>Lock-screen animations</strong><small>Animate the clock, glass and cards</small></span><input id="lockScreenAnimationsToggle" type="checkbox" checked></label>
         <label><span><strong>Quick actions</strong><small>Show recording and quick message controls</small></span><input id="lockScreenQuickActionsToggle" type="checkbox" checked></label>
       </div>
@@ -344,14 +380,16 @@
       <label class="lock-customize-greeting"><strong>Greeting</strong><input id="lockScreenGreetingInput" type="text" maxlength="32" placeholder="Welcome back"></label>
       <button type="button" class="lock-customize-done" id="lockCustomizeDone">Done</button>
     </section>
-    <div class="lock-pin-panel" id="lockPinPanel" hidden>
+
+    <section class="lock-pin-panel liquid-surface" id="lockPinPanel" role="dialog" aria-modal="true" aria-labelledby="lockPinName" hidden>
       <button class="lock-pin-back" id="lockPinBack" type="button">← Back</button>
       <span class="lock-avatar lock-pin-avatar" id="lockPinAvatar">D</span>
-      <h2 id="lockPinName">Daniel</h2><p id="lockCredentialPrompt">Enter your PIN to unlock</p>
+      <h2 id="lockPinName">Daniel</h2>
+      <p id="lockCredentialPrompt">Enter your PIN to unlock</p>
       <input id="lockPinEntry" type="password" inputmode="numeric" maxlength="32" autocomplete="current-password" placeholder="••••" aria-label="Enter PIN">
       <button id="lockPinSubmit" type="button">Unlock</button>
       <small id="lockPinError" role="status"></small>
-    </div>
+    </section>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
