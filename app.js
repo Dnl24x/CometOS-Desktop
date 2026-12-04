@@ -2250,7 +2250,6 @@ const lockPrefsKey = "desktop.lock-screen.v1";
 const lockAccountsKey = "desktop.lock-accounts.v1";
 let lockQuickRecording = false;
 let lockQuickMessageActive = false;
-let lockStartY = null;
 let lockUnlockTimer = null;
 
 function readLockPrefs() {
@@ -2330,7 +2329,7 @@ function refreshLockPinStatus() {
   try { credential = JSON.parse(localStorage.getItem(lockPinKey) || "null"); } catch {}
   const hasPin = Boolean(credential && credential.value);
   const label = credential?.type === "password" ? "password" : "PIN";
-  $("#lockPinStatus").textContent = hasPin ? `A ${label} is enabled for this browser` : "No PIN or password is set · swipe or click to unlock";
+  $("#lockPinStatus").textContent = hasPin ? `A ${label} is enabled for this browser` : "No PIN or password is set · select your account to continue";
   $("#lockPinEntry").placeholder = hasPin ? `Enter ${label}` : "No code required";
   $("#lockCredentialPrompt").textContent = `Enter your ${label} to unlock`;
   lockPinEntry.inputMode = credential?.type === "password" ? "text" : "numeric";
@@ -2394,17 +2393,6 @@ function submitLockPin() {
 }
 $("#lockPinSubmit").addEventListener("click", submitLockPin);
 lockPinEntry.addEventListener("keydown", event => { if (event.key === "Enter") submitLockPin(); });
-lockScreen.addEventListener("pointerdown", event => { lockStartY = event.clientY; });
-lockScreen.addEventListener("pointerup", event => {
-  if (lockStartY !== null && lockStartY - event.clientY > 55 && !event.target.closest("button,input")) requestUnlock();
-  lockStartY = null;
-});
-lockScreen.addEventListener("keydown", event => {
-  if (event.key === "Escape") return;
-  if (event.key.length === 1 || event.key === "Enter") {
-    if (lockPinPanel.hidden) requestUnlock();
-  }
-});
 function syncLockCustomizePanel() {
   const prefs = readLockPrefs();
   $("#lockScreenWidgetsToggle").checked = prefs.widgets === true;
@@ -2453,13 +2441,27 @@ function saveLockCustomizePanel() {
   $("#lockDepthToggle").checked = prefs.depth;
   $("#lockGreetingInput").value = prefs.greeting;
 }
-function closeLockCustomizePanel() {
-  $("#lockCustomizePanel").hidden = true;
+let lockCustomizeCloseTimer = null;
+function openLockCustomizePanel() {
+  const panel = $("#lockCustomizePanel");
+  window.clearTimeout(lockCustomizeCloseTimer);
+  syncLockCustomizePanel();
+  panel.hidden = false;
+  requestAnimationFrame(() => panel.classList.add("is-open"));
 }
+function closeLockCustomizePanel() {
+  const panel = $("#lockCustomizePanel");
+  if (!panel || panel.hidden) return;
+  panel.classList.remove("is-open");
+  window.clearTimeout(lockCustomizeCloseTimer);
+  lockCustomizeCloseTimer = window.setTimeout(() => { panel.hidden = true; }, 240);
+}
+window.closeWippixLockCustomizePanel = closeLockCustomizePanel;
 $("#lockQuickSettings").addEventListener("click", event => {
   event.preventDefault(); event.stopPropagation();
-  syncLockCustomizePanel();
-  $("#lockCustomizePanel").hidden = !$("#lockCustomizePanel").hidden;
+  const panel = $("#lockCustomizePanel");
+  if (panel.hidden) openLockCustomizePanel();
+  else closeLockCustomizePanel();
 });
 $("#closeLockCustomize").addEventListener("click", closeLockCustomizePanel);
 $("#lockCustomizeDone").addEventListener("click", () => {
@@ -2586,23 +2588,74 @@ $("#lockAccountList").addEventListener("click", event => {
   showToast("Account removed.");
 });
 renderLockAccounts();
+function updateLockNotificationSummary() {
+  const feed = $("#lockNotificationFeed");
+  const count = feed.querySelectorAll(".lock-notification").length;
+  const summary = $("#lockNotificationSummary");
+  const countBadge = $("#lockNotificationCount");
+  const empty = $("#lockNotificationsEmpty");
+  const expand = $("#expandLockNotifications");
+  if (summary) summary.textContent = count === 0 ? "No new alerts" : count + (count === 1 ? " notification" : " notifications");
+  if (countBadge) { countBadge.textContent = String(count); countBadge.hidden = count === 0; }
+  if (empty) empty.hidden = count !== 0;
+  if (expand) {
+    expand.hidden = count <= 2;
+    if (count <= 2) setLockNotificationsExpanded(false);
+  }
+}
 function setLockNotificationsExpanded(expanded) {
-  lockScreen.classList.toggle("notifications-expanded", expanded);
+  const hub = $("#lockNotifications");
+  hub.classList.toggle("notifications-expanded", expanded);
   $("#expandLockNotifications").setAttribute("aria-expanded", String(expanded));
   $("#expandLockNotifications").textContent = expanded ? "Show less" : "Show all";
 }
 $("#expandLockNotifications").addEventListener("click", () => {
-  setLockNotificationsExpanded(!lockScreen.classList.contains("notifications-expanded"));
+  setLockNotificationsExpanded(!$("#lockNotifications").classList.contains("notifications-expanded"));
 });
 $("#lockNotifications").addEventListener("click", event => {
-  if (event.target.closest(".lock-notification")) {
-    setLockNotificationsExpanded(!lockScreen.classList.contains("notifications-expanded"));
+  const dismiss = event.target.closest("[data-dismiss-notification]");
+  if (dismiss) {
+    event.preventDefault();
+    event.stopPropagation();
+    dismiss.closest(".lock-notification")?.remove();
+    updateLockNotificationSummary();
   }
 });
 $("#clearLockNotifications").addEventListener("click", () => {
-  queryAll(".lock-notification", lockScreen).forEach(item => item.remove());
-  $("#lockNotifications").insertAdjacentHTML("beforeend", '<p class="lock-empty-notifications">You’re all caught up.</p>');
+  queryAll(".lock-notification", $("#lockNotificationFeed")).forEach(item => item.remove());
+  setLockNotificationsExpanded(false);
+  updateLockNotificationSummary();
 });
+function addLockNotification(appName, message, glyph = "✦") {
+  const feed = $("#lockNotificationFeed");
+  const card = document.createElement("article");
+  card.className = "lock-notification";
+  card.dataset.notificationId = "notification-" + Date.now();
+  const icon = document.createElement("span");
+  icon.className = "notification-app-icon notification-app-wippix";
+  icon.textContent = glyph;
+  const content = document.createElement("div");
+  content.className = "lock-notification-content";
+  const meta = document.createElement("div");
+  meta.className = "lock-notification-meta";
+  const name = document.createElement("strong");
+  name.textContent = appName;
+  const time = document.createElement("time");
+  time.textContent = "Just now";
+  const body = document.createElement("p");
+  body.textContent = message;
+  const dismiss = document.createElement("button");
+  dismiss.className = "lock-notification-dismiss";
+  dismiss.type = "button";
+  dismiss.dataset.dismissNotification = "";
+  dismiss.setAttribute("aria-label", "Dismiss " + appName + " notification");
+  dismiss.textContent = "×";
+  meta.append(name,time);
+  content.append(meta,body);
+  card.append(icon,content,dismiss);
+  feed.append(card);
+  updateLockNotificationSummary();
+}
 queryAll("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
   if (button.dataset.lockQuick === "record") {
     lockQuickRecording = !lockQuickRecording;
@@ -2614,11 +2667,7 @@ queryAll("[data-lock-quick]", lockScreen).forEach(button => button.addEventListe
       lockQuickMessageActive = true;
       button.hidden = false;
       $("#lockQuickBar").hidden = false;
-      const card = document.createElement("article");
-      card.className = "lock-notification liquid-surface";
-      card.innerHTML = '<span class="notification-app-icon">✉</span><div><strong>Quick message</strong><p></p><small>Just now</small></div>';
-      card.querySelector("p").textContent = message.trim();
-      $("#lockNotifications").appendChild(card);
+      addLockNotification("Quick message", message.trim(), "✉");
       setLockNotificationsExpanded(false);
       button.setAttribute("aria-label", "Quick message sent");
       setTimeout(() => { lockQuickMessageActive = false; button.hidden = true; $("#lockQuickBar").hidden = !lockQuickRecording; }, 3500);
@@ -2740,12 +2789,6 @@ startupLockToggle.addEventListener("change", () => {
 });
 
 
-document.addEventListener("keydown", event => {
-  if (!lockScreen.classList.contains("is-visible")) return;
-  if (event.target === lockPinEntry) return;
-  if (event.key === "Escape" || event.key === "Tab" || event.key.startsWith("Arrow")) return;
-  if (lockPinPanel.hidden) requestUnlock();
-});
 
 // Expose the integrated lock screen to the startup/setup flow.
 // User-created lock-screen glance cards. These are local demo widgets, saved per browser.
@@ -2769,4 +2812,5 @@ function ensureLockWidgetStudio(){
 ensureLockWidgetStudio();renderCustomLockWidgets();
 const lockWidgetObserver=new MutationObserver(()=>{if(!$("#lockCustomizePanel")?.hidden)ensureLockWidgetStudio();});
 lockWidgetObserver.observe($("#lockCustomizePanel"),{attributes:true,attributeFilter:["hidden"]});
+updateLockNotificationSummary();
 window.openCometLockScreen = openLockScreen;
