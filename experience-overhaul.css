@@ -218,3 +218,73 @@
 @media(max-width:420px){
  .settings-modal .experience-settings-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* Wippix 0.4.5 — consistent optical surfaces, responsive tray and clock styles. */
+body.wippix-experience-overhaul .top-island,
+body.wippix-experience-overhaul .dock,
+body.wippix-experience-overhaul .widget-sidebar,
+body.wippix-experience-overhaul .control-centre,
+body.wippix-experience-overhaul .notification-centre-panel,
+body.wippix-experience-overhaul .settings-modal,
+body.wippix-experience-overhaul .lock-customize-panel,
+body.wippix-experience-overhaul .widget-studio-manager,
+body.wippix-experience-overhaul .placed-widget,
+body.wippix-experience-overhaul .lock-widget,
+body.wippix-experience-overhaul .lock-notification {
+  border-color:rgba(240,248,255,.30);
+  background-image:
+    radial-gradient(130% 150% at 8% -28%,rgba(255,255,255,.22),transparent 48%),
+    linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.018) 54%,rgba(135,195,255,.055));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(0,0,0,.10),0 18px 48px rgba(0,0,0,.16);
+}
+body.wippix-experience-overhaul .app-window {
+  border-color:rgba(240,248,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.13),0 26px 90px rgba(0,0,0,.30);
+}
+#widgetTray {
+  overscroll-behavior:contain;
+  scroll-behavior:smooth;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(235,246,255,.28) transparent;
+}
+#widgetTray .widget-studio-item {
+  cursor:grab;
+  touch-action:pan-y;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+#widgetTray .widget-studio-item:active {cursor:grabbing}
+#widgetTray .widget-studio-item:focus-visible {
+  outline:2px solid var(--wippix-accent,#a9d5ff);
+  outline-offset:3px;
+}
+#widgetSidebar.widget-tray-hover {border-color:rgba(230,244,255,.38)}
+#widgetSidebar.widget-tray-drag-active {
+  border-color:rgba(190,225,255,.72);
+  box-shadow:0 0 0 1px rgba(190,225,255,.20),0 20px 55px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.42);
+}
+.lock-screen .lock-time {
+  font-size:calc(clamp(68px,11vh,112px) * var(--lock-clock-scale,1))!important;
+}
+.lock-screen.lock-clock-style-glass .lock-time {
+  text-shadow:0 5px 28px rgba(0,0,0,.24),0 0 24px rgba(210,235,255,.20);
+}
+.lock-screen.lock-clock-style-minimal .lock-time {
+  background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;
+}
+.lock-screen .lock-date[hidden],.lock-screen .lock-greeting[hidden] {display:none!important}
+.lock-screen .lock-clock-block {transition:text-align .2s ease,transform .25s ease}
+.notification-centre-panel .notification-centre-item,
+.lock-screen .lock-notification {
+  border:1px solid rgba(255,255,255,.25);
+  background:linear-gradient(140deg,rgba(255,255,255,.17),rgba(255,255,255,.045) 62%,rgba(130,190,255,.065));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 28px rgba(0,0,0,.13);
+}
+@media(max-width:700px) {
+  #widgetTray {max-height:min(42dvh,360px);overflow-y:auto;padding-bottom:10px}
+  .lock-clock-advanced label {min-height:46px}
+  .lock-screen .lock-time {font-size:calc(clamp(56px,10vh,88px) * var(--lock-clock-scale,1))!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  #widgetTray,.lock-screen .lock-clock-block {scroll-behavior:auto;transition:none!important}
+}
