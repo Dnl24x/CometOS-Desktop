@@ -18,6 +18,10 @@
   padding: 0 !important;
   overflow: hidden !important;
   isolation: isolate !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .55s ease,visibility .55s ease,transform .75s cubic-bezier(.18,.88,.22,1),filter .75s ease;
   color: var(--lock-ink);
   background: #081522;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Manrope", sans-serif;
@@ -25,6 +29,7 @@
   text-rendering: optimizeLegibility;
   overscroll-behavior: none;
 }
+#lockScreen.wippix-lock-screen-051.is-visible { opacity:1;visibility:visible;pointer-events:auto; }
 #lockScreen.wippix-lock-screen-051,
 #lockScreen.wippix-lock-screen-051 * { box-sizing: border-box; }
 #lockScreen.wippix-lock-screen-051 button { font: inherit; }
@@ -34,6 +39,11 @@
   outline: 2px solid rgba(255,255,255,.92);
   outline-offset: 3px;
 }
+#lockScreen.wippix-lock-screen-051.lock-wallpaper-comet .lock-screen-wallpaper { background:#071a35 url("assets/lockscreen-aurora-default.svg") center center / cover no-repeat; }
+#lockScreen.wippix-lock-screen-051.lock-wallpaper-moonlit .lock-screen-wallpaper { background:#061a38 url("assets/lockscreen-moonlit.svg") center center / cover no-repeat; }
+#lockScreen.wippix-lock-screen-051.lock-wallpaper-midnight .lock-screen-wallpaper { background:radial-gradient(ellipse at 50% 18%,rgba(69,111,188,.55),transparent 48%),linear-gradient(145deg,#07152d,#102b56 48%,#050b1a); }
+#lockScreen.wippix-lock-screen-051.lock-wallpaper-aurora .lock-screen-wallpaper { background:radial-gradient(ellipse at 18% 30%,rgba(43,205,176,.38),transparent 42%),radial-gradient(ellipse at 78% 18%,rgba(106,119,255,.45),transparent 45%),linear-gradient(145deg,#081b35,#102b4b 55%,#061322); }
+#lockScreen.wippix-lock-screen-051.lock-wallpaper-blue .lock-screen-wallpaper { background:radial-gradient(ellipse at 50% 12%,rgba(100,164,255,.38),transparent 48%),linear-gradient(145deg,#102c59,#15549a 52%,#071b3d); }
 #lockScreen.wippix-lock-screen-051 .lock-screen-wallpaper {
   position: absolute !important;
   inset: -2% !important;
