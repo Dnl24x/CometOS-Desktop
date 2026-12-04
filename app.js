@@ -2257,8 +2257,10 @@ let lockStartY = null;
 let lockUnlockTimer = null;
 
 function readLockPrefs() {
-  try { return JSON.parse(localStorage.getItem(lockPrefsKey) || "{}"); }
-  catch { return {}; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(lockPrefsKey) || "{}");
+    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  } catch { return {}; }
 }
 function saveLockPrefs() {
   const previous = readLockPrefs();
@@ -2337,16 +2339,21 @@ function refreshLockPinStatus() {
 function openLockScreen() {
   window.clearTimeout(lockUnlockTimer);
   lockScreen.classList.remove("is-unlocking");
-  closeCometMenu();
-  applyLockPrefs();
+  try { closeCometMenu(); } catch (error) { console.warn("Could not close the system menu before locking.", error); }
+  try { applyLockPrefs(); } catch (error) { console.error("Some lock-screen preferences could not be applied.", error); }
+  // Reveal the lock screen even if a saved preference or optional control fails.
   lockScreen.classList.add("is-visible");
   lockScreen.setAttribute("aria-hidden", "false");
-  lockPinPanel.hidden = true;
-  lockPinEntry.value = "";
-  $("#lockPinError").textContent = "";
-  refreshLockPinStatus();
-  updateLockClock();
-  playUISound("close");
+  try {
+    lockPinPanel.hidden = true;
+    lockPinEntry.value = "";
+    $("#lockPinError").textContent = "";
+    refreshLockPinStatus();
+    updateLockClock();
+    playUISound("close");
+  } catch (error) {
+    console.error("The lock screen opened with limited controls.", error);
+  }
 }
 function closeLockScreen() {
   if (!lockScreen.classList.contains("is-visible")) return;
