@@ -170,3 +170,51 @@
     height:100%;
   }
 }
+
+
+/* 0.4.4 — Rebuilt Settings layout: stable flex sizing and independent scrolling. */
+.settings-modal{
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(920px,calc(100vw - 36px))!important;
+  height:min(840px,calc(100dvh - 32px))!important;
+  min-height:min(560px,calc(100dvh - 32px))!important;
+  max-height:calc(100dvh - 32px)!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+.settings-modal>.settings-header{flex:0 0 auto!important}
+.settings-modal>.experience-settings-shell{
+  display:grid!important;
+  grid-template-columns:190px minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+.settings-modal .experience-settings-nav,
+.settings-modal .experience-settings-content{min-width:0!important;min-height:0!important}
+.settings-modal .experience-settings-content{
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  padding-bottom:24px;
+}
+.settings-modal .experience-settings-panel{min-height:100%;height:auto}
+.settings-modal .experience-settings-panel[hidden]{display:none!important}
+.experience-about-version{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.07)}
+.experience-about-version strong{font:700 15px Manrope,sans-serif}
+.experience-about-version span{font-size:10px;opacity:.65}
+@media(max-width:700px){
+ .settings-modal{width:calc(100vw - 16px)!important;height:calc(100dvh - 16px)!important;min-height:0!important;max-height:calc(100dvh - 16px)!important;padding:14px!important}
+ .settings-modal>.experience-settings-shell{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px!important}
+ .settings-modal .experience-settings-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row;overflow:visible!important}
+ .settings-modal .experience-settings-content{height:auto!important;max-height:none!important}
+}
+@media(max-width:420px){
+ .settings-modal .experience-settings-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
