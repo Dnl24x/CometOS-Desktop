@@ -384,6 +384,8 @@ function registerDesktopIconDrag(icon) {
     const dy = event.clientY - drag.pointerY;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     drag.moved = true;
+    icon.classList.add("desktop-icon-dragging");
+    icon.style.willChange = "transform";
     drag.dx = dx;
     drag.dy = dy;
     if (!drag.frame) drag.frame = requestAnimationFrame(paint);
@@ -400,12 +402,15 @@ function registerDesktopIconDrag(icon) {
       const parentBounds = current.parent.getBoundingClientRect();
       const maxX = Math.max(bounds.left + 8, bounds.right - current.width - 8);
       const maxY = Math.max(bounds.top + 8, bounds.bottom - current.height - 8);
-      const x = Math.max(bounds.left + 8, Math.min(current.finalX ?? current.startLeft, maxX));
-      const y = Math.max(bounds.top + 8, Math.min(current.finalY ?? current.startTop, maxY));
+      const x = Math.max(bounds.left + 8, Math.min(current.startLeft + current.dx, maxX));
+      const y = Math.max(bounds.top + 8, Math.min(current.startTop + current.dy, maxY));
       icon.style.left = `${x - parentBounds.left}px`;
       icon.style.top = `${y - parentBounds.top}px`;
       icon.style.right = "auto";
       icon.style.transform = "none";
+      icon.classList.remove("desktop-icon-dragging");
+      icon.style.removeProperty("transition");
+      icon.style.removeProperty("will-change");
       saveDesktopIcons();
       icon.dataset.suppressNextClick = "true";
       window.setTimeout(() => { delete icon.dataset.suppressNextClick; }, 350);
