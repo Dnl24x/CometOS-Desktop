@@ -76,7 +76,7 @@
     screen.style.setProperty("--wippix-clock-color",/^#[0-9a-f]{6}$/i.test(p.clockColor||"")?p.clockColor:"#ffffff");
     screen.style.setProperty("--wippix-clock-opacity",String(clamp(p.clockOpacity,35,100,100)/100));
     const block=$(".lock-clock-block",screen),time=$("#lockTime"),date=$("#lockDate"),greeting=$("#lockGreeting");
-    if(block) block.style.textAlign=["left","center","right"].includes(p.clockAlign)?p.clockAlign:"center";
+    if(block){const align=["left","center","right"].includes(p.clockAlign)?p.clockAlign:"center";block.style.textAlign=align;block.style.alignItems=align==="left"?"flex-start":align==="right"?"flex-end":"center";}
     if(date) date.hidden=p.showClockDate===false;
     if(greeting){greeting.hidden=p.showClockGreeting===false;greeting.textContent=p.greeting||"Welcome back";}
     if(time){
