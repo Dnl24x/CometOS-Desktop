@@ -25,7 +25,8 @@
         "title": "Liquid Glass & Files",
         "items": [
           "Clearer app-window material with a live optical lens, brighter edge refraction and layered bevels",
-          "Files now uses recognisable icons for folders, documents, images, audio, video, PDFs and code files"
+          "Files now uses recognisable icons for folders, documents, images, audio, video, PDFs and code files",
+          "Files grid and list layouts with sorting by name or file type"
         ]
       },
       {
