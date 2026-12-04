@@ -134,7 +134,10 @@
     boot.classList.add("boot-fade-out");
     await wait(500);
     boot.remove();
+    // Reveal the desktop only after its startup overlay is gone and the next
+    // screen (setup or lock screen) has already been mounted.
     if (!setup?.complete) showWizard();
     else if (setup.lockScreen !== false) window.openCometLockScreen?.();
+    document.documentElement.classList.remove("wippix-booting");
   }
 })();
