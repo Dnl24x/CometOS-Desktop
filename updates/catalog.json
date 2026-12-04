@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.4.5",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "0.4.0 and 0.4.1 experience restored",
+        "items": [
+          "Restored the expanded lock-screen clock styles and full 65–180% clock scaling without the base system resetting them",
+          "Clock font, weight, spacing, colour, opacity, alignment, date and greeting controls now preview immediately and persist",
+          "Moved the Desktop Customisation Studio into Desktop & Dock instead of leaving it in the wrong Settings category",
+          "Improved Widget Tray scrolling, focus, drag feedback and hover response",
+          "Unified optical Liquid Glass surface treatment across Settings, Control Centre, widgets, notifications and lock-screen cards"
+        ]
+      },
+      {
+        "title": "Stability and compatibility",
+        "items": [
+          "Kept the working Settings rebuild and added safer drag-state cleanup",
+          "Refreshed the experience asset cache versions and repaired the release catalogue structure"
+        ]
+      }
+    ]
+  },
+  {
     "0": {
       "version": "0.4.3",
       "date": "2026-12-04",
