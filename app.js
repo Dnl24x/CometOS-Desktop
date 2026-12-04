@@ -2279,8 +2279,9 @@ function saveLockPrefs() {
 function applyLockPrefs(prefs = readLockPrefs()) {
   const wallpaperMode = !prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper;
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
-  lockScreen.classList.remove("lock-clock-style-classic","lock-clock-style-soft","lock-clock-style-outline");
-  lockScreen.classList.add("lock-clock-style-" + (["classic","soft","outline"].includes(prefs.clockStyle) ? prefs.clockStyle : "soft"));
+  const clockStyle = ["classic","soft","outline","glass","minimal"].includes(prefs.clockStyle) ? prefs.clockStyle : "soft";
+  lockScreen.classList.remove("lock-clock-style-classic","lock-clock-style-soft","lock-clock-style-outline","lock-clock-style-glass","lock-clock-style-minimal");
+  lockScreen.classList.add("lock-clock-style-" + clockStyle);
   lockScreen.style.setProperty("--lock-wallpaper-dim", String(Math.max(0,Math.min(65,Number(prefs.wallpaperDim ?? 18))) / 100));
   lockScreen.style.setProperty("--lock-glass-strength", String(Math.max(35,Math.min(100,Number(prefs.glassStrength ?? 82))) / 100));
   $("#lockAccountButton").parentElement.hidden = prefs.showAccount === false;
@@ -2297,7 +2298,7 @@ function applyLockPrefs(prefs = readLockPrefs()) {
     : desktopWallpaper
       ? "url('" + desktopWallpaper + "')"
       : "";
-  lockScreen.style.setProperty("--lock-clock-scale", String(Math.max(.8, Math.min(1.4, (Number(prefs.clockSize) || 100) / 100))));
+  lockScreen.style.setProperty("--lock-clock-scale", String(Math.max(.65, Math.min(1.8, (Number(prefs.clockSize) || 100) / 100))));
   lockScreen.classList.toggle("lock-animations-off", prefs.animations === false);
   $("#lockQuickBar").hidden = !(lockQuickRecording || lockQuickMessageActive);
   $("#lockWifiToggle").classList.toggle("active", wifiEnabled);
@@ -2414,10 +2415,13 @@ function syncLockCustomizePanel() {
   $("#lockScreenDepthToggle").checked = prefs.depth !== false;
   $("#lockScreenGreetingInput").value = prefs.greeting || "Welcome back";
   $("#lockScreenClockFormat").value = prefs.clockFormat === "12" ? "12" : "24";
-  $("#lockScreenClockSize").value = String(Math.max(80, Math.min(140, Number(prefs.clockSize) || 100)));
+  $("#lockScreenClockSize").min = "65";
+  $("#lockScreenClockSize").max = "180";
+  $("#lockScreenClockSize").step = "5";
+  $("#lockScreenClockSize").value = String(Math.max(65, Math.min(180, Number(prefs.clockSize) || 100)));
   $("#lockScreenAnimationsToggle").checked = prefs.animations !== false;
   $("#lockScreenQuickActionsToggle").checked = prefs.quickActions !== false;
-  $("#lockScreenClockStyle").value = ["classic","soft","outline"].includes(prefs.clockStyle) ? prefs.clockStyle : "soft";
+  $("#lockScreenClockStyle").value = ["classic","soft","outline","glass","minimal"].includes(prefs.clockStyle) ? prefs.clockStyle : "soft";
   $("#lockScreenWallpaperDim").value = String(Math.max(0,Math.min(65,Number(prefs.wallpaperDim ?? 18))));
   $("#lockScreenGlassStrength").value = String(Math.max(35,Math.min(100,Number(prefs.glassStrength ?? 82))));
   $("#lockScreenAccountToggle").checked = prefs.showAccount !== false;
