@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="liquid-glass.css?v=20261203-pass2-1">
   <link rel="stylesheet" href="welcome.css?v=20261201-4">
   <link rel="stylesheet" href="dock.css?v=20261203-pass1-2">
+  <link rel="stylesheet" href="ai-assistant.css?v=20261204-1">
   <link rel="stylesheet" href="menubar.css?v=20261201-3">
   <link rel="stylesheet" href="mobile.css?v=20261203-pass1-2">
   <script src="glass.js?v=20261203-pass1-2" defer></script>
@@ -61,6 +62,7 @@
         <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#d9efff"/><circle cx="15" cy="12" r="2" fill="#d9efff"/><circle cx="8" cy="18" r="2" fill="#d9efff"/></svg></span><span>Control Centre</span>
       </button>
       <button class="top-island settings-island glass-panel liquid-surface" id="openSettings" type="button" aria-label="Open settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+      <button class="top-island wippix-ai-trigger glass-panel liquid-surface" id="wippixAIButton" type="button" aria-label="Open Wippix AI" title="Wippix AI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" fill="currentColor"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z" fill="currentColor" opacity=".7"/></svg></button>
     </div>
   </header>
 
@@ -194,12 +196,7 @@
     <button class="dock-app dock-bin" id="dockBinButton" type="button" title="Trash" aria-label="Open Recycling Bin">
       <span class="wippix-icon wippix-icon-trash-empty" role="img" aria-label="Trash"><img class="dock-app-icon" src="assets/icons/desktop-trash-empty.png?v=20261203-dock-1" alt="" draggable="false"></span>
     </button>
-    <form class="comet-search" id="cometForm" aria-label="Wippix AI" title="Wippix AI">
-      <span class="search-star" aria-hidden="true">✦</span>
-      <input id="cometInput" type="text" placeholder="Wippix AI" autocomplete="off">
-      <button class="comet-collapse-button" id="collapseCometButton" type="button" aria-label="Collapse Wippix AI" title="Minimise Wippix AI">−</button>
-      <button type="submit" aria-label="Send prompt">↗</button>
-    </form>
+
   </nav>
   
 </div>
@@ -207,6 +204,16 @@
 </div>
 </section>
 </main>
+
+  <section class="wippix-ai-panel" id="wippixAIPanel" aria-label="Wippix AI" aria-hidden="true" hidden>
+    <div class="wippix-ai-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" fill="currentColor"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z" fill="currentColor" opacity=".7"/></svg></div>
+    <form class="wippix-ai-form" id="wippixAIForm">
+      <label class="wippix-ai-label" for="wippixAIInput">Wippix AI</label>
+      <input id="wippixAIInput" type="text" placeholder="Enter a command…" autocomplete="off">
+      <button class="wippix-ai-submit" type="submit" aria-label="Send command">↗</button>
+    </form>
+    <button class="wippix-ai-minimise" id="wippixAIMinimise" type="button" aria-label="Minimise Wippix AI" title="Minimise">−</button>
+  </section>
 
   <div class="control-centre glass-panel" id="controlCentre" hidden>
     <div class="control-centre-heading"><strong>Control Centre</strong><span>Wippix</span></div>
