@@ -2319,7 +2319,8 @@ function updateLockClock() {
   const lockClockPrefs = readLockPrefs();
   $("#lockTime").textContent = new Intl.DateTimeFormat(undefined, {hour:"2-digit",minute:"2-digit",hour12:lockClockPrefs.clockFormat === "12"}).format(now);
   $("#lockDate").textContent = new Intl.DateTimeFormat(undefined, {weekday:"long",month:"long",day:"numeric"}).format(now);
-  const legacyLockDate = $("#lockTopDate");\n  if (legacyLockDate) legacyLockDate.textContent = new Intl.DateTimeFormat(undefined, {weekday:"short",month:"short",day:"numeric"}).format(now);
+  const legacyLockDate = $("#lockTopDate");
+  if (legacyLockDate) legacyLockDate.textContent = new Intl.DateTimeFormat(undefined, {weekday:"short",month:"short",day:"numeric"}).format(now);
 }
 updateLockClock();
 setInterval(updateLockClock, 1000);
