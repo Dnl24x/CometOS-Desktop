@@ -2098,7 +2098,11 @@ body.credits-open { overflow: hidden; }
   right: auto;
   pointer-events: auto;
   cursor: grab;
-  -webkit-user-drag: element;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  will-change: transform;
 }
 .desktop-icon:nth-child(1) { top: 20px; right: 20px; }
 .desktop-icon:nth-child(2) { top: 118px; right: 20px; }
