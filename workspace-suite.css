@@ -39,3 +39,9 @@ body.wippix-dark-mode .placed-widget{background-color:rgba(15,29,49,.76)!importa
 body.wippix-dark-mode .notification-centre-panel{background:rgba(18,34,55,.82);color:#eff6ff}
 body.wippix-dark-mode .notification-centre-item{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
 @media(max-width:600px){.finder-search{order:4;flex-basis:100%;max-width:none}.finder-toolbar{gap:6px}.finder-new-file,.finder-new-folder{font-size:11px;padding:7px 9px}}
+
+.wippix-update-settings-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 0;padding:14px;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:rgba(255,255,255,.1)}
+.wippix-update-settings-card strong,.wippix-update-settings-card small{display:block}.wippix-update-settings-card strong{font-size:13px}.wippix-update-settings-card small{margin-top:4px;font-size:10px;opacity:.7;line-height:1.4}
+.wippix-update-settings-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.wippix-update-settings-actions button{border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.18);color:inherit;font-size:11px;cursor:pointer}
+@media(max-width:600px){.wippix-update-settings-card{align-items:flex-start;flex-direction:column}.wippix-update-settings-actions{justify-content:flex-start}}
