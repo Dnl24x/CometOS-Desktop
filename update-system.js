@@ -52,13 +52,13 @@
     catalogButton.type = "button";
     catalogButton.setAttribute("role", "menuitem");
     catalogButton.dataset.updateAction = "catalog";
-    catalogButton.innerHTML = '<span class="update-menu-icon">✦</span><span>What’s New</span><span class="menu-chevron">↗</span>';
+    catalogButton.innerHTML = '<span class="update-menu-icon"><svg viewBox="0 0 24 24"><path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4Z"/></svg></span><span>What’s New</span><span class="menu-chevron">↗</span>';
     const downloadButton = document.createElement("button");
     downloadButton.type = "button";
     downloadButton.setAttribute("role", "menuitem");
     downloadButton.dataset.updateAction = "download";
     downloadButton.hidden = true;
-    downloadButton.innerHTML = '<span class="update-menu-icon">↓</span><span>New update · Download now</span><span class="update-new-dot"></span>';
+    downloadButton.innerHTML = '<span class="update-menu-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></span><span>New update · Download now</span><span class="update-new-dot"></span>';
     menu.append(divider, catalogButton, downloadButton);
   }
   function buildModal() {
