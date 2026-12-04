@@ -121,23 +121,58 @@
     hello.remove();
   }
 
+  function revealLockScreenFallback() {
+    const lock = $("#lockScreen");
+    if (!lock) return false;
+    lock.classList.remove("is-unlocking");
+    lock.classList.add("is-visible");
+    lock.setAttribute("aria-hidden", "false");
+    return true;
+  }
+
   async function runStartup() {
-    await wait(1550);
-    bootDepartureStarted = true;
-    const played = window.playUISound?.("startup");
-    if (played) bootSoundButton.hidden = true;
-    bootBrand.classList.add("boot-brand-away");
-    boot.classList.add("show-credits");
-    await wait(1500);
-    if (startupReplayPromise) await startupReplayPromise;
-    bootSoundButton.disabled = true;
-    boot.classList.add("boot-fade-out");
-    await wait(500);
-    boot.remove();
-    // Reveal the desktop only after its startup overlay is gone and the next
-    // screen (setup or lock screen) has already been mounted.
-    if (!setup?.complete) showWizard();
-    else if (setup.lockScreen !== false) window.openCometLockScreen?.();
-    document.documentElement.classList.remove("wippix-booting");
+    try {
+      await wait(1550);
+      bootDepartureStarted = true;
+      const played = window.playUISound?.("startup");
+      if (played) bootSoundButton.hidden = true;
+      bootBrand.classList.add("boot-brand-away");
+      boot.classList.add("show-credits");
+      await wait(1500);
+      if (startupReplayPromise) await startupReplayPromise;
+      bootSoundButton.disabled = true;
+      boot.classList.add("boot-fade-out");
+      await wait(500);
+      boot.remove();
+
+      // Mount the next screen before removing the startup visibility guard.
+      if (!setup?.complete) {
+        showWizard();
+      } else if (setup.lockScreen !== false) {
+        if (typeof window.openCometLockScreen === "function") {
+          try { window.openCometLockScreen(); }
+          catch (error) {
+            console.error("Wippix lock screen failed to initialise; using startup recovery.", error);
+            revealLockScreenFallback();
+          }
+        } else {
+          console.warn("Wippix lock-screen module was unavailable; using startup recovery.");
+          revealLockScreenFallback();
+        }
+      }
+    } catch (error) {
+      console.error("Wippix startup failed; recovering the desktop.", error);
+      boot.remove();
+      if (!setup?.complete) {
+        try { showWizard(); }
+        catch (wizardError) { console.error("Wippix setup could not open.", wizardError); }
+      } else if (setup.lockScreen !== false) {
+        revealLockScreenFallback();
+      }
+    } finally {
+      // Never leave the whole desktop hidden if any startup step fails.
+      boot.remove();
+      document.documentElement.classList.remove("wippix-booting");
+    }
   }
 })();
