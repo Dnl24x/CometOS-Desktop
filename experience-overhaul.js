@@ -89,101 +89,131 @@
 
   function buildSettings() {
     const modal = $(".settings-modal");
-    if (!modal || modal.querySelector(".experience-settings-shell")) return;
-    const header = $(".settings-header",modal);
+    if (!modal) return false;
+    if (modal.querySelector(".experience-settings-shell")) return true;
+    const header = $(".settings-header", modal);
+    if (!header) throw new Error("Settings header is missing; refusing to move controls.");
+
     const original = [...modal.children].filter(node => node !== header);
     const shell = document.createElement("div");
     shell.className = "experience-settings-shell";
     const nav = document.createElement("nav");
     nav.className = "experience-settings-nav";
-    nav.setAttribute("aria-label","Settings categories");
+    nav.setAttribute("aria-label", "Settings categories");
     const content = document.createElement("div");
     content.className = "experience-settings-content";
     const categories = [
-      ["appearance","Appearance","Glass, motion and sound"],
-      ["desktop","Desktop & Dock","Wallpaper, icons and text"],
-      ["lock","Lock Screen","Startup and account settings"],
-      ["widgets","Widgets","Tray and widget layouts"],
-      ["control","Control Centre","Quick controls and alerts"],
-      ["about","About Wippix","Storage and credits"]
+      ["appearance", "Appearance", "Glass, motion and sound"],
+      ["desktop", "Desktop & Dock", "Wallpaper, icons and text"],
+      ["lock", "Lock Screen", "Startup and account settings"],
+      ["widgets", "Widgets", "Tray and widget layouts"],
+      ["control", "Control Centre", "Quick controls and alerts"],
+      ["about", "About Wippix", "Version and credits"]
     ];
     const panels = {};
-    categories.forEach(([id,title,desc],index) => {
-      const button = document.createElement("button");
-      button.type = "button"; button.className = "experience-settings-nav-item";
-      button.dataset.settingsTab = id; button.setAttribute("aria-selected",index===0?"true":"false");
-      button.innerHTML = '<span class="experience-settings-nav-mark">'+["◈","▦","◷","▧","☷","✦"][index]+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span>';
-      nav.append(button);
-      const panel = document.createElement("section");
-      panel.className = "experience-settings-panel"; panel.dataset.settingsPanel = id; panel.hidden = index!==0;
-      panel.innerHTML = '<div class="experience-panel-heading"><span class="eyebrow">WIPPIX SETTINGS</span><h3>'+title+'</h3><p>'+desc+'</p></div>';
-      panels[id] = panel; content.append(panel);
-      button.addEventListener("click",() => activate(id));
-    });
     const activate = id => {
-      Object.entries(panels).forEach(([key,panel]) => panel.hidden = key!==id);
-      nav.querySelectorAll("button").forEach(button => button.setAttribute("aria-selected",button.dataset.settingsTab===id?"true":"false"));
+      Object.entries(panels).forEach(([key, panel]) => { panel.hidden = key !== id; });
+      nav.querySelectorAll("button").forEach(button => {
+        button.setAttribute("aria-selected", button.dataset.settingsTab === id ? "true" : "false");
+      });
       content.scrollTop = 0;
     };
+    categories.forEach(([id, title, desc], index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "experience-settings-nav-item";
+      button.dataset.settingsTab = id;
+      button.setAttribute("aria-selected", index === 0 ? "true" : "false");
+      button.innerHTML = '<span class="experience-settings-nav-mark">' + ["◈","▦","◷","▧","☷","✦"][index] + '</span><span><strong>' + title + '</strong><small>' + desc + '</small></span>';
+      button.addEventListener("click", () => activate(id));
+      nav.append(button);
+
+      const panel = document.createElement("section");
+      panel.className = "experience-settings-panel";
+      panel.dataset.settingsPanel = id;
+      panel.hidden = index !== 0;
+      panel.innerHTML = '<div class="experience-panel-heading"><span class="eyebrow">WIPPIX SETTINGS</span><h3>' + title + '</h3><p>' + desc + '</p></div>';
+      panels[id] = panel;
+      content.append(panel);
+    });
+
     const classify = node => {
-      const ids = [...node.querySelectorAll("[id]"),...(node.id?[node]:[])].map(el=>el.id);
-      if (ids.some(id=>["startupLockToggle","lockDepthToggle","lockWidgetsToggle","lockNotificationsToggle","lockWallpaperSelect","lockWallpaperUpload","lockGreetingInput","lockAccountInput","lockCredentialType"].includes(id)) || node.classList.contains("lock-settings-group")) return "lock";
-      if (ids.some(id=>["desktopIconScale","dockScale","dockMagnificationToggle","wallpaperSelect","desktopWallpaperUpload","clearDesktopWallpaper"].includes(id))) return "desktop";
-      if (ids.some(id=>["glassSlider","motionToggle","liquidIconsToggle","soundEffectsToggle","soundEffectsVolume"].includes(id))) return "appearance";
+      const ids = [...node.querySelectorAll("[id]"), ...(node.id ? [node] : [])].map(el => el.id);
+      if (ids.some(id => ["startupLockToggle","lockDepthToggle","lockWidgetsToggle","lockNotificationsToggle","lockWallpaperSelect","lockWallpaperUpload","lockGreetingInput","lockAccountInput","lockCredentialType"].includes(id)) || node.classList.contains("lock-settings-group")) return "lock";
+      if (ids.some(id => ["desktopIconScale","dockScale","dockMagnificationToggle","wallpaperSelect","desktopWallpaperUpload","clearDesktopWallpaper"].includes(id))) return "desktop";
+      if (ids.some(id => ["glassSlider","motionToggle","liquidIconsToggle","soundEffectsToggle","soundEffectsVolume"].includes(id))) return "appearance";
       if (node.classList.contains("settings-credits") || node.classList.contains("settings-note")) return "about";
       if (node.classList.contains("settings-subheading")) return "desktop";
       return "appearance";
     };
     original.forEach(node => panels[classify(node)].append(node));
+
+    // Attach the shell before creating controls: helpers query live DOM elements,
+    // so building inside a detached fragment silently left Settings uninitialised.
+    header.insertAdjacentElement("afterend", shell);
+    shell.append(nav, content);
+
     const appearanceCard = document.createElement("section");
     appearanceCard.className = "experience-settings-card";
-    appearanceCard.innerHTML = '<div class="experience-card-heading"><div><span class="eyebrow">PERSONALISE</span><h3>Colour & theme</h3><p>Choose the overall desktop appearance.</p></div></div>' +
-      settingRow("Interface theme","Switch between dark and light desktop styling.",'<select id="experienceTheme"><option value="dark">Dark</option><option value="light">Light</option></select>') +
-      settingRow("Accent colour","Set the highlight colour used by Wippix controls.",'<input id="experienceAccent" type="color" value="#a9d5ff">');
+    appearanceCard.innerHTML =
+      '<div class="experience-card-heading"><div><span class="eyebrow">PERSONALISE</span><h3>Colour & theme</h3><p>Choose the overall desktop appearance.</p></div></div>' +
+      settingRow("Interface theme", "Switch between dark and light desktop styling.", '<select id="experienceTheme"><option value="dark">Dark</option><option value="light">Light</option></select>') +
+      settingRow("Accent colour", "Set the highlight colour used by Wippix controls.", '<input id="experienceAccent" type="color" value="#a9d5ff">');
     panels.appearance.append(appearanceCard);
-    const themeControl = $("#experienceTheme"), accentControl = $("#experienceAccent");
+    const themeControl = $("#experienceTheme", appearanceCard);
+    const accentControl = $("#experienceAccent", appearanceCard);
     const themePrefs = read("wippix.experience.appearance.v1");
     themeControl.value = themePrefs.theme === "light" || themePrefs.theme === "dark" ? themePrefs.theme : (document.body.classList.contains("theme-light") ? "light" : "dark");
-    accentControl.value = /^#[0-9a-f]{6}$/i.test(themePrefs.accent||"") ? themePrefs.accent : "#a9d5ff";
+    accentControl.value = /^#[0-9a-f]{6}$/i.test(themePrefs.accent || "") ? themePrefs.accent : "#a9d5ff";
     const applyTheme = () => {
-      const prefs = {theme:themeControl.value,accent:accentControl.value};
-      write("wippix.experience.appearance.v1",prefs);
-      document.body.classList.toggle("theme-light",prefs.theme==="light");
-      document.documentElement.style.setProperty("--wippix-accent",prefs.accent);
+      const prefs = { theme: themeControl.value, accent: accentControl.value };
+      write("wippix.experience.appearance.v1", prefs);
+      document.body.classList.toggle("theme-light", prefs.theme === "light");
+      document.documentElement.style.setProperty("--wippix-accent", prefs.accent);
     };
-    themeControl.addEventListener("change",applyTheme);
-    accentControl.addEventListener("input",applyTheme);
+    themeControl.addEventListener("change", applyTheme);
+    accentControl.addEventListener("input", applyTheme);
     applyTheme();
     const appearanceNote = document.createElement("p");
     appearanceNote.className = "settings-note";
     appearanceNote.textContent = "Liquid Glass and motion preferences apply across the desktop interface.";
     panels.appearance.append(appearanceNote);
+
     addDesktopTextSettings(panels.desktop);
+
     const widgetCard = document.createElement("section");
     widgetCard.className = "experience-settings-card";
     widgetCard.innerHTML = '<div class="experience-card-heading"><div><span class="eyebrow">WIDGET STUDIO</span><h3>Your widget tray</h3><p>Add, remove, resize and arrange your desktop widgets. Changes are saved locally.</p></div></div><button type="button" class="experience-action-button" id="openWidgetManagerFromSettings">Manage widget library <span>↗</span></button>';
     panels.widgets.append(widgetCard);
-    $("#openWidgetManagerFromSettings",widgetCard).addEventListener("click",() => $("#widgetStudioManage")?.click());
+    $("#openWidgetManagerFromSettings", widgetCard).addEventListener("click", () => $("#widgetStudioManage")?.click());
+
     const controlCard = document.createElement("section");
     controlCard.className = "experience-settings-card";
     controlCard.innerHTML = '<div class="experience-card-heading"><div><span class="eyebrow">QUICK CONTROLS</span><h3>Control Centre</h3><p>Brightness, sound, connectivity and quick system toggles live in Control Centre.</p></div></div><button type="button" class="experience-action-button" id="openControlCentreFromSettings">Open Control Centre <span>↗</span></button><div class="experience-settings-hint">Notification cards and lock-screen alerts can be managed from the Lock Screen section.</div>';
     panels.control.append(controlCard);
-    $("#openControlCentreFromSettings",controlCard).addEventListener("click",() => $("#controlCentreButton")?.click());
+    $("#openControlCentreFromSettings", controlCard).addEventListener("click", () => $("#controlCentreButton")?.click());
+
     const lockCard = document.createElement("section");
     lockCard.className = "experience-settings-card";
     lockCard.innerHTML = '<div class="experience-card-heading"><div><span class="eyebrow">LOCK SCREEN STUDIO 2.0</span><h3>Advanced lock-screen design</h3><p>Customise the clock, its Liquid Glass material, typography and layout in the Lock Screen Studio.</p></div></div><button type="button" class="experience-action-button" id="openLockStudioFromSettings">Open Lock Screen Studio <span>↗</span></button>';
     panels.lock.append(lockCard);
-    $("#openLockStudioFromSettings",lockCard).addEventListener("click",() => {
+    $("#openLockStudioFromSettings", lockCard).addEventListener("click", () => {
       const lock = $("#lockScreen");
       if (lock) {
-        lock.classList.add("is-visible"); lock.setAttribute("aria-hidden","false");
-        window.setTimeout(() => $("#lockQuickSettings")?.click(),180);
+        lock.classList.add("is-visible");
+        lock.setAttribute("aria-hidden", "false");
+        window.setTimeout(() => $("#lockQuickSettings")?.click(), 180);
       }
     });
-    shell.append(nav,content);
-    header.insertAdjacentElement("afterend",shell);
+
+    const aboutCard = document.createElement("section");
+    aboutCard.className = "experience-settings-card";
+    aboutCard.innerHTML = '<div class="experience-card-heading"><div><span class="eyebrow">WIPPIX DESKTOP</span><h3>About this build</h3><p>Prototype release information and project credits.</p></div></div><div class="experience-about-version"><strong>Version 0.4.4</strong><span>Experience rebuild</span></div><p class="experience-settings-hint">Created and developed by Dnl24x.</p>';
+    panels.about.prepend(aboutCard);
+
     modal.dataset.experienceBuilt = "true";
-    nav.querySelector("button")?.click();
+    activate("appearance");
+    return true;
   }
 
   function addLockClockControls() {
@@ -280,5 +310,14 @@
     catch (error) { console.error("Wippix Widget Tray refinement could not be initialised.", error); }
     document.body.classList.add("wippix-experience-overhaul");
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
+  document.addEventListener("click", event => {
+    if (event.target.closest("#openSettings, [data-comet-action='settings']")) {
+      if (!document.querySelector(".experience-settings-shell")) {
+        try { buildSettings(); }
+        catch (error) { console.error("Wippix Settings retry failed.", error); }
+      }
+    }
+  }, true);
 })();
