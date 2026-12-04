@@ -66,3 +66,51 @@ body.wippix-experience-overhaul .app-window {
 @media(prefers-reduced-motion:reduce) {
   #widgetTray,.lock-screen .lock-clock-block {scroll-behavior:auto;transition:none!important}
 }
+
+
+/* Finder: calmer toolbar, clearer navigation and dependable responsive layouts. */
+.app-window-content .finder-toolbar {
+  position:sticky;top:0;z-index:4;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px 12px;margin:-2px -2px 12px;
+  border:1px solid rgba(235,246,255,.20);border-radius:15px;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.055)),rgba(17,31,48,.34);
+  box-shadow:inset 0 1px rgba(255,255,255,.30),0 8px 24px rgba(0,0,0,.10);
+  backdrop-filter:blur(8px) saturate(165%);
+}
+.finder-toolbar>button,.finder-view-toggle {
+  min-height:32px;padding:6px 9px;border:1px solid rgba(255,255,255,.18);
+  border-radius:9px;background:rgba(255,255,255,.09);color:inherit;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.finder-toolbar>button:hover,.finder-view-toggle:hover {background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.34);transform:translateY(-1px)}
+.finder-breadcrumbs {display:flex;align-items:center;gap:5px;min-width:0;max-width:34%;overflow:hidden;white-space:nowrap}
+.finder-breadcrumbs button {border:0;background:transparent;color:inherit;opacity:.78;font-size:11px}
+.finder-search {min-width:130px;flex:1 1 150px}
+.finder-sort-control {display:flex;align-items:center;gap:6px}
+.finder-content {min-height:0}
+.finder-sidebar {border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(255,255,255,.045);padding:10px}
+.finder-sidebar button {display:flex;width:100%;padding:8px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left}
+.finder-sidebar button:hover {background:rgba(255,255,255,.10)}
+.finder-items-grid .finder-folder,.finder-items-list .finder-folder {
+  border:1px solid rgba(255,255,255,.14);border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.025));
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.finder-items-grid .finder-folder:hover,.finder-items-list .finder-folder:hover {
+  transform:translateY(-2px);border-color:rgba(220,240,255,.38);
+  background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.055));
+  box-shadow:0 10px 25px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.22);
+}
+.finder-folder:focus-visible,.finder-toolbar button:focus-visible,.finder-sidebar button:focus-visible {
+  outline:2px solid var(--wippix-accent,#a9d5ff);outline-offset:3px;
+}
+.finder-status {padding:8px 4px;color:rgba(235,244,255,.55);font-size:10px}
+@media(max-width:700px) {
+  .app-window-content .finder-toolbar {gap:6px;padding:8px}
+  .finder-breadcrumbs {order:1;max-width:100%;flex:1 1 100%}
+  .finder-search {order:2;flex:1 1 100%}
+  .finder-sort-control {order:3}
+  .finder-view-toggle {order:4}
+  .finder-new-folder,.finder-new-file {order:5;flex:1 1 auto}
+}
