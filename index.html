@@ -160,14 +160,14 @@
 
     <section class="workspace glass-target" id="workspace" aria-label="Desktop desktop">
       <div class="desktop-icons">
-        <button class="desktop-icon" type="button" draggable="false" data-open="Files">
-          <span class="folder-icon wippix-icon wippix-icon-finder" aria-hidden="true"><img class="desktop-app-icon" src="assets/icons/desktop-finder.png?v=20261203-dock-1" alt="" draggable="false"></span>
-          <span>Files</span>
-        </button>
-
         <button class="desktop-icon recycle-icon" id="recycleBin" type="button" draggable="false" aria-label="Open Recycling Bin">
           <span class="bin-icon wippix-icon wippix-icon-trash-empty" aria-hidden="true"><img class="desktop-app-icon" src="assets/icons/desktop-trash-empty.png?v=20261203-dock-1" alt="" draggable="false"></span>
           <span>Recycling Bin</span>
+        </button>
+
+        <button class="desktop-icon" type="button" draggable="false" data-open="Files">
+          <span class="folder-icon wippix-icon wippix-icon-finder" aria-hidden="true"><img class="desktop-app-icon" src="assets/icons/desktop-finder.png?v=20261203-dock-1" alt="" draggable="false"></span>
+          <span>Files</span>
         </button>
       </div>
 
@@ -299,6 +299,9 @@
         <strong>Clock & motion</strong>
         <label><span><strong>Time format</strong><small>Choose 12-hour or 24-hour time</small></span><select id="lockScreenClockFormat"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
         <label><span><strong>Clock size</strong><small>Adjust the main lock-screen clock</small></span><input id="lockScreenClockSize" type="range" min="80" max="140" step="5" value="100"></label>
+        <label><span><strong>Clock appearance</strong><small>Choose the lock-screen time style</small></span><select id="lockScreenClockStyle"><option value="soft">Soft glass</option><option value="classic">Classic</option><option value="outline">Outline</option></select></label>
+        <label><span><strong>Wallpaper dimming</strong><small>Adjust contrast behind the clock and cards</small></span><input id="lockScreenWallpaperDim" type="range" min="0" max="65" step="5" value="18"></label>
+        <label><span><strong>Glass intensity</strong><small>Adjust the strength of lock-screen glass</small></span><input id="lockScreenGlassStrength" type="range" min="35" max="100" step="5" value="82"></label>
         <label><span><strong>Lock-screen animations</strong><small>Animate the clock, glass and cards</small></span><input id="lockScreenAnimationsToggle" type="checkbox" checked></label>
         <label><span><strong>Quick actions</strong><small>Show recording and quick message controls</small></span><input id="lockScreenQuickActionsToggle" type="checkbox" checked></label>
       </div>
@@ -307,6 +310,8 @@
         <div class="lock-widget-choices"><label><span>Weather</span><input id="lockWidgetWeather" type="checkbox"></label><label><span>Next up</span><input id="lockWidgetNext" type="checkbox"></label><label><span>Calendar</span><input id="lockWidgetCalendar" type="checkbox"></label></div>
         <label><span><strong>Notifications</strong><small>Show recent alerts</small></span><input id="lockScreenNotificationsToggle" type="checkbox" checked></label>
         <label><span><strong>Depth effect</strong><small>Layer the clock over the wallpaper</small></span><input id="lockScreenDepthToggle" type="checkbox" checked></label>
+        <label><span><strong>Account switcher</strong><small>Show the selected local account on the lock screen</small></span><input id="lockScreenAccountToggle" type="checkbox" checked></label>
+        <label><span><strong>Connectivity status</strong><small>Show Wi-Fi and Bluetooth controls at the top</small></span><input id="lockScreenStatusToggle" type="checkbox" checked></label>
       </div>
       <label class="lock-customize-greeting"><strong>Greeting</strong><input id="lockScreenGreetingInput" type="text" maxlength="32" placeholder="Welcome back"></label>
       <button type="button" class="lock-customize-done" id="lockCustomizeDone">Done</button>
