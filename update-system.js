@@ -2,7 +2,8 @@
   "use strict";
   const ROOT = "https://api.github.com/repos/Dnl24x/Desktop";
   const RAW = "https://raw.githubusercontent.com/Dnl24x/Desktop/main/updates";
-  const CURRENT_VERSION = "0.1.0";\n  const FIRST_INSTALL_BASELINE = "a15ebddf92da1d9a3cde419de6c7fc3790e3caa0";
+  const CURRENT_VERSION = "0.1.0";
+  const FIRST_INSTALL_BASELINE = "a15ebddf92da1d9a3cde419de6c7fc3790e3caa0";
   const KEYS = {
     seenCommit: "desktop.updates.seen-commit.v1",
     history: "desktop.updates.history.v1"
@@ -35,7 +36,8 @@
     return {
       sha: commit.sha,
       shortSha: String(commit.sha || "").slice(0, 7),
-      message: (commit.commit?.message || "Wippix improvements").split("\n")[0],
+      message: (commit.commit?.message || "Wippix improvements").split("
+")[0],
       date: commit.commit?.author?.date || new Date().toISOString(),
       section: sectionFor(commit),
       files: (commit.files || []).map(file => file.filename).filter(Boolean)
