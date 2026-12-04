@@ -96,7 +96,8 @@ let toastTimer;
 
 function showToast(message) {
   playUISound("notification");
-  toast.textContent = message;\n  window.dispatchEvent(new CustomEvent("wippix:toast", { detail: { message } }));
+  toast.textContent = message;
+  window.dispatchEvent(new CustomEvent("wippix:toast", { detail: { message } }));
   toast.classList.add("visible");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("visible"), 2400);
@@ -1027,7 +1028,43 @@ function renderFilesApp() {
     const name = button.dataset.filesOpen;
     if (folder.children.some(item => item.name === name)) { filesPath.push(name); renderFilesApp(); }
   }));
-  appContent.querySelector("[data-files-search]")?.addEventListener("input", event => {\n    const query = event.target.value.trim().toLowerCase();\n    queryAll(".finder-folder", appContent).forEach(item => { item.hidden = !item.textContent.toLowerCase().includes(query); });\n  });\n  queryAll("[data-files-file]", appContent).forEach(button => button.addEventListener("click", () => {\n    const item = folder.children.find(entry => entry.name === button.dataset.filesFile && entry.type === "file");\n    if (!item) return;\n    appContent.innerHTML = `<div class="finder-editor-toolbar"><button type="button" data-file-editor-back>← Back</button><strong></strong><button type="button" data-file-editor-save>Save</button></div><textarea class="finder-file-editor" aria-label="File contents" placeholder="Start writing…"></textarea><div class="finder-status">Plain text · Saved locally in this browser</div>`;\n    $(".finder-editor-toolbar strong", appContent).textContent = item.name;\n    const editor = $(".finder-file-editor", appContent);\n    editor.value = item.content || "";\n    $("[data-file-editor-back]", appContent).addEventListener("click", renderFilesApp);\n    $("[data-file-editor-save]", appContent).addEventListener("click", () => { item.content = editor.value; saveFilesTree(); showToast("File saved."); });\n  }));\n  queryAll(".finder-folder", appContent).forEach(button => button.addEventListener("contextmenu", event => {\n    if (!filesPath.length) return;\n    event.preventDefault();\n    const item = folder.children.find(entry => entry.name === button.dataset.filesOpen || entry.name === button.dataset.filesFile);\n    if (!item) return;\n    const action = prompt("Type rename or delete for this item:", "rename");\n    if (action?.toLowerCase() === "rename") {\n      const next = prompt("New name:", item.name);\n      if (next && next.trim()) { const clean = next.trim().slice(0, 48); if (folder.children.some(other => other !== item && other.name.toLowerCase() === clean.toLowerCase())) return showToast("An item with that name already exists."); item.name = clean; saveFilesTree(); renderFilesApp(); }\n    } else if (action?.toLowerCase() === "delete" && confirm("Delete " + item.name + "?")) {\n      folder.children.splice(folder.children.indexOf(item), 1); saveFilesTree(); renderFilesApp();\n    }\n  }));\n  appContent.querySelector("[data-files-new-file]")?.addEventListener("click", () => {\n    const name = prompt("Name your new text file:", "Untitled.txt");\n    if (!name || !name.trim()) return;\n    const clean = name.trim().slice(0, 48);\n    if (folder.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) return showToast("An item with that name already exists.");\n    const fileName = /\\.[a-z0-9]{1,8}$/i.test(clean) ? clean : clean + ".txt";\n    folder.children.push({ name: fileName, type: "file", content: "" });\n    saveFilesTree(); renderFilesApp(); showToast("Text file created.");\n  });\n  appContent.querySelector("[data-files-new]")?.addEventListener("click", () => {
+  appContent.querySelector("[data-files-search]")?.addEventListener("input", event => {
+    const query = event.target.value.trim().toLowerCase();
+    queryAll(".finder-folder", appContent).forEach(item => { item.hidden = !item.textContent.toLowerCase().includes(query); });
+  });
+  queryAll("[data-files-file]", appContent).forEach(button => button.addEventListener("click", () => {
+    const item = folder.children.find(entry => entry.name === button.dataset.filesFile && entry.type === "file");
+    if (!item) return;
+    appContent.innerHTML = `<div class="finder-editor-toolbar"><button type="button" data-file-editor-back>← Back</button><strong></strong><button type="button" data-file-editor-save>Save</button></div><textarea class="finder-file-editor" aria-label="File contents" placeholder="Start writing…"></textarea><div class="finder-status">Plain text · Saved locally in this browser</div>`;
+    $(".finder-editor-toolbar strong", appContent).textContent = item.name;
+    const editor = $(".finder-file-editor", appContent);
+    editor.value = item.content || "";
+    $("[data-file-editor-back]", appContent).addEventListener("click", renderFilesApp);
+    $("[data-file-editor-save]", appContent).addEventListener("click", () => { item.content = editor.value; saveFilesTree(); showToast("File saved."); });
+  }));
+  queryAll(".finder-folder", appContent).forEach(button => button.addEventListener("contextmenu", event => {
+    if (!filesPath.length) return;
+    event.preventDefault();
+    const item = folder.children.find(entry => entry.name === button.dataset.filesOpen || entry.name === button.dataset.filesFile);
+    if (!item) return;
+    const action = prompt("Type rename or delete for this item:", "rename");
+    if (action?.toLowerCase() === "rename") {
+      const next = prompt("New name:", item.name);
+      if (next && next.trim()) { const clean = next.trim().slice(0, 48); if (folder.children.some(other => other !== item && other.name.toLowerCase() === clean.toLowerCase())) return showToast("An item with that name already exists."); item.name = clean; saveFilesTree(); renderFilesApp(); }
+    } else if (action?.toLowerCase() === "delete" && confirm("Delete " + item.name + "?")) {
+      folder.children.splice(folder.children.indexOf(item), 1); saveFilesTree(); renderFilesApp();
+    }
+  }));
+  appContent.querySelector("[data-files-new-file]")?.addEventListener("click", () => {
+    const name = prompt("Name your new text file:", "Untitled.txt");
+    if (!name || !name.trim()) return;
+    const clean = name.trim().slice(0, 48);
+    if (folder.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) return showToast("An item with that name already exists.");
+    const fileName = /\\.[a-z0-9]{1,8}$/i.test(clean) ? clean : clean + ".txt";
+    folder.children.push({ name: fileName, type: "file", content: "" });
+    saveFilesTree(); renderFilesApp(); showToast("Text file created.");
+  });
+  appContent.querySelector("[data-files-new]")?.addEventListener("click", () => {
     const name = prompt("Name your new folder:");
     if (!name || !name.trim()) return;
     const clean = name.trim().slice(0, 48);
