@@ -186,7 +186,8 @@
       wrapped.__evolutionWrapped=true;existing.add=wrapped;
     }
     const panel=$("#notificationCentrePanel");
-    if(!panel)return;
+    if(!panel||panel.dataset.evolutionNotificationsReady==="true")return;
+    panel.dataset.evolutionNotificationsReady="true";
     const hint=$("#evolutionDndHint")||document.createElement("p");
     if(!hint.id){hint.id="evolutionDndHint";hint.className="evolution-dnd-hint";hint.textContent="Do Not Disturb is on";hint.hidden=true;$("header",panel)?.after(hint);}
     const sync=()=>{hint.hidden=!window.WippixNotificationsQuiet;};
