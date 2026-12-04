@@ -17,3 +17,13 @@ body.wippix-evolution-wave .desktop-icons.desktop-icons-hidden{opacity:0;visibil
 @keyframes evolution-panel-in{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:760px){.evolution-trigger{padding:0 8px!important}.evolution-trigger span{display:none}.evolution-popover{top:auto;right:10px;bottom:82px}.evolution-snap-trigger{right:8px}.evolution-app-categories{max-width:100%}.evolution-setting-card label{align-items:flex-start;flex-direction:column}.evolution-setting-card input{width:100%}}
 @media(prefers-reduced-motion:reduce){body.wippix-evolution-wave *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Dock placement options */
+body.dock-left .desktop-shell .dock-area{left:18px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:max-content!important;max-width:calc(100vw - 30px)!important}
+body.dock-right .desktop-shell .dock-area{left:auto!important;right:18px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:max-content!important;max-width:calc(100vw - 30px)!important}
+body.dock-left .desktop-shell .dock,body.dock-right .desktop-shell .dock{flex-direction:column;gap:8px;padding:12px 9px;min-height:0}
+body.dock-left .desktop-shell .dock-apps,body.dock-right .desktop-shell .dock-apps{flex-direction:column;gap:7px}
+body.dock-left .desktop-shell .dock-divider,body.dock-right .desktop-shell .dock-divider{width:30px;height:1px;margin:0}
+body.dock-left .desktop-shell .dock-app,body.dock-right .desktop-shell .dock-app{flex-basis:48px}
+#evolutionDockPosition{min-width:112px;padding:7px 9px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.12);color:inherit}
+@media(max-width:760px){body.dock-left .desktop-shell .dock-area,body.dock-right .desktop-shell .dock-area{top:auto!important;bottom:12px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}body.dock-left .desktop-shell .dock,body.dock-right .desktop-shell .dock{flex-direction:row;padding:6px 7px;gap:5px}body.dock-left .desktop-shell .dock-apps,body.dock-right .desktop-shell .dock-apps{flex-direction:row;gap:3px}body.dock-left .desktop-shell .dock-divider,body.dock-right .desktop-shell .dock-divider{width:1px;height:30px}}
