@@ -43,3 +43,10 @@
 .studio-widget-resize:hover{background:rgba(255,255,255,.25)}
 .studio-widget-body{padding-bottom:7px}
 @media(max-width:760px){.widget-studio-tray{max-height:48vh}.studio-widget{max-width:calc(100vw - 55px)}}
+
+/* 0.5.0 layout tools and reliable widget geometry */
+.widget-studio-toolbar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.widget-studio-toolbar-actions select,.widget-studio-toolbar-actions button{min-height:30px;padding:5px 9px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.09);color:inherit;font:inherit;font-size:11px;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+.studio-widget{box-sizing:border-box;max-width:calc(100% - 12px);max-height:calc(100% - 12px);min-width:165px;min-height:110px;}
+.studio-widget-head{touch-action:none;cursor:grab}.studio-widget-head:active{cursor:grabbing}.studio-widget-resize{touch-action:none;cursor:nwse-resize}
+@media(max-width:680px){.widget-studio-toolbar{align-items:flex-start;gap:8px}.widget-studio-toolbar-actions{justify-content:flex-end}.widget-studio-toolbar-actions select{max-width:92px}}
