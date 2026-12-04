@@ -478,11 +478,12 @@ function registerDesktopIconDrag(icon) {
   const paint = () => {
     if (!drag || !drag.moved) return;
     drag.frame = 0;
-    const bounds = workspace.getBoundingClientRect();
-    const maxX = Math.max(bounds.left + 8, bounds.right - drag.width - 8);
-    const maxY = Math.max(bounds.top + 8, bounds.bottom - drag.height - 8);
-    const x = Math.max(bounds.left + 8, Math.min(drag.startLeft + drag.dx, maxX));
-    const y = Math.max(bounds.top + 8, Math.min(drag.startTop + drag.dy, maxY));
+    const bounds = drag.parent.getBoundingClientRect();
+    const minX = bounds.left + 8, minY = bounds.top + 8;
+    const maxX = Math.max(minX, bounds.right - drag.width - 8);
+    const maxY = Math.max(minY, bounds.bottom - drag.height - 8);
+    const x = Math.max(minX, Math.min(drag.startLeft + drag.dx, maxX));
+    const y = Math.max(minY, Math.min(drag.startTop + drag.dy, maxY));
     icon.style.transform = `translate3d(${x - drag.startLeft}px, ${y - drag.startTop}px, 0)`;
     drag.finalX = x;
     drag.finalY = y;
@@ -508,24 +509,20 @@ function registerDesktopIconDrag(icon) {
     drag = null;
     if (current.frame) cancelAnimationFrame(current.frame);
     if (current.moved) {
-      const bounds = workspace.getBoundingClientRect();
       const parentBounds = current.parent.getBoundingClientRect();
-      const maxX = Math.max(bounds.left + 8, bounds.right - current.width - 8);
-      const maxY = Math.max(bounds.top + 8, bounds.bottom - current.height - 8);
-      const rawX = Math.max(bounds.left + 8, Math.min(current.startLeft + current.dx, maxX));
-      const rawY = Math.max(bounds.top + 8, Math.min(current.startTop + current.dy, maxY));
-      const grid = 12;
-      const x = Math.max(bounds.left + 8, Math.min(bounds.left + Math.round((rawX - bounds.left) / grid) * grid, maxX));
-      const y = Math.max(bounds.top + 8, Math.min(bounds.top + Math.round((rawY - bounds.top) / grid) * grid, maxY));
-      icon.style.transition = "left .14s cubic-bezier(.2,.8,.2,1), top .14s cubic-bezier(.2,.8,.2,1)";
+      const minX = parentBounds.left + 8, minY = parentBounds.top + 8;
+      const maxX = Math.max(minX, parentBounds.right - current.width - 8);
+      const maxY = Math.max(minY, parentBounds.bottom - current.height - 8);
+      const x = Math.max(minX, Math.min(current.startLeft + current.dx, maxX));
+      const y = Math.max(minY, Math.min(current.startTop + current.dy, maxY));
+      // Commit the exact position already shown by the drag transform. No grid
+      // snap or left/top transition means the icon cannot jump on pointer-up.
       icon.style.left = `${x - parentBounds.left}px`;
       icon.style.top = `${y - parentBounds.top}px`;
       icon.style.right = "auto";
       icon.style.bottom = "auto";
       icon.style.transform = "none";
-      window.setTimeout(() => icon.style.removeProperty("transition"), 180);
       icon.classList.remove("desktop-icon-dragging");
-      icon.style.removeProperty("transition");
       icon.style.removeProperty("will-change");
       saveDesktopIcons();
       playUISound("pop");
