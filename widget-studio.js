@@ -13,12 +13,12 @@
     ["focus","Focus timer","Custom focus countdown","◉"],["links","Quick links","Your favourite websites","↗"]
   ];
   let state = { tray: DEFAULT_TRAY, widgets: [] };
-  try { state = {...state, ...(JSON.parse(localStorage.getItem(KEY)||"{}")||{})}; } catch {}
+  let hasStudioState = false;\n  try { const raw=localStorage.getItem(KEY); hasStudioState=raw!==null; state = {...state, ...(JSON.parse(raw||"{}")||{})}; } catch {}
   if (!Array.isArray(state.tray)) state.tray = [...DEFAULT_TRAY];
   if (!Array.isArray(state.widgets)) state.widgets = [];
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("Widget storage is full. Remove a photo or widget and try again."); } };
   const toast = message => window.dispatchEvent(new CustomEvent("wippix:toast",{detail:{message}}));
-  const catalog = id => CATALOG.find(item=>item[0]===id);
+  const catalog = id => CATALOG.find(item=>item[0]===id);\n  if (!hasStudioState) {\n    try { const legacy=JSON.parse(localStorage.getItem("desktop.widgets.v1")||"[]"); state.widgets=legacy.filter(x=>["focus","tasks","schedule"].includes(x.kind)).map(x=>({id:uid(),type:x.kind==="schedule"?"calendar":x.kind,x:x.x||16,y:x.y||16,size:"medium",data:x.kind==="tasks"?{items:["Buy groceries","Walk the dog","Watch Netflix"].map((text,i)=>({text,done:!!x.tasks?.[i]}))}:defaultData(x.kind==="schedule"?"calendar":x.kind)})); } catch {}\n  }\n  canvas.querySelectorAll(".placed-widget:not(.studio-widget)").forEach(card=>{if(card._focusInterval)clearInterval(card._focusInterval);card.remove();});\n  try { localStorage.removeItem("desktop.widgets.v1"); } catch {}
   const esc = value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const uid = () => "studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
   const defaultData = type => ({
@@ -70,7 +70,7 @@
     });
     $("[data-reset-tray]",panel).addEventListener("click",()=>{state.tray=[...DEFAULT_TRAY];persist();renderTray();panel.remove();openManager();});
   }
-  function createContent(type,data,body) {
+  function createContent(type,data,body,card) {
     if(type==="clock"){
       body.innerHTML='<div class="studio-clock-time">--:--</div><div class="studio-clock-date"></div>';
       const paint=()=>{const now=new Date();body.querySelector(".studio-clock-time").textContent=now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:data.format!=="24"});body.querySelector(".studio-clock-date").textContent=now.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});};
@@ -118,7 +118,7 @@
     card.style.left=(Number(item.x)||12)+"px";card.style.top=(Number(item.y)||12)+"px";
     const head=document.createElement("header");head.className="studio-widget-head";head.innerHTML='<span class="studio-widget-symbol">'+meta[3]+'</span><strong>'+meta[1]+'</strong><div class="studio-widget-actions"><button type="button" data-size title="Change size" aria-label="Change size">↗</button><button type="button" data-edit title="Edit widget" aria-label="Edit widget">⋯</button><button type="button" data-remove title="Remove widget" aria-label="Remove widget">×</button></div>';
     const body=document.createElement("div");body.className="studio-widget-body";
-    card._studioData=item.data||defaultData(type);createContent(type,card._studioData,body);
+    card._studioData=item.data||defaultData(type);createContent(type,card._studioData,body,card);
     card.append(head,body);canvas.append(card);
     head.querySelector("[data-remove]").addEventListener("click",()=>{card.remove();state.widgets=state.widgets.filter(x=>x.id!==item.id);persist();});
     head.querySelector("[data-size]").addEventListener("click",()=>{const sizes=["small","medium","wide"];card.dataset.size=sizes[(sizes.indexOf(card.dataset.size)+1)%sizes.length];const r=card.getBoundingClientRect(),b=workspace.getBoundingClientRect();item.size=card.dataset.size;item.x=Math.min(r.left-b.left,b.width-card.offsetWidth-8);persist();});
