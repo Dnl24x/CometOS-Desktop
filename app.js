@@ -96,7 +96,7 @@ let toastTimer;
 
 function showToast(message) {
   playUISound("notification");
-  toast.textContent = message;
+  toast.textContent = message;\n  window.dispatchEvent(new CustomEvent("wippix:toast", { detail: { message } }));
   toast.classList.add("visible");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("visible"), 2400);
