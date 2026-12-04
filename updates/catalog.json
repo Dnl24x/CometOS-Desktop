@@ -1,5 +1,35 @@
 [
   {
+    "version": "0.4.1",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "Lock Screen Studio refinement",
+        "items": [
+          "Fixed clock size scaling so the size control changes the actual displayed time",
+          "Improved Liquid Glass clock reflections, edge definition, contrast and layering",
+          "Hardened clock style selection and saved preference synchronisation",
+          "Improved small-screen clock sizing and spacing"
+        ]
+      },
+      {
+        "title": "Settings and interaction polish",
+        "items": [
+          "Improved settings control synchronisation and keyboard focus visibility",
+          "Refined settings content scrolling and mobile layout behaviour",
+          "Improved widget tray focus and drag-state feedback"
+        ]
+      },
+      {
+        "title": "Stability",
+        "items": [
+          "Hardened saved clock preference validation and option handling",
+          "Updated release metadata and cache-busted the refinement assets"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-04",
     "sections": [
