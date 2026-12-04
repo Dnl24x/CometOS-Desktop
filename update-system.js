@@ -36,8 +36,7 @@
     return {
       sha: commit.sha,
       shortSha: String(commit.sha || "").slice(0, 7),
-      message: (commit.commit?.message || "Wippix improvements").split("
-")[0],
+      message: (commit.commit?.message || "Wippix improvements").split("\n")[0],
       date: commit.commit?.author?.date || new Date().toISOString(),
       section: sectionFor(commit),
       files: (commit.files || []).map(file => file.filename).filter(Boolean)
@@ -132,11 +131,7 @@
       const newest = commits?.[0];
       if (!newest?.sha) return;
       latestCommit = newest;
-      const previous = localStorage.getItem(KEYS.seenCommit);
-      if (!previous) {
-        localStorage.setItem(KEYS.seenCommit, newest.sha);
-        return;
-      }
+      const previous = localStorage.getItem(KEYS.seenCommit) || FIRST_INSTALL_BASELINE;
       if (previous === newest.sha) return;
       let changed = [];
       try {
