@@ -307,29 +307,70 @@
       <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
     </div>
 
-    <section class="lock-notifications" id="lockNotifications" aria-label="Notifications">
-      <div class="lock-notifications-heading">
-        <span>NOTIFICATIONS</span>
-        <span class="lock-notification-actions">
-          <button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button>
-          <button id="clearLockNotifications" type="button">Clear</button>
-        </span>
+    <section class="lock-notifications" id="lockNotifications" aria-label="Notification Centre">
+      <header class="lock-notifications-heading">
+        <div class="lock-notifications-title">
+          <span class="notification-centre-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          </span>
+          <span class="lock-notifications-title-copy">
+            <strong>Notification Centre</strong>
+            <small id="lockNotificationSummary">3 recent alerts</small>
+          </span>
+          <span class="lock-notification-count" id="lockNotificationCount">3</span>
+        </div>
+        <button class="lock-notifications-clear" id="clearLockNotifications" type="button">Clear all</button>
+      </header>
+
+      <div class="lock-notification-feed" id="lockNotificationFeed">
+        <div class="lock-notification-date">RECENT</div>
+        <article class="lock-notification" data-notification-id="welcome">
+          <span class="notification-app-icon notification-app-wippix" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" fill="currentColor"/></svg>
+          </span>
+          <div class="lock-notification-content">
+            <div class="lock-notification-meta"><strong>Wippix Desktop</strong><time>Now</time></div>
+            <p>Your desktop is ready when you are.</p>
+          </div>
+          <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Wippix notification">×</button>
+        </article>
+
+        <article class="lock-notification" data-notification-id="notes">
+          <span class="notification-app-icon notification-app-notes" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          </span>
+          <div class="lock-notification-content">
+            <div class="lock-notification-meta"><strong>Notes</strong><time>5m ago</time></div>
+            <p>Your recent notes are ready to open.</p>
+          </div>
+          <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Notes notification">×</button>
+        </article>
+
+        <article class="lock-notification" data-notification-id="gallery">
+          <span class="notification-app-icon notification-app-gallery" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m5 17 4.5-4 3.2 2.6 2.4-2 4 3.4"/></svg>
+          </span>
+          <div class="lock-notification-content">
+            <div class="lock-notification-meta"><strong>Gallery</strong><time>Earlier</time></div>
+            <p>Your photo library is up to date.</p>
+          </div>
+          <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Gallery notification">×</button>
+        </article>
+
+        <p class="lock-empty-notifications" id="lockNotificationsEmpty" hidden>You’re all caught up.</p>
       </div>
-      <article class="lock-notification liquid-surface">
-        <span class="notification-app-icon" aria-hidden="true">✦</span>
-        <div><strong>Wippix</strong><p>Your desktop is ready when you are.</p><small>Now</small></div>
-      </article>
-      <article class="lock-notification liquid-surface">
-        <span class="notification-app-icon" aria-hidden="true">▣</span>
-        <div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div>
-      </article>
+
+      <footer class="lock-notification-footer">
+        <span>Notifications stay here until dismissed</span>
+        <button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button>
+      </footer>
     </section>
 
     <footer class="lock-screen-footer" aria-label="Lock-screen actions">
       <button class="liquid-surface" id="lockQuickSettings" type="button" aria-label="Customise lock screen" title="Customise lock screen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1-.1-1.8l-1.8-.3v-2.8l1.8-.3a8 8 0 0 1 .8-1.7L7.6 6.2 10 4.8l1.1 1.4a8 8 0 0 1 1.8-.1l.3-1.8H16l.3 1.8a8 8 0 0 1 1.7.8l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 .1 1.8l1.8.3v2.8l-1.8.3Z"/></svg>
       </button>
-      <div class="lock-unlock-hint" aria-hidden="true">Click your account or swipe up to unlock</div>
+      <div class="lock-unlock-hint" aria-hidden="true">Select your account to continue</div>
       <button class="liquid-surface" id="lockPowerButton" type="button" aria-label="Power options" aria-expanded="false" title="Power options">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a8 8 0 1 0 11.6 0"/></svg>
       </button>
@@ -366,7 +407,7 @@
         <label><span><strong>Notifications</strong><small>Show recent alerts</small></span><input id="lockScreenNotificationsToggle" type="checkbox" checked></label>
         <label><span><strong>Depth effect</strong><small>Layer the clock over the wallpaper</small></span><input id="lockScreenDepthToggle" type="checkbox" checked></label>
         <label><span><strong>Account switcher</strong><small>Show the selected local account on the lock screen</small></span><input id="lockScreenAccountToggle" type="checkbox" checked></label>
-        <label><span><strong>Connectivity status</strong><small>Show Wi-Fi and Bluetooth controls at the top</small></span><input id="lockScreenStatusToggle" type="checkbox" checked></label>
+        <label><span><strong>Connectivity controls</strong><small>Show floating Wi-Fi and Bluetooth buttons</small></span><input id="lockScreenStatusToggle" type="checkbox" checked></label>
       </div>
       <label class="lock-customize-greeting"><strong>Greeting</strong><input id="lockScreenGreetingInput" type="text" maxlength="32" placeholder="Welcome back"></label>
       <button type="button" class="lock-customize-done" id="lockCustomizeDone">Done</button>
