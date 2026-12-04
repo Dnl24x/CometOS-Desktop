@@ -30,6 +30,11 @@
     lockScreenGreetingInput:["greeting",el=>el.value.trim()||"Welcome back"],
     lockScreenAccountToggle:["showAccount",el=>el.checked],
     lockScreenStatusToggle:["showStatusBar",el=>el.checked],
+    lockWidgetsToggle:["widgets",el=>el.checked],
+    lockNotificationsToggle:["notifications",el=>el.checked],
+    lockDepthToggle:["depth",el=>el.checked],
+    lockWallpaperSelect:["wallpaper",el=>el.value],
+    lockGreetingInput:["greeting",el=>el.value.trim()||"Welcome back"],
     lockClockFont:["clockFont",el=>el.value],
     lockClockWeight:["clockWeight",el=>Number(el.value)],
     lockClockSpacing:["clockSpacing",el=>Number(el.value)],
@@ -78,7 +83,14 @@
     const notifications=$("#lockNotifications");if(notifications)notifications.hidden=p.notifications===false;
     const quick=$("#lockQuickBar");if(quick&&p.quickActions===false)quick.hidden=true;
     const wallpaper=$(".lock-screen-wallpaper",screen);
-    if(wallpaper) wallpaper.style.setProperty("--lock-wallpaper-dim",String(clamp(p.wallpaperDim,0,65,18)/100));
+    const wallpaperMode=!p.wallpaper||p.wallpaper==="comet"?"desktop":p.wallpaper;
+    ["desktop","comet","moonlit","midnight","aurora","blue"].forEach(name=>screen.classList.toggle("lock-wallpaper-"+name,wallpaperMode===name));
+    if(wallpaper){
+      let desktopImage="";
+      if(!p.backgroundImage&&wallpaperMode==="desktop"){try{desktopImage=$("#wallpaperCanvas")?.toDataURL("image/png")||"";}catch{}}
+      wallpaper.style.backgroundImage=p.backgroundImage?"url('"+p.backgroundImage+"')":desktopImage?"url('"+desktopImage+"')":"";
+      wallpaper.style.setProperty("--lock-wallpaper-dim",String(clamp(p.wallpaperDim,0,65,18)/100));
+    }
   }
   function syncControls(){
     const p=read();
@@ -92,8 +104,8 @@
     const mapping=controlMap[el.id];if(!mapping)return;
     const p=read();p[mapping[0]]=mapping[1](el);write(p);apply();
   }
-  panel.addEventListener("input",event=>{if(event.target?.id)saveControl(event.target);});
-  panel.addEventListener("change",event=>{if(event.target?.id)saveControl(event.target);});
+  document.addEventListener("input",event=>{if(event.target?.id)saveControl(event.target);});
+  document.addEventListener("change",event=>{if(event.target?.id)saveControl(event.target);});
   panel.addEventListener("click",event=>{
     const choice=event.target.closest("[data-lock-wallpaper]");
     if(choice)window.setTimeout(apply,0);
