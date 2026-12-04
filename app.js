@@ -564,7 +564,9 @@ function fitPlacedWidgetsToWorkspace(horizontalShift = 0) {
 }
 
 function fitDesktopIconsToWorkspace(previousScreenPositions = null) {
-  const bounds = workspace.getBoundingClientRect();
+  const iconLayer = $(".desktop-icons", workspace);
+  if (!iconLayer) return;
+  const bounds = iconLayer.getBoundingClientRect();
   const margin = 8;
 
   getDesktopIcons().forEach(icon => {
@@ -585,6 +587,7 @@ function fitDesktopIconsToWorkspace(previousScreenPositions = null) {
     icon.style.left = `${Math.max(margin, Math.min(desiredLeft, maxLeft))}px`;
     icon.style.top = `${Math.max(margin, Math.min(desiredTop, maxTop))}px`;
     icon.style.right = "auto";
+    icon.style.transform = "none";
   });
 
   saveDesktopIcons();
