@@ -363,107 +363,90 @@ function registerDesktopIconDrag(icon) {
   icon.querySelectorAll("*").forEach(child => { if ("draggable" in child) child.draggable = false; });
   icon.addEventListener("dragstart", event => event.preventDefault(), true);
 
-  let gesture = null;
+  let drag = null;
 
-  const beginPortalDrag = () => {
-    if (!gesture || gesture.dragging) return;
-    const rect = icon.getBoundingClientRect();
-    const layer = icon.parentElement;
-    const portal = document.createElement("div");
-    portal.className = "desktop-icons desktop-icons-drag-layer";
-    Object.assign(portal.style, {
-      position: "fixed",
-      inset: "0",
-      zIndex: "10050",
-      overflow: "visible",
-      pointerEvents: "none"
-    });
-    document.body.appendChild(portal);
-    gesture.layer = layer;
-    gesture.portal = portal;
-    gesture.startRect = rect;
-    gesture.dragging = true;
-    icon.classList.add("desktop-icon-dragging");
-    icon.style.position = "absolute";
-    icon.style.left = `${rect.left}px`;
-    icon.style.top = `${rect.top}px`;
-    icon.style.right = "auto";
-    icon.style.transform = "none";
-    icon.style.pointerEvents = "auto";
-    portal.appendChild(icon);
+  const paint = () => {
+    if (!drag || !drag.moved) return;
+    drag.frame = 0;
+    const bounds = workspace.getBoundingClientRect();
+    const maxX = Math.max(bounds.left + 8, bounds.right - drag.width - 8);
+    const maxY = Math.max(bounds.top + 8, bounds.bottom - drag.height - 8);
+    const x = Math.max(bounds.left + 8, Math.min(drag.startLeft + drag.dx, maxX));
+    const y = Math.max(bounds.top + 8, Math.min(drag.startTop + drag.dy, maxY));
+    icon.style.transform = `translate3d(${x - drag.startLeft}px, ${y - drag.startTop}px, 0)`;
+    drag.finalX = x;
+    drag.finalY = y;
   };
 
-  const moveGesture = event => {
-    if (!gesture || event.pointerId !== gesture.pointerId) return;
-    const dx = event.clientX - gesture.startX;
-    const dy = event.clientY - gesture.startY;
-    if (!gesture.dragging && Math.hypot(dx, dy) < 4) return;
-    if (!gesture.dragging) beginPortalDrag();
-
-    const bounds = workspace.getBoundingClientRect();
-    const maxX = Math.max(bounds.left + 8, bounds.right - icon.offsetWidth - 8);
-    const maxY = Math.max(bounds.top + 8, bounds.bottom - icon.offsetHeight - 8);
-    const x = Math.max(bounds.left + 8, Math.min(gesture.startRect.left + dx, maxX));
-    const y = Math.max(bounds.top + 8, Math.min(gesture.startRect.top + dy, maxY));
-    gesture.pending = { x, y };
-    if (!gesture.frame) {
-      gesture.frame = requestAnimationFrame(() => {
-        if (!gesture?.pending) return;
-        gesture.frame = 0;
-        icon.style.left = `${gesture.pending.x}px`;
-        icon.style.top = `${gesture.pending.y}px`;
-      });
-    }
+  const move = event => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.pointerX;
+    const dy = event.clientY - drag.pointerY;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    drag.dx = dx;
+    drag.dy = dy;
+    if (!drag.frame) drag.frame = requestAnimationFrame(paint);
     event.preventDefault();
   };
 
-  const finishGesture = event => {
-    if (!gesture || event.pointerId !== gesture.pointerId) return;
-    const current = gesture;
-    gesture = null;
-    window.removeEventListener("pointermove", moveGesture);
-    window.removeEventListener("pointerup", finishGesture);
-    window.removeEventListener("pointercancel", finishGesture);
+  const finish = event => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const current = drag;
+    drag = null;
     if (current.frame) cancelAnimationFrame(current.frame);
-
-    if (current.dragging) {
+    if (current.moved) {
       const bounds = workspace.getBoundingClientRect();
-      const layer = current.layer;
-      const layerBounds = layer.getBoundingClientRect();
-      const rect = icon.getBoundingClientRect();
-      const maxX = Math.max(bounds.left + 8, bounds.right - icon.offsetWidth - 8);
-      const maxY = Math.max(bounds.top + 8, bounds.bottom - icon.offsetHeight - 8);
-      const x = Math.max(bounds.left + 8, Math.min(current.pending?.x ?? rect.left, maxX));
-      const y = Math.max(bounds.top + 8, Math.min(current.pending?.y ?? rect.top, maxY));
-
-      layer.appendChild(icon);
-      icon.style.position = "absolute";
-      icon.style.left = `${x - layerBounds.left}px`;
-      icon.style.top = `${y - layerBounds.top}px`;
+      const parentBounds = current.parent.getBoundingClientRect();
+      const maxX = Math.max(bounds.left + 8, bounds.right - current.width - 8);
+      const maxY = Math.max(bounds.top + 8, bounds.bottom - current.height - 8);
+      const x = Math.max(bounds.left + 8, Math.min(current.finalX ?? current.startLeft, maxX));
+      const y = Math.max(bounds.top + 8, Math.min(current.finalY ?? current.startTop, maxY));
+      icon.style.left = `${x - parentBounds.left}px`;
+      icon.style.top = `${y - parentBounds.top}px`;
       icon.style.right = "auto";
       icon.style.transform = "none";
-      current.portal.remove();
-      icon.classList.remove("desktop-icon-dragging");
       saveDesktopIcons();
       icon.dataset.suppressNextClick = "true";
-      window.setTimeout(() => { delete icon.dataset.suppressNextClick; }, 400);
+      window.setTimeout(() => { delete icon.dataset.suppressNextClick; }, 350);
     }
+    if (icon.hasPointerCapture?.(event.pointerId)) icon.releasePointerCapture(event.pointerId);
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", finish);
+    window.removeEventListener("pointercancel", finish);
   };
 
   icon.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || gesture) return;
-    gesture = {
+    if (event.button !== 0 || drag || event.target.closest("button[data-no-drag]")) return;
+    const rect = icon.getBoundingClientRect();
+    const parent = icon.parentElement;
+    const parentBounds = parent.getBoundingClientRect();
+    drag = {
       pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startRect: icon.getBoundingClientRect(),
-      dragging: false,
-      pending: null,
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      parent,
+      startLeft: rect.left,
+      startTop: rect.top,
+      width: rect.width,
+      height: rect.height,
+      dx: 0,
+      dy: 0,
+      finalX: rect.left,
+      finalY: rect.top,
+      moved: false,
       frame: 0
     };
-    window.addEventListener("pointermove", moveGesture, { passive: false });
-    window.addEventListener("pointerup", finishGesture);
-    window.addEventListener("pointercancel", finishGesture);
+    // Normalize the original right/top anchored position once, then move only
+    // with a compositor transform. The icon stays in its real desktop layer.
+    icon.style.left = `${rect.left - parentBounds.left}px`;
+    icon.style.top = `${rect.top - parentBounds.top}px`;
+    icon.style.right = "auto";
+    icon.style.transition = "none";
+    icon.setPointerCapture?.(event.pointerId);
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
   });
 
   icon.addEventListener("click", event => {
