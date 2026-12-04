@@ -1,9 +1,9 @@
 {
   "product": "Wippix Desktop",
   "channel": "stable",
-  "latestVersion": "0.1.0",
+  "latestVersion": "0.2.0",
   "minimumSupportedVersion": "0.1.0",
   "publishedAt": "2026-12-04",
   "downloadUrl": "",
-  "notes": "Initial public prototype release feed. Set latestVersion and downloadUrl when a signed Windows skin package is published."
+  "notes": "Evolution Wave: virtual desktops, desktop customisation, app library, window snap layouts, widget themes, Control Centre upgrades, notification quiet mode, icon and Liquid Glass improvements. The browser prototype still requires a native Windows package for installation."
 }
