@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.4.3",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "Settings restored",
+        "items": [
+          "Fixed the redesigned Settings workspace collapsing and hiding its categories and controls",
+          "Gave Settings a defined responsive height with independent scrolling on desktop and mobile",
+          "Protected the Lock Screen Studio and Widget Tray enhancements so optional initialisation errors do not interrupt the rest of the experience"
+        ]
+      },
+      {
+        "title": "Experience assets refreshed",
+        "items": [
+          "Refreshed cache versions for the 0.4.0 and 0.4.1 settings, widget, desktop, lock-screen and Liquid Glass assets"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.4.2",
     "date": "2026-12-04",
     "sections": [
