@@ -1115,7 +1115,7 @@ function openApp(name, sourceElement, preserveFilesPath = false) {
     const notes = $("#notesArea");
     const state = $("#notesSaveState");
     notes.value = localStorage.getItem("desktop.notes") || "";
-    const updateCount = () => { $("#notesCount").textContent = (notes.value.trim() ? notes.value.trim().split(/\\s+/).length : 0) + " words"; };
+    const updateCount = () => { $("#notesCount").textContent = (notes.value.trim() ? notes.value.trim().split(/\s+/).length : 0) + " words"; };
     updateCount();
     notes.addEventListener("input", () => {
       state.textContent = "Saving…";
@@ -1193,7 +1193,6 @@ function openApp(name, sourceElement, preserveFilesPath = false) {
       if (selectedPhoto < 0 && photos.length) selectPhoto(0);
       picker.value = "";
     });
-  }
   } else if (name === "Browser") {
     appContent.innerHTML = `
       <form class="browser-form" id="browserForm">
