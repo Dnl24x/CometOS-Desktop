@@ -1,5 +1,44 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "Settings & personalisation",
+        "items": [
+          "Settings reorganised into clear categories for Appearance, Desktop & Dock, Lock Screen, Widgets, Control Centre and About",
+          "Desktop text controls let you hide the welcome block, replace it with custom text, add a second line, and adjust font, size, colour, alignment and position",
+          "Settings now includes direct access to Widget Studio and Control Centre"
+        ]
+      },
+      {
+        "title": "Lock Screen Studio 2.0",
+        "items": [
+          "Expanded clock design controls for font, weight, letter spacing, colour, opacity and alignment",
+          "New Liquid Glass and Minimal clock appearances alongside Soft Glass, Classic and Outline",
+          "Independent visibility controls for the date and greeting",
+          "Expanded clock sizing and saved preferences across reloads"
+        ]
+      },
+      {
+        "title": "Widgets & desktop",
+        "items": [
+          "Refined widget tray scrolling, drag feedback, hover response and focus states",
+          "Improved widget library access directly from Settings",
+          "Refined desktop text layout and responsive settings navigation"
+        ]
+      },
+      {
+        "title": "Control Centre & Liquid Glass",
+        "items": [
+          "Refined Control Centre surface depth, borders and interaction feedback",
+          "More consistent translucent notification cards",
+          "Unified glass styling across the redesigned Settings experience and lock-screen clock"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-04",
     "sections": [
@@ -100,4 +139,4 @@
       }
     ]
   }
-]
+]\n
