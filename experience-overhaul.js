@@ -223,14 +223,14 @@
     };
     const sync = () => {
       const p=read(KEY_LOCK);
-      controls.lockClockFont.value=p.clockFont||"Manrope";
-      const sizeControl=$("#lockScreenClockSize"); if(sizeControl){sizeControl.min="65";sizeControl.max="180";sizeControl.value=String(Math.max(65,Math.min(180,Number(p.clockSize)||100)));}
-      const styleControl=$("#lockScreenClockStyle"); if(styleControl && ["glass","minimal"].includes(p.clockStyle)) styleControl.value=p.clockStyle;
+      controls.lockClockFont.value=["Manrope","system","serif","rounded"].includes(p.clockFont)?p.clockFont:"Manrope";
+      const sizeControl=$("#lockScreenClockSize"); if(sizeControl){sizeControl.min="65";sizeControl.max="180";sizeControl.step="5";sizeControl.value=String(Math.max(65,Math.min(180,Number(p.clockSize)||100)));}
+      const styleControl=$("#lockScreenClockStyle"); if(styleControl && ["soft","classic","outline","glass","minimal"].includes(p.clockStyle)) styleControl.value=p.clockStyle;
       controls.lockClockWeight.value=String(p.clockWeight||500);
       controls.lockClockSpacing.value=String(Number.isFinite(Number(p.clockSpacing))?p.clockSpacing:-8);
       controls.lockClockColor.value=p.clockColor||"#ffffff";
-      controls.lockClockOpacity.value=String(p.clockOpacity||100);
-      controls.lockClockAlign.value=p.clockAlign||"center";
+      controls.lockClockOpacity.value=String(Math.max(35,Math.min(100,Number(p.clockOpacity)||100)));
+      controls.lockClockAlign.value=["left","center","right"].includes(p.clockAlign)?p.clockAlign:"center";
       controls.lockClockDateVisible.checked=p.showClockDate!==false;
       controls.lockClockGreetingVisible.checked=p.showClockGreeting!==false;
       apply();
@@ -248,9 +248,8 @@
     ids.forEach(id=>{controls[id].addEventListener("input",save);controls[id].addEventListener("change",save);});
     const styleSelect=$("#lockScreenClockStyle");
     if(styleSelect){
-      const glass=document.createElement("option");glass.value="glass";glass.textContent="Liquid Glass";
-      const minimal=document.createElement("option");minimal.value="minimal";minimal.textContent="Minimal";
-      styleSelect.append(glass,minimal);
+      if(!styleSelect.querySelector('option[value="glass"]')){const glass=document.createElement("option");glass.value="glass";glass.textContent="Liquid Glass";styleSelect.append(glass);}
+      if(!styleSelect.querySelector('option[value="minimal"]')){const minimal=document.createElement("option");minimal.value="minimal";minimal.textContent="Minimal";styleSelect.append(minimal);}
     }
     const size=$("#lockScreenClockSize");
     if(size){size.min="65";size.max="180";size.step="5";}
