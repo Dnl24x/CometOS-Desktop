@@ -47,7 +47,7 @@
     button.className = "top-island notification-centre-trigger glass-panel liquid-surface";
     button.setAttribute("aria-label", "Open notification centre");
     button.setAttribute("aria-expanded", "false");
-    button.innerHTML = '<span aria-hidden="true">♧</span><i></i>';
+    button.innerHTML = '<span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><i></i>';
     cluster.insertBefore(button, $("#controlCentreButton"));
     const panel = document.createElement("section");
     panel.id = "notificationCentrePanel";
