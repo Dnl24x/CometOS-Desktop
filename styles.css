@@ -3089,3 +3089,6 @@ html, body {
 body.dock-magnification-off .dock-app:hover { transform: none !important; box-shadow: none !important; }
 .settings-subheading { padding: 12px 0 2px; border-top: 1px solid rgba(255,255,255,.10); margin-top: 4px; }
 .settings-subheading .eyebrow { letter-spacing: .16em; }
+
+.desktop-icon .folder-icon, .desktop-icon .bin-icon, .desktop-icon .pinned-app-art { transform: scale(var(--desktop-icon-scale, 1)); transform-origin: center; }
+.desktop-icon > span:last-child { font-size: calc(10px * var(--desktop-icon-scale, 1)); }
