@@ -135,6 +135,25 @@
       return "appearance";
     };
     original.forEach(node => panels[classify(node)].append(node));
+    const appearanceCard = document.createElement("section");
+    appearanceCard.className = "experience-settings-card";
+    appearanceCard.innerHTML = '<div class="experience-card-heading"><div><span class="eyebrow">PERSONALISE</span><h3>Colour & theme</h3><p>Choose the overall desktop appearance.</p></div></div>' +
+      settingRow("Interface theme","Switch between dark and light desktop styling.",'<select id="experienceTheme"><option value="dark">Dark</option><option value="light">Light</option></select>') +
+      settingRow("Accent colour","Set the highlight colour used by Wippix controls.",'<input id="experienceAccent" type="color" value="#a9d5ff">');
+    panels.appearance.append(appearanceCard);
+    const themeControl = $("#experienceTheme"), accentControl = $("#experienceAccent");
+    const themePrefs = read("wippix.experience.appearance.v1");
+    themeControl.value = themePrefs.theme === "light" ? "light" : "dark";
+    accentControl.value = /^#[0-9a-f]{6}$/i.test(themePrefs.accent||"") ? themePrefs.accent : "#a9d5ff";
+    const applyTheme = () => {
+      const prefs = {theme:themeControl.value,accent:accentControl.value};
+      write("wippix.experience.appearance.v1",prefs);
+      document.body.classList.toggle("theme-light",prefs.theme==="light");
+      document.documentElement.style.setProperty("--wippix-accent",prefs.accent);
+    };
+    themeControl.addEventListener("change",applyTheme);
+    accentControl.addEventListener("input",applyTheme);
+    applyTheme();
     const appearanceNote = document.createElement("p");
     appearanceNote.className = "settings-note";
     appearanceNote.textContent = "Liquid Glass and motion preferences apply across the desktop interface.";
