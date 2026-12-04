@@ -101,6 +101,8 @@
     if (!backdrop || !win || !header) return;
     let switcher = null;
     function visible() { return !backdrop.hidden && !win.classList.contains("is-minimized"); }
+    let snapDragStarted = false;
+    header.addEventListener("pointerdown", event => { snapDragStarted = event.button === 0; });
     function snap(side) {
       if (!visible()) return;
       win.classList.remove("is-maximized");
@@ -119,6 +121,8 @@
       else delete win.dataset.snapPreview;
     });
     header.addEventListener("pointerup", event => {
+      if (!snapDragStarted) return;
+      snapDragStarted = false;
       const edge = 18;
       if (event.clientX <= edge) snap("left");
       else if (event.clientX >= innerWidth - edge) snap("right");
