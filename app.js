@@ -1507,30 +1507,60 @@ $("#wallpaperSelect").addEventListener("change", event => {
   window.dispatchEvent(new CustomEvent("comet:wallpaper", { detail: event.target.value }));
 });
 
-// Wippix AI dock search expands/collapses into a compact pill.
-const cometForm = $("#cometForm");
-const cometInput = $("#cometInput");
-const collapseCometButton = $("#collapseCometButton");
-function setCometCollapsed(collapsed) {
-  cometForm.classList.toggle("comet-collapsed", collapsed);
-  cometForm.setAttribute("aria-label", collapsed ? "Wippix AI collapsed" : "Wippix AI");
-  collapseCometButton.setAttribute("aria-label", collapsed ? "Expand Wippix AI" : "Minimise Wippix AI");
-  collapseCometButton.title = collapsed ? "Expand Wippix AI" : "Minimise Wippix AI";
-  cometForm.title = "Wippix AI";
-  collapseCometButton.textContent = collapsed ? "✦" : "−";
-  if (!collapsed) setTimeout(() => cometInput.focus(), 280);
+// Wippix AI: separate floating assistant, launched from the menu bar.
+const wippixAIButton = $("#wippixAIButton");
+const wippixAIPanel = $("#wippixAIPanel");
+const wippixAIForm = $("#wippixAIForm");
+const wippixAIInput = $("#wippixAIInput");
+const wippixAIMinimise = $("#wippixAIMinimise");
+let wippixAIHideTimer = 0;
+
+function openWippixAI() {
+  window.clearTimeout(wippixAIHideTimer);
+  wippixAIPanel.hidden = false;
+  wippixAIPanel.setAttribute("aria-hidden", "false");
+  wippixAIButton.setAttribute("aria-expanded", "true");
+  requestAnimationFrame(() => {
+    wippixAIPanel.classList.add("is-visible");
+    requestAnimationFrame(() => wippixAIPanel.classList.add("is-open"));
+  });
+  window.setTimeout(() => wippixAIInput.focus(), 300);
+  playUISound("open");
 }
-collapseCometButton.addEventListener("click", () => {
-  const collapsed = !cometForm.classList.contains("comet-collapsed");
-  playUISound(collapsed ? "close" : "open");
-  setCometCollapsed(collapsed);
+
+function minimiseWippixAI() {
+  if (wippixAIPanel.hidden) return;
+  wippixAIPanel.classList.remove("is-open", "is-visible");
+  wippixAIPanel.setAttribute("aria-hidden", "true");
+  wippixAIButton.setAttribute("aria-expanded", "false");
+  wippixAIHideTimer = window.setTimeout(() => {
+    wippixAIPanel.hidden = true;
+    wippixAIInput.blur();
+  }, 260);
+  playUISound("close");
+}
+
+wippixAIButton.addEventListener("click", () => {
+  if (wippixAIPanel.hidden) openWippixAI();
+  else minimiseWippixAI();
 });
-cometForm.addEventListener("submit", event => {
+wippixAIMinimise.addEventListener("click", minimiseWippixAI);
+wippixAIForm.addEventListener("submit", event => {
   event.preventDefault();
-  const prompt = cometInput.value.trim();
+  const prompt = wippixAIInput.value.trim();
   if (!prompt) return;
+  // The current prototype has no connected AI service; keep the demo response explicit.
   showToast(`Wippix AI demo: “${prompt}”`);
-  cometInput.value = "";
+  wippixAIInput.value = "";
+});
+document.addEventListener("pointerdown", event => {
+  if (wippixAIPanel.hidden) return;
+  if (!wippixAIPanel.contains(event.target) && !wippixAIButton.contains(event.target)) {
+    minimiseWippixAI();
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !wippixAIPanel.hidden) minimiseWippixAI();
 });
 
 // Persist appearance settings between visits
