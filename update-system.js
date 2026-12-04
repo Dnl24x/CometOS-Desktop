@@ -2,7 +2,7 @@
   "use strict";
   const ROOT = "https://api.github.com/repos/Dnl24x/Desktop";
   const RAW = "https://raw.githubusercontent.com/Dnl24x/Desktop/main/updates";
-  const CURRENT_VERSION = "0.4.5";
+  const CURRENT_VERSION = "0.5.0";
   const FIRST_INSTALL_BASELINE = "a15ebddf92da1d9a3cde419de6c7fc3790e3caa0";
   const KEYS = {
     seenCommit: "desktop.updates.seen-commit.v1",
@@ -60,7 +60,7 @@
     downloadButton.setAttribute("role", "menuitem");
     downloadButton.dataset.updateAction = "download";
     downloadButton.hidden = true;
-    downloadButton.innerHTML = '<span class="update-menu-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></span><span>New update · Download now</span><span class="update-new-dot"></span>';
+    downloadButton.innerHTML = '<span class="update-menu-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></span><span>New update · View release</span><span class="update-new-dot"></span>';
     menu.append(divider, catalogButton, downloadButton);
   }
   function buildModal() {
@@ -146,7 +146,7 @@
     if (button) button.hidden = !updateAvailable;
     if (button && updateAvailable) {
       const label = button.querySelector("span:nth-child(2)");
-      if (label) label.textContent = "New update · Download now";
+      if (label) label.textContent = "New update · View release";
       button.title = "Wippix " + manifest.latestVersion + " is available";
     }
   }
@@ -201,7 +201,7 @@
   }
   function downloadUpdate() {
     if (!updateAvailable || !manifest) return;
-    const destination = manifest.downloadUrl || "https://github.com/Dnl24x/Desktop/releases/latest";
+    const destination = manifest.releaseUrl || "https://github.com/Dnl24x/Desktop/releases";
     window.open(destination, "_blank", "noopener,noreferrer");
   }
   document.addEventListener("click", event => {
