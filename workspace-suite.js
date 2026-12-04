@@ -107,6 +107,8 @@
     const backdrop = $("#appWindowBackdrop"), win = $(".app-window"), header = $(".app-window-header");
     if (!backdrop || !win || !header) return;
     let switcher = null;
+    const switcherApps = ["Files", "Browser", "Gallery", "Music", "Notes", "Settings"];
+    let switcherIndex = 0;
     function visible() { return !backdrop.hidden && !win.classList.contains("is-minimized"); }
     let snapDragStarted = false;
     header.addEventListener("pointerdown", event => { snapDragStarted = event.button === 0; });
@@ -143,22 +145,40 @@
       win.classList.remove("is-snapped"); delete win.dataset.snap;
       if (!maximized) { win.style.removeProperty("--window-snap"); win.style.setProperty("--window-drag-x","0px"); win.style.setProperty("--window-drag-y","0px"); }
     });
-    function cycleWindow() {
-      if (!visible()) return;
+    function cycleWindow(reverse = false) {
       if (!switcher) {
         switcher = document.createElement("div");
         switcher.className = "wippix-window-switcher";
-        switcher.innerHTML = '<span>OPEN WINDOW</span><strong></strong><small>Alt + Tab to switch · Esc to close</small>';
+        switcher.innerHTML = '<span>OPEN APPS</span><strong></strong><small>Release Alt to open · Esc to cancel</small>';
         document.body.appendChild(switcher);
+        const activeName = $("#appWindowTitle")?.textContent;
+        const activeIndex = switcherApps.indexOf(activeName);
+        switcherIndex = activeIndex >= 0 ? activeIndex : 0;
       }
-      const title = $("#appWindowTitle")?.textContent || "Wippix app";
-      $("strong", switcher).textContent = title;
+      switcherIndex = (switcherIndex + (reverse ? -1 : 1) + switcherApps.length) % switcherApps.length;
+      $("strong", switcher).textContent = switcherApps[switcherIndex];
       switcher.hidden = false;
       requestAnimationFrame(() => switcher.classList.add("is-visible"));
     }
+    function launchSelectedApp() {
+      if (!switcher || switcher.hidden) return;
+      const selected = switcherApps[switcherIndex];
+      switcher.classList.remove("is-visible");
+      window.setTimeout(() => { if (switcher) switcher.hidden = true; }, 180);
+      if (selected === "Settings") { $("#openSettings")?.click(); return; }
+      const launcher = document.querySelector('[data-open="' + selected + '"]');
+      if (launcher) launcher.click();
+      else {
+        $("#startMenuButton")?.click();
+        window.setTimeout(() => document.querySelector('.start-menu [data-start-app="' + selected + '"]')?.click(), 100);
+      }
+    }
+    document.addEventListener("keyup", event => {
+      if (event.key === "Alt") launchSelectedApp();
+    });
     document.addEventListener("keydown", event => {
       if (event.altKey && event.key === "Tab") {
-        event.preventDefault(); cycleWindow();
+        event.preventDefault(); cycleWindow(event.shiftKey);
       }
       if (event.key === "Escape" && switcher) {
         switcher.classList.remove("is-visible");
