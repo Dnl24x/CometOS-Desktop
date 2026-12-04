@@ -3071,3 +3071,13 @@ html, body {
 .desktop-folder-icon .folder-icon { display: grid; place-items: center; }
 .desktop-folder-icon > span:last-child { max-width: 92px; overflow-wrap: anywhere; text-align: center; }
 .icon-context-menu { max-width: min(220px, calc(100vw - 16px)); }
+
+/* Interactive widget controls. */
+.placed-widget .focus-timer { display:grid; gap:8px; margin-top:10px; }
+.placed-widget .focus-timer > strong { font:700 27px/1 "Manrope",sans-serif; letter-spacing:.03em; font-variant-numeric:tabular-nums; }
+.placed-widget .focus-timer > div { display:flex; gap:7px; }
+.placed-widget .focus-timer button { border:1px solid rgba(255,255,255,.24); border-radius:9px; padding:6px 10px; color:#fff; background:rgba(255,255,255,.12); font:600 10px "DM Sans",sans-serif; cursor:pointer; }
+.placed-widget .focus-timer button:hover { background:rgba(255,255,255,.22); }
+.placed-widget .task-line { display:flex; align-items:center; gap:8px; margin:8px 0; color:rgba(255,255,255,.88); font-size:11px; cursor:pointer; }
+.placed-widget .task-line input { width:14px; height:14px; margin:0; accent-color:#d9efff; flex:0 0 auto; }
+.placed-widget .task-line.is-complete { color:rgba(255,255,255,.48); text-decoration:line-through; }
