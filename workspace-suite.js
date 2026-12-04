@@ -234,7 +234,7 @@
     const updateCard = document.createElement("div");
     updateCard.className = "wippix-update-settings-card";
     const updateInfo = document.createElement("div");
-    const updateName = document.createElement("strong"); updateName.textContent = "Wippix Desktop · 0.1.0";
+    const updateName = document.createElement("strong"); updateName.textContent = "Wippix Desktop · " + (window.WippixUpdates?.installedVersion || "0.1.0");
     const updateMeta = document.createElement("small"); updateMeta.textContent = "Stable channel · Release feed ready for the future Windows skin";
     updateInfo.append(updateName, updateMeta);
     const updateActions = document.createElement("div");
