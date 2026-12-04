@@ -1,9 +1,9 @@
 {
   "product": "Wippix Desktop",
   "channel": "stable",
-  "latestVersion": "0.4.0",
+  "latestVersion": "0.4.1",
   "minimumSupportedVersion": "0.1.0",
   "publishedAt": "2026-12-04",
   "downloadUrl": "",
-  "notes": "Wippix 0.4.0: redesigned Settings with categories, expanded desktop text customisation, Lock Screen Studio 2.0 with a fully customisable Liquid Glass clock, widget tray refinements, improved Control Centre and notification surfaces, and a unified Liquid Glass polish pass."
+  "notes": "Wippix 0.4.1 Refinement: corrected lock-screen clock sizing and styling, improved Liquid Glass edge definition, tightened settings and widget interactions, and refined responsive behaviour and accessibility."
 }
