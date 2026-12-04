@@ -3091,4 +3091,4 @@ body.dock-magnification-off .dock-app:hover { transform: none !important; box-sh
 .settings-subheading .eyebrow { letter-spacing: .16em; }
 
 .desktop-icon .folder-icon, .desktop-icon .bin-icon, .desktop-icon .pinned-app-art { transform: scale(var(--desktop-icon-scale, 1)); transform-origin: center; }
-.desktop-icon > span:last-child { font-size: calc(10px * var(--desktop-icon-scale, 1)); }
+.desktop-icon > span:last-child { font-size: calc(11px * var(--desktop-icon-scale, 1)); }
