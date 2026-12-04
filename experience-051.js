@@ -15,14 +15,14 @@
   // One-time 0.5.1 migration: show the existing glance cards by default on
   // profiles that never chose a widget visibility preference.
   try {
-    if(localStorage.getItem("wippix.051.lock-defaults")!=="applied"){
+    if(localStorage.getItem("wippix.052.macos-lock-defaults")!=="applied"){
       const initial=read();
-      if(initial.widgets===undefined) initial.widgets=true;
-      if(initial.widgetWeather===undefined) initial.widgetWeather=true;
-      if(initial.widgetNext===undefined) initial.widgetNext=true;
-      if(initial.widgetCalendar===undefined) initial.widgetCalendar=true;
+      if(initial.widgets===undefined) initial.widgets=false;
+      if(initial.widgetWeather===undefined) initial.widgetWeather=false;
+      if(initial.widgetNext===undefined) initial.widgetNext=false;
+      if(initial.widgetCalendar===undefined) initial.widgetCalendar=false;
       write(initial);
-      localStorage.setItem("wippix.051.lock-defaults","applied");
+      localStorage.setItem("wippix.052.macos-lock-defaults","applied");
     }
   } catch {}
   const clamp = (value,min,max,fallback) => Math.max(min,Math.min(max,Number.isFinite(Number(value))?Number(value):fallback));
@@ -73,7 +73,7 @@
     screen.style.setProperty("--lock-glass-strength",String(clamp(p.glassStrength,35,100,88)/100));
     screen.style.setProperty("--wippix-lock-glass-blur",String(12+clamp(p.glassStrength,35,100,88)*0.16)+"px");
     screen.style.setProperty("--wippix-clock-font",fontMap[p.clockFont]||fontMap.Manrope);
-    screen.style.setProperty("--wippix-clock-weight",String(clamp(p.clockWeight,300,700,500)));
+    screen.style.setProperty("--wippix-clock-weight",String(clamp(p.clockWeight,300,700,300)));
     screen.style.setProperty("--wippix-clock-spacing",(clamp(p.clockSpacing,-12,4,-8)/100)+"em");
     screen.style.setProperty("--wippix-clock-color",/^#[0-9a-f]{6}$/i.test(p.clockColor||"")?p.clockColor:"#ffffff");
     screen.style.setProperty("--wippix-clock-opacity",String(clamp(p.clockOpacity,35,100,100)/100));
