@@ -1,9 +1,9 @@
 {
   "product": "Wippix Desktop",
   "channel": "stable",
-  "latestVersion": "0.4.2",
+  "latestVersion": "0.4.3",
   "minimumSupportedVersion": "0.1.0",
   "publishedAt": "2026-12-04",
   "downloadUrl": "",
-  "notes": "Wippix 0.4.2 Startup Recovery: protects the startup-to-lock-screen handoff, guarantees the desktop visibility guard is released, and recovers to the lock screen if its initialisation fails."
+  "notes": "Wippix 0.4.3 Settings & cache repair: restores a usable height to the redesigned Settings workspace, protects optional experience initialisers, and refreshes all 0.4.0/0.4.1 experience assets."
 }
