@@ -1,5 +1,20 @@
 [
   {
+    "version": "0.4.2",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "Startup reliability",
+        "items": [
+          "Fixed a startup failure that could leave the desktop hidden after the boot animation",
+          "Added a recovery path that opens the lock screen if its normal initialisation fails",
+          "Made the lock screen resilient to invalid saved preferences and optional control errors",
+          "Ensured the startup visibility guard is always released, even when setup or lock-screen startup encounters an error"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.4.1",
     "date": "2026-12-04",
     "sections": [
