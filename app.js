@@ -82,7 +82,7 @@ function playUISound(kind = "click") {
 // Give every interactive control a subtle sound unless its own action already played one.
 document.addEventListener("click", event => {
   const control = event.target.closest("button,[role='button'],input[type='checkbox'],input[type='radio'],select,summary");
-  if (!control || control.disabled || control.closest("[aria-hidden='true']")) return;
+  if (!control || control.disabled) return;
   if (performance.now() - lastUISoundAt < 85) return;
   const kind = control.matches("[aria-pressed],input[type='checkbox'],input[type='radio']") ? "toggle" : "click";
   playUISound(kind);
