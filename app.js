@@ -409,7 +409,7 @@ function saveDesktopIcons() {
 function registerDesktopIconDrag(icon) {
   if (icon.dataset.dragRegistered === "true") return;
   icon.dataset.dragRegistered = "true";
-  icon.dataset.desktopIcon = icon.dataset.open || icon.id || icon.dataset.pinnedApp || "desktop-icon";
+  icon.dataset.desktopIcon = icon.dataset.desktopIcon || icon.dataset.open || icon.id || icon.dataset.pinnedApp || "desktop-icon";
   icon.draggable = false;
   icon.querySelectorAll("*").forEach(child => { if ("draggable" in child) child.draggable = false; });
   icon.addEventListener("dragstart", event => event.preventDefault(), true);
@@ -1137,19 +1137,23 @@ function renderDesktopFolders() {
     button.type = "button";
     button.className = "desktop-icon desktop-folder-icon";
     button.dataset.folderName = folder.name;
-    button.style.left = `${Number.isFinite(shortcut.x) ? shortcut.x : 112}px`;
-    button.style.top = `${Number.isFinite(shortcut.y) ? shortcut.y : 20}px`;
+    button.dataset.desktopIcon = `folder:${folder.name}`;
+    let savedIconPositions = [];
+    try { savedIconPositions = JSON.parse(localStorage.getItem(desktopIconStorageKey) || "[]"); } catch {}
+    const savedIconPosition = savedIconPositions.find(item => item.id === button.dataset.desktopIcon);
+    button.style.left = `${Number.isFinite(savedIconPosition?.x) ? savedIconPosition.x : Number.isFinite(shortcut.x) ? shortcut.x : 112}px`;
+    button.style.top = `${Number.isFinite(savedIconPosition?.y) ? savedIconPosition.y : Number.isFinite(shortcut.y) ? shortcut.y : 20}px`;
     button.style.right = "auto";
     button.innerHTML = `<span class="folder-icon" aria-hidden="true"><span class="desktop-folder-glyph">📁</span></span><span></span>`;
     button.lastElementChild.textContent = folder.name;
-    button.addEventListener("click", () => openDesktopFolder(folder.name));
+    button.addEventListener("click", () => openDesktopFolder(folder.name, button));
     $(".desktop-icons").appendChild(button);
     registerDesktopIconDrag(button);
   });
 }
-function openDesktopFolder(name) {
+function openDesktopFolder(name, sourceElement = null) {
   filesPath = [name];
-  openApp("Files", $(".desktop-folder-icon[data-folder-name]"));
+  openApp("Files", sourceElement || $(".desktop-folder-icon[data-folder-name]"));
 }
 function renameDesktopFolder(folder) {
   const nextName = prompt("Rename folder:", folder.name);
