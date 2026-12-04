@@ -3040,3 +3040,23 @@ html, body {
 .desktop-icons .folder-icon .desktop-app-icon { width: 50px; height: 50px; flex: 0 0 50px; }
 .desktop-icons .bin-icon .desktop-app-icon { width: 42px; height: 42px; flex: 0 0 42px; }
 .desktop-icons .pinned-app-art .desktop-app-icon { width: 44px; height: 44px; flex: 0 0 44px; }
+
+
+/* Desktop shortcut drag portal: keep the real icon above workspace clipping while moving. */
+.desktop-icons-drag-layer {
+  position: fixed !important;
+  inset: 0 !important;
+  overflow: visible !important;
+  z-index: 10050 !important;
+  pointer-events: none !important;
+}
+.desktop-icons-drag-layer .desktop-icon,
+.desktop-icon.desktop-icon-dragging {
+  transition: none !important;
+  animation: none !important;
+  will-change: left, top;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
