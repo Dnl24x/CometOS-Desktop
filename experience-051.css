@@ -162,3 +162,30 @@
 @media(prefers-reduced-motion:reduce){
   #lockScreen.wippix-lock-screen-051 *{transition:none!important;animation:none!important}
 }
+
+/* Lock Screen Studio custom-card editor and saved personal glance cards. */
+#lockScreen.wippix-lock-screen-051 .lock-widget-custom{min-width:165px;max-width:260px}
+#lockScreen.wippix-lock-screen-051 .lock-widget-custom .lock-widget-icon{
+  width:34px;height:34px;display:grid;place-items:center;flex:none;
+  border:1px solid rgba(255,255,255,.24);border-radius:12px;
+  background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.06));
+  font-size:16px
+}
+#customLockWidgetStudio .custom-lock-widget-list{display:grid;gap:7px;margin:10px 0}
+#customLockWidgetStudio .custom-lock-widget-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 11px;border:1px solid rgba(255,255,255,.16);border-radius:12px;
+  background:rgba(255,255,255,.07);font-size:10px
+}
+#customLockWidgetStudio .custom-lock-widget-row span{min-width:0;overflow-wrap:anywhere}
+#customLockWidgetStudio .custom-lock-widget-row button,
+#customLockWidgetStudio .custom-lock-widget-add button{
+  flex:none;padding:7px 10px;border:1px solid rgba(255,255,255,.25);border-radius:9px;
+  background:rgba(255,255,255,.13);color:inherit;font-size:10px;cursor:pointer
+}
+#customLockWidgetStudio .custom-lock-widget-add{display:grid;grid-template-columns:1fr 1fr auto;gap:7px}
+#customLockWidgetStudio .custom-lock-widget-add input{
+  min-width:0;width:100%;padding:8px 9px;border:1px solid rgba(255,255,255,.2);
+  border-radius:9px;background:rgba(255,255,255,.08);color:inherit;font-size:10px
+}
+@media(max-width:520px){#customLockWidgetStudio .custom-lock-widget-add{grid-template-columns:1fr}#customLockWidgetStudio .custom-lock-widget-add button{min-height:34px}}
