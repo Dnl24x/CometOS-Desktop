@@ -1,0 +1,147 @@
+/* Wippix Desktop 0.3.0 — right-edge desktop, lock-screen and optical-glass refinement. */
+
+/* Desktop shortcuts live on the right edge. Built-ins bookend the stack. */
+.desktop-icons > .desktop-icon{left:auto;right:18px}
+.desktop-icons > .desktop-icon#recycleBin{top:18px;right:18px;left:auto}
+.desktop-icons > .desktop-icon[data-open="Files"]{top:auto;bottom:18px;right:18px;left:auto}
+.desktop-icons > .desktop-icon.pinned-desktop-app{right:auto}
+.desktop-icons > .desktop-folder-icon{right:auto}
+
+/* Real file-type glyphs: familiar folder, document, image, audio, video, PDF and code symbols. */
+.finder-folder-icon{display:grid;place-items:center;width:58px;height:54px}
+.finder-folder-icon svg{width:49px;height:44px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.24))}
+.finder-folder-icon .finder-type-icon{width:43px;height:43px;fill:none;stroke:#d9eaff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 7px rgba(0,0,0,.25))}
+.finder-icon-document .finder-type-icon,.finder-icon-code .finder-type-icon{stroke:#e8f2ff}
+.finder-icon-image .finder-type-icon{stroke:#8de2c4}
+.finder-icon-audio .finder-type-icon{stroke:#d9b5ff;stroke-width:3.2}
+.finder-icon-video .finder-type-icon{stroke:#ffc58b}
+.finder-icon-pdf .finder-type-icon{stroke:#ffaaa8}
+.finder-icon-document .finder-type-icon path:first-child,.finder-icon-pdf .finder-type-icon path:first-child{fill:rgba(230,241,255,.12)}
+.finder-icon-image .finder-type-icon rect{fill:rgba(104,213,175,.12)}
+.finder-icon-video .finder-type-icon rect{fill:rgba(255,185,120,.12)}
+.finder-folder.finder-file .finder-folder-icon{border-radius:14px;background:radial-gradient(ellipse at 50% 10%,rgba(255,255,255,.12),transparent 75%)}
+.finder-folder span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* App windows use the live optical canvas plus a clear, refractive surface. */
+#appWindowBackdrop .app-window.comet-liquid-window{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  background:
+    radial-gradient(115% 75% at 8% -5%,rgba(255,255,255,.16),transparent 54%),
+    radial-gradient(85% 65% at 100% 100%,rgba(185,220,255,.045),transparent 65%),
+    rgba(224,239,255,.075)!important;
+  border:1px solid rgba(240,249,255,.42)!important;
+  border-radius:26px!important;
+  box-shadow:
+    0 28px 90px rgba(0,8,24,.34),
+    0 3px 12px rgba(0,0,0,.13),
+    inset 0 1.5px 0 rgba(255,255,255,.68),
+    inset 1px 0 0 rgba(255,255,255,.22),
+    inset -1px 0 0 rgba(180,220,255,.18),
+    inset 0 -1.5px 0 rgba(0,0,0,.2)!important;
+  -webkit-backdrop-filter:url(#cometWindowLens) blur(4px) saturate(195%) contrast(1.12)!important;
+  backdrop-filter:url(#cometWindowLens) blur(4px) saturate(195%) contrast(1.12)!important;
+}
+#appWindowBackdrop .app-window.comet-liquid-window::before{
+  content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.30),transparent 17%,transparent 66%,rgba(205,231,255,.13)),
+    radial-gradient(125% 55% at 50% -12%,rgba(255,255,255,.18),transparent 72%),
+    linear-gradient(180deg,rgba(255,255,255,.07),transparent 28%,transparent 78%,rgba(5,15,30,.09));
+  opacity:.92;mix-blend-mode:screen;
+}
+#appWindowBackdrop .app-window.comet-liquid-window::after{
+  content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.56),
+    inset 1px 0 0 rgba(255,255,255,.17),
+    inset -1px 0 0 rgba(191,224,255,.16),
+    inset 0 -1.5px 0 rgba(0,0,0,.20),
+    inset 0 0 0 1px rgba(255,255,255,.045);
+}
+#appWindowBackdrop .app-window.comet-liquid-window>canvas.comet-optical-glass{
+  position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;
+  display:block!important;pointer-events:none!important;opacity:.94;mix-blend-mode:screen;
+}
+#appWindowBackdrop .app-window.comet-liquid-window>.app-window-header,
+#appWindowBackdrop .app-window.comet-liquid-window>.app-window-content{position:relative!important;z-index:1!important;background:transparent!important}
+#appWindowBackdrop .app-window.comet-liquid-window>.app-window-header{
+  border-bottom:1px solid rgba(255,255,255,.24)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 1px 0 rgba(0,0,0,.04);
+}
+#appWindowBackdrop .app-window.comet-liquid-window>.app-window-content{
+  background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 42%,rgba(255,255,255,.018))!important;
+}
+#appWindowBackdrop .app-window.comet-liquid-window .finder-sidebar,
+#appWindowBackdrop .app-window.comet-liquid-window .finder-folder,
+#appWindowBackdrop .app-window.comet-liquid-window .finder-toolbar{
+  -webkit-backdrop-filter:blur(9px) saturate(155%)!important;
+  backdrop-filter:blur(9px) saturate(155%)!important;
+}
+
+/* Lock screen: cinematic depth, cleaner hierarchy and tunable glass. */
+.lock-screen{--lock-glass-strength:.82;--lock-wallpaper-dim:.18}
+.lock-screen::before{
+  background:
+    linear-gradient(180deg,rgba(2,8,20,.10),transparent 32%,rgba(2,8,20,.24)),
+    rgba(3,8,20,var(--lock-wallpaper-dim,.18))!important;
+}
+.lock-screen-wallpaper{transform:scale(1.025);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .5s ease}
+.lock-screen-wallpaper::after{
+  content:"";position:absolute;inset:-18%;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 28%,rgba(74,186,255,.24),transparent 35%),
+    radial-gradient(ellipse at 78% 72%,rgba(141,112,255,.20),transparent 38%),
+    radial-gradient(ellipse at 52% 5%,rgba(255,255,255,.12),transparent 28%);
+  filter:blur(24px);animation:lock-aurora-drift 18s ease-in-out infinite alternate;
+}
+@keyframes lock-aurora-drift{from{transform:translate3d(-2%,1%,0) scale(.98)}to{transform:translate3d(2%,-1.5%,0) scale(1.06)}}
+.lock-screen.is-visible .lock-screen-wallpaper{transform:scale(1)}
+.lock-screen.is-visible:not(.lock-animations-off) .lock-screen-top{animation:lock-header-arrive .65s cubic-bezier(.16,1,.3,1) both}
+.lock-screen.is-visible:not(.lock-animations-off) .lock-clock-block{animation:lock-clock-arrive .9s cubic-bezier(.16,1,.3,1) .08s both}
+.lock-screen.is-visible:not(.lock-animations-off) .lock-widgets{animation:lock-cards-arrive .7s cubic-bezier(.16,1,.3,1) .2s both}
+.lock-screen.is-visible:not(.lock-animations-off) .lock-account-area{animation:lock-cards-arrive .7s cubic-bezier(.16,1,.3,1) .28s both}
+.lock-screen.is-visible:not(.lock-animations-off) .lock-notifications{animation:lock-cards-arrive .7s cubic-bezier(.16,1,.3,1) .34s both}
+.lock-screen.is-visible:not(.lock-animations-off) .lock-screen-footer{animation:lock-header-arrive .6s ease .16s both}
+@keyframes lock-header-arrive{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lock-clock-arrive{from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(9px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes lock-cards-arrive{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.lock-screen-top{position:relative;overflow:hidden;min-height:62px;border-color:rgba(255,255,255,.34);background:linear-gradient(115deg,rgba(255,255,255,.18),rgba(255,255,255,.035) 45%,rgba(150,205,255,.08)),rgba(15,28,48,calc(var(--lock-glass-strength,.82)*.24))!important}
+.lock-widget,.lock-account,.lock-notification,.lock-quick-bar button,.lock-screen-footer button{
+  background:
+    radial-gradient(130% 180% at 12% -35%,rgba(255,255,255,calc(var(--lock-glass-strength,.82)*.36)),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,calc(var(--lock-glass-strength,.82)*.20)),rgba(255,255,255,.025) 48%,rgba(120,185,255,.075)),
+    rgba(15,28,47,calc(var(--lock-glass-strength,.82)*.30))!important;
+  border-color:rgba(255,255,255,calc(var(--lock-glass-strength,.82)*.42))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(195%) contrast(1.08)!important;
+  backdrop-filter:blur(26px) saturate(195%) contrast(1.08)!important;
+  box-shadow:0 16px 40px rgba(0,0,0,.23),inset 0 1.3px 0 rgba(255,255,255,.54),inset 0 -1px 0 rgba(0,0,0,.17),inset 1px 0 0 rgba(255,255,255,.12)!important;
+}
+.lock-clock-style-classic .lock-time{font-family:"DM Sans",sans-serif;font-weight:400;letter-spacing:-.045em;text-shadow:0 8px 28px rgba(0,0,0,.3)}
+.lock-clock-style-soft .lock-time{font-family:Manrope,sans-serif;font-weight:500;letter-spacing:-.075em;text-shadow:0 10px 42px rgba(0,0,0,.28),0 0 38px rgba(195,224,255,.10)}
+.lock-clock-style-outline .lock-time{color:transparent;-webkit-text-stroke:1.35px rgba(255,255,255,.92);text-shadow:0 0 24px rgba(173,216,255,.18);font-weight:600}
+.lock-screen .lock-greeting{letter-spacing:.02em;text-shadow:0 3px 16px rgba(0,0,0,.28)}
+.lock-screen-footer button{width:46px;height:46px;display:grid;place-items:center;font-size:17px}
+.lock-customize-panel{border-color:rgba(255,255,255,.48);background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.055) 45%,rgba(130,190,255,.10)),rgba(12,27,50,.72);box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px 1px rgba(255,255,255,.62),inset 0 -1px 0 rgba(0,0,0,.16)}
+.lock-customize-section label>span{min-width:0}
+.lock-customize-section select,.lock-customize-section input[type="range"]{max-width:48%;accent-color:#b8dcff}
+.lock-customize-section select{padding:8px 10px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff}
+.lock-customize-section select option{color:#15263b}
+.lock-customize-section input[type="range"]{width:44%}
+.lock-screen.lock-animations-off .lock-screen-wallpaper::after{animation:none}
+.lock-screen.lock-animations-off .lock-clock-block,.lock-screen.lock-animations-off .lock-widgets,.lock-screen.lock-animations-off .lock-account-area,.lock-screen.lock-animations-off .lock-notifications,.lock-screen.lock-animations-off .lock-screen-top,.lock-screen.lock-animations-off .lock-screen-footer{animation:none!important}
+
+/* Soft tactile feedback and a shared motion curve. */
+.wippix-refinement-wave button,.wippix-refinement-wave [role="button"]{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.wippix-refinement-wave button:active,.wippix-refinement-wave [role="button"]:active{transform:scale(.975)}
+@media(max-width:700px){
+  .desktop-icons>.desktop-icon#recycleBin{top:12px;right:10px}
+  .desktop-icons>.desktop-icon[data-open="Files"]{right:10px;bottom:88px}
+  .lock-screen-top{width:calc(100% - 24px);margin:10px 12px 0;padding:8px 12px}
+  .lock-customize-panel{right:10px;top:70px;max-height:calc(100dvh - 145px);width:min(360px,calc(100vw - 20px))}
+  .lock-customize-section select,.lock-customize-section input[type="range"]{max-width:100%;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .lock-screen-wallpaper::after{animation:none!important}
+  .lock-screen.is-visible:not(.lock-animations-off) .lock-screen-top,.lock-screen.is-visible:not(.lock-animations-off) .lock-clock-block,.lock-screen.is-visible:not(.lock-animations-off) .lock-widgets,.lock-screen.is-visible:not(.lock-animations-off) .lock-account-area,.lock-screen.is-visible:not(.lock-animations-off) .lock-notifications,.lock-screen.is-visible:not(.lock-animations-off) .lock-screen-footer{animation:none!important}
+}
