@@ -89,7 +89,7 @@
 
   function buildSettings() {
     const modal = $(".settings-modal");
-    if (!modal || modal.dataset.experienceBuilt) return;
+    if (!modal || modal.querySelector(".experience-settings-shell")) return;
     const header = $(".settings-header",modal);
     const original = [...modal.children].filter(node => node !== header);
     const shell = document.createElement("div");
@@ -265,14 +265,19 @@
     if(!tray||!sidebar||!workspace)return;
     tray.addEventListener("dragover",()=>sidebar.classList.add("widget-tray-drag-active"));
     ["dragleave","drop"].forEach(type=>tray.addEventListener(type,()=>sidebar.classList.remove("widget-tray-drag-active")));
-    const observer=new ResizeObserver(()=>{workspace.style.setProperty("--widget-trabounds",sidebar.getBoundingClientRect().width+"px");});
-    observer.observe(sidebar);
+    if (typeof ResizeObserver === "function") {
+      const observer=new ResizeObserver(()=>{workspace.style.setProperty("--widget-trabounds",sidebar.getBoundingClientRect().width+"px");});
+      observer.observe(sidebar);
+    }
   }
 
   function init() {
-    buildSettings();
-    addLockClockControls();
-    improveWidgetTray();
+    try { buildSettings(); }
+    catch (error) { console.error("Wippix Settings could not be assembled.", error); }
+    try { addLockClockControls(); }
+    catch (error) { console.error("Wippix Lock Screen Studio controls could not be assembled.", error); }
+    try { improveWidgetTray(); }
+    catch (error) { console.error("Wippix Widget Tray refinement could not be initialised.", error); }
     document.body.classList.add("wippix-experience-overhaul");
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
