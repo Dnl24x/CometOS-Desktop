@@ -1292,7 +1292,7 @@ function renderPinnedApps() {
     const button = document.createElement("button");
     button.type = "button"; button.className = "desktop-icon pinned-desktop-app";
     button.dataset.open = name; button.dataset.pinnedApp = name;
-    button.style.left = "20px"; button.style.top = `${220 + index * 88}px`; button.style.right = "auto";
+    button.style.left = `${Math.max(12, workspace.clientWidth - 100)}px`; button.style.top = `${112 + index * 88}px`; button.style.right = "auto";
     button.title = `${name} · Right-click or long-press to unpin from desktop`;
     button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"><img class="desktop-app-icon" src="assets/icons/desktop-${appIconNames[name]}.png?v=20261203-desktop-2" alt="" draggable="false"></span></span><span>${name}</span>`;
     button.addEventListener("click", () => openApp(name, button));
@@ -1424,7 +1424,7 @@ function createDesktopFolder() {
   while (filesTree.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) clean = `${base} ${suffix++}`;
   filesTree.children.push({ name: clean, children: [] });
   const count = desktopFolderShortcuts.length;
-  desktopFolderShortcuts.push({ name: clean, x: 12, y: 12 + count * 98 });
+  desktopFolderShortcuts.push({ name: clean, x: Math.max(12, workspace.clientWidth - 112), y: 112 + count * 92 });
   saveFilesTree();
   saveDesktopFolderShortcuts();
   renderDesktopFolders();
@@ -1470,7 +1470,7 @@ function showDesktopContextMenu(event) {
   addAction("New Folder", createDesktopFolder);
   addAction("Arrange Icons", () => {
     const icons = getDesktopIcons().sort((a,b) => {
-      const rank = icon => icon.id === "recycleBin" ? 0 : icon.dataset.open === "Files" ? 1 : 2;
+      const rank = icon => icon.id === "recycleBin" ? 0 : icon.dataset.open === "Files" ? 2 : 1;
       return rank(a) - rank(b);
     });
     const bounds = workspace.getBoundingClientRect();
