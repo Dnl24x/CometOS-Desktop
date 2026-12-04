@@ -87,6 +87,7 @@ document.addEventListener("click", event => {
   const kind = control.matches("[aria-pressed],input[type='checkbox'],input[type='radio']") ? "toggle" : "click";
   playUISound(kind);
 });
+window.playWippixSound = playUISound;
 function enableCometAudio() {
   if (!uiSoundsEnabled || uiSoundVolume <= 0) return Promise.resolve(false);
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
