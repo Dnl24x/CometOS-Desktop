@@ -237,6 +237,8 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
         focusToggle.textContent = "Resume";
         return;
       }
+      if (remaining <= 0) remaining = 25 * 60;
+      paintFocusTime();
       focusToggle.textContent = "Pause";
       focusInterval = window.setInterval(() => {
         remaining = Math.max(0, remaining - 1);
@@ -1852,7 +1854,10 @@ function saveAppearance() {
     reduceMotion: $("#motionToggle").checked,
     wallpaper: $("#wallpaperSelect").value,
     wallpaperImage: desktopWallpaperImage,
-    liquidIcons: liquidIconsToggle.checked
+    liquidIcons: liquidIconsToggle.checked,
+    desktopIconScale: $("#desktopIconScale").value,
+    dockScale: $("#dockScale").value,
+    dockMagnification: $("#dockMagnificationToggle").checked
   };
   try {
     localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance));
@@ -1873,6 +1878,10 @@ try {
     $("#motionToggle").dispatchEvent(new Event("change", { bubbles: true }));
     liquidIconsToggle.checked = savedAppearance.liquidIcons !== false;
     liquidIconsToggle.dispatchEvent(new Event("change", { bubbles: true }));
+    if (Number.isFinite(Number(savedAppearance.desktopIconScale))) $("#desktopIconScale").value = String(Math.max(75, Math.min(125, Number(savedAppearance.desktopIconScale))));
+    if (Number.isFinite(Number(savedAppearance.dockScale))) $("#dockScale").value = String(Math.max(80, Math.min(120, Number(savedAppearance.dockScale))));
+    $("#dockMagnificationToggle").checked = savedAppearance.dockMagnification !== false;
+    applyDesktopSizing();
     if (["silver", "midnight", "custom"].includes(savedAppearance.wallpaper)) {
       $("#wallpaperSelect").value = savedAppearance.wallpaper;
       $("#wallpaperSelect").dispatchEvent(new Event("change", { bubbles: true }));
@@ -1885,6 +1894,16 @@ try {
 } catch (error) {
   console.warn("Desktop appearance settings could not be restored.", error);
 }
+function applyDesktopSizing() {
+  document.documentElement.style.setProperty("--desktop-icon-scale", String(Number($("#desktopIconScale").value || 100) / 100));
+  document.documentElement.style.setProperty("--dock-scale", String(Number($("#dockScale").value || 100) / 100));
+  document.body.classList.toggle("dock-magnification-off", !$("#dockMagnificationToggle").checked);
+}
+$("#desktopIconScale").addEventListener("input", () => { applyDesktopSizing(); saveAppearance(); });
+$("#dockScale").addEventListener("input", () => { applyDesktopSizing(); saveAppearance(); });
+$("#dockMagnificationToggle").addEventListener("change", () => { applyDesktopSizing(); saveAppearance(); });
+applyDesktopSizing();
+
 liquidIconsToggle.addEventListener("change", event => {
   setLiquidIcons(event.target.checked);
   saveAppearance();
