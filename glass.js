@@ -447,7 +447,8 @@
       glGlass.uniform2f(locations.resolution,width,height);
       glGlass.uniform2f(locations.origin,rect.left*dpr,rect.top*dpr);
       glGlass.uniform2f(locations.viewport,backdropSource.width,backdropSource.height);
-      glGlass.uniform1f(locations.cornerRadius,Math.min(24*dpr,width*.22,height*.22));
+      const cssRadius=Number.parseFloat(getComputedStyle(surface).borderTopLeftRadius)||12;
+      glGlass.uniform1f(locations.cornerRadius,Math.min(cssRadius*dpr,width*.48,height*.48));
       glGlass.uniform1f(locations.glassPower,glassPower);
       glGlass.uniform1f(locations.windowGlass,isAppWindowSurface?1:0);
       glGlass.uniform1f(locations.time,frameTime*.00022);
