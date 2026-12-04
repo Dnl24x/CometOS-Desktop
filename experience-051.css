@@ -794,3 +794,169 @@
 @media(prefers-reduced-motion:reduce){
   #lockScreen.wippix-lock-screen-051 *{transition:none!important;animation:none!important}
 }
+
+
+/* Wippix lock screen — complete optical clock redesign.
+   The numerals behave like thin, translucent glass over the live wallpaper.
+   This intentionally replaces the previous opaque white-gradient treatment. */
+#lockScreen.wippix-lock-screen-051{
+  --lock-glass-highlight:rgba(255,255,255,.82);
+  --lock-glass-edge:rgba(228,244,255,.68);
+  background:#071321;
+}
+#lockScreen.wippix-lock-screen-051 .lock-screen-wallpaper{
+  filter:brightness(calc(1 - var(--lock-wallpaper-dim,.18))) saturate(1.16) contrast(1.045);
+  transform:scale(1.025);
+}
+#lockScreen.wippix-lock-screen-051::after{
+  background:
+    linear-gradient(180deg,rgba(3,9,19,.10) 0%,transparent 22%,transparent 68%,rgba(3,9,19,.28) 100%),
+    radial-gradient(ellipse at 50% 17%,rgba(255,255,255,.075),transparent 42%);
+}
+#lockScreen.wippix-lock-screen-051 .lock-main{
+  padding:clamp(42px,9vh,104px) 24px 86px;
+  gap:clamp(13px,2.1vh,23px);
+}
+#lockScreen.wippix-lock-screen-051 .lock-clock-block{
+  width:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  overflow:visible!important;
+  isolation:auto!important;
+  text-align:center;
+}
+#lockScreen.wippix-lock-screen-051 .lock-date{
+  margin:0 0 clamp(5px,.9vh,10px)!important;
+  color:rgba(255,255,255,.88)!important;
+  font-family:var(--wippix-clock-font,"Manrope",system-ui,sans-serif)!important;
+  font-size:clamp(13px,1.2vw,16px)!important;
+  font-weight:600!important;
+  letter-spacing:.012em!important;
+  text-shadow:0 1px 14px rgba(0,0,0,.30)!important;
+}
+#lockScreen.wippix-lock-screen-051 .lock-time{
+  display:block;
+  position:relative;
+  margin:0!important;
+  padding:0 .045em .10em 0!important;
+  font-family:var(--wippix-clock-font,"Manrope",system-ui,sans-serif)!important;
+  font-size:calc(clamp(104px,19.5vh,202px) * var(--lock-clock-scale,1))!important;
+  font-weight:var(--wippix-clock-weight,400)!important;
+  line-height:.86!important;
+  letter-spacing:var(--wippix-clock-spacing,-.075em)!important;
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+  font-kerning:normal;
+  color:rgba(255,255,255,.22)!important;
+  -webkit-text-fill-color:transparent!important;
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,.48) 0%,
+      rgba(242,250,255,.24) 13%,
+      rgba(185,220,250,.12) 32%,
+      rgba(139,190,235,.075) 49%,
+      rgba(225,242,255,.20) 67%,
+      rgba(255,255,255,.43) 83%,
+      rgba(181,218,250,.18) 100%)!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  -webkit-text-stroke:.72px rgba(241,249,255,.58);
+  text-shadow:
+    0 .8px 0 rgba(255,255,255,.55),
+    0 -1px 0 rgba(255,255,255,.22),
+    0 2px 3px rgba(255,255,255,.12),
+    0 8px 24px rgba(0,0,0,.22)!important;
+  filter:url(#wippixLiquidGlassClock) drop-shadow(0 5px 14px rgba(0,0,0,.16))!important;
+  opacity:var(--wippix-clock-opacity,1);
+  transition:font-size .3s ease,filter .3s ease,opacity .3s ease;
+}
+#lockScreen.wippix-lock-screen-051.lock-clock-style-soft .lock-time,
+#lockScreen.wippix-lock-screen-051.lock-clock-style-glass .lock-time{
+  -webkit-text-fill-color:transparent!important;
+  -webkit-text-stroke:.72px rgba(241,249,255,.58)!important;
+  filter:url(#wippixLiquidGlassClock) drop-shadow(0 5px 14px rgba(0,0,0,.16))!important;
+}
+#lockScreen.wippix-lock-screen-051.lock-clock-style-classic .lock-time{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-stroke:0!important;filter:drop-shadow(0 2px 12px rgba(0,0,0,.22))!important;
+}
+#lockScreen.wippix-lock-screen-051.lock-clock-style-outline .lock-time{
+  color:transparent!important;-webkit-text-fill-color:transparent!important;background:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-stroke:1.4px rgba(255,255,255,.86)!important;filter:drop-shadow(0 2px 9px rgba(0,0,0,.22))!important;
+}
+#lockScreen.wippix-lock-screen-051.lock-clock-style-minimal .lock-time{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-stroke:0!important;filter:none!important;
+}
+#lockScreen.wippix-lock-screen-051 .lock-greeting{
+  margin:9px 0 0!important;
+  color:rgba(255,255,255,.76)!important;
+  font-size:clamp(12px,1.15vw,15px)!important;
+  font-weight:500!important;
+  letter-spacing:.018em!important;
+  text-shadow:0 1px 12px rgba(0,0,0,.24)!important;
+}
+#lockScreen.wippix-lock-screen-051 .lock-widgets{
+  width:min(820px,calc(100vw - 44px));
+  gap:10px;
+  margin-top:clamp(8px,1.5vh,16px);
+}
+#lockScreen.wippix-lock-screen-051 .lock-widget{
+  border-color:rgba(245,250,255,.30)!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.045) 58%),
+    rgba(13,29,50,.14)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(185%)!important;
+  backdrop-filter:blur(18px) saturate(185%)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(0,0,0,.10)!important;
+}
+#lockScreen.wippix-lock-screen-051 .lock-account-area{
+  bottom:clamp(8px,2.4vh,25px);
+}
+#lockScreen.wippix-lock-screen-051 .lock-account{
+  gap:7px!important;
+  padding:9px 17px!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025))!important;
+  -webkit-backdrop-filter:blur(16px) saturate(170%)!important;
+  backdrop-filter:blur(16px) saturate(170%)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+#lockScreen.wippix-lock-screen-051 .lock-avatar{
+  border:1px solid rgba(255,255,255,.60)!important;
+  box-shadow:0 4px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.62)!important;
+}
+#lockScreen.wippix-lock-screen-051 .lock-screen-footer button,
+#lockScreen.wippix-lock-screen-051 .lock-quick-bar button{
+  border-color:rgba(255,255,255,.34)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.045)),rgba(12,25,43,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(185%)!important;
+  backdrop-filter:blur(18px) saturate(185%)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -1px 0 rgba(0,0,0,.10)!important;
+}
+@media(max-width:700px){
+  #lockScreen.wippix-lock-screen-051 .lock-main{padding:clamp(38px,8vh,70px) 13px 78px;gap:12px}
+  #lockScreen.wippix-lock-screen-051 .lock-time{font-size:calc(clamp(78px,15vh,126px) * var(--lock-clock-scale,1))!important}
+  #lockScreen.wippix-lock-screen-051 .lock-widgets{width:calc(100vw - 28px);gap:7px;flex-wrap:wrap}
+  #lockScreen.wippix-lock-screen-051 .lock-widget{min-width:calc(50% - 7px);min-height:58px;padding:9px 11px}
+}
+@media(max-height:650px){
+  #lockScreen.wippix-lock-screen-051 .lock-main{padding-top:20px;gap:8px}
+  #lockScreen.wippix-lock-screen-051 .lock-time{font-size:calc(clamp(68px,13vh,106px) * var(--lock-clock-scale,1))!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  #lockScreen.wippix-lock-screen-051 .lock-time{
+    color:rgba(255,255,255,.92)!important;-webkit-text-fill-color:rgba(255,255,255,.92)!important;
+    background:none!important;-webkit-text-stroke:0!important;filter:drop-shadow(0 2px 10px rgba(0,0,0,.24))!important;
+  }
+}
