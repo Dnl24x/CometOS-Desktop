@@ -71,6 +71,7 @@
     screen.style.setProperty("--lock-clock-scale",String(clamp(p.clockSize,65,180,100)/100));
     screen.style.setProperty("--lock-wallpaper-dim",String(clamp(p.wallpaperDim,0,65,18)/100));
     screen.style.setProperty("--lock-glass-strength",String(clamp(p.glassStrength,35,100,88)/100));
+    screen.style.setProperty("--wippix-lock-glass-blur",String(12+clamp(p.glassStrength,35,100,88)*0.16)+"px");
     screen.style.setProperty("--wippix-clock-font",fontMap[p.clockFont]||fontMap.Manrope);
     screen.style.setProperty("--wippix-clock-weight",String(clamp(p.clockWeight,300,700,500)));
     screen.style.setProperty("--wippix-clock-spacing",(clamp(p.clockSpacing,-12,4,-8)/100)+"em");
@@ -118,7 +119,9 @@
       if(el.type==="checkbox")el.checked=Boolean(p[key]);else if(document.activeElement!==el)el.value=String(p[key]);
     });
   }
+  const appManagedControls=new Set(["lockScreenClockFormat","lockScreenClockSize","lockScreenClockStyle","lockScreenWallpaperDim","lockScreenGlassStrength","lockScreenAnimationsToggle","lockScreenQuickActionsToggle","lockScreenWidgetsToggle","lockWidgetWeather","lockWidgetNext","lockWidgetCalendar","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenAccountToggle","lockScreenStatusToggle","lockWidgetsToggle","lockNotificationsToggle","lockDepthToggle","lockWallpaperSelect","lockGreetingInput"]);
   function saveControl(el){
+    if(appManagedControls.has(el.id))return;
     const mapping=controlMap[el.id];if(!mapping)return;
     const p=read();p[mapping[0]]=mapping[1](el);write(p);apply();
   }
@@ -132,7 +135,20 @@
     const observer=new MutationObserver(()=>{if(!panel.hidden)syncControls();});
     observer.observe(panel,{attributes:true,attributeFilter:["hidden"]});
   }
-  window.WippixLockScreen051={apply,sync:syncControls,read};
+  const accountMenu=$("#lockAccountMenu",screen);
+  const accountMenuToggle=$("#lockAccountMenuToggle",screen);
+  const closeAccountMenu=()=>{if(accountMenu){accountMenu.hidden=true;accountMenuToggle?.setAttribute("aria-expanded","false");}};
+  accountMenuToggle?.addEventListener("click",event=>{
+    event.preventDefault();event.stopPropagation();
+    if(!accountMenu)return;
+    const open=accountMenu.hidden;
+    accountMenu.hidden=!open;
+    accountMenuToggle.setAttribute("aria-expanded",String(open));
+  });
+  accountMenu?.addEventListener("click",event=>{if(event.target.closest("[data-account]"))closeAccountMenu();});
+  document.addEventListener("pointerdown",event=>{if(!event.target.closest(".lock-account-area"))closeAccountMenu();});
+  screen.addEventListener("keydown",event=>{if(event.key==="Escape"){closeAccountMenu();if(panel)panel.hidden=true;}});
+  window.WippixLockScreen051={apply,sync:syncControls,read,closeAccountMenu};
   apply();
   syncControls();
   // app.js calls apply() whenever the lock screen is shown or legacy preferences change.
