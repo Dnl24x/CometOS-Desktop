@@ -1038,6 +1038,10 @@ function renderFilesApp() {
 }
 
 function openApp(name, sourceElement, preserveFilesPath = false) {
+  if (name === "Settings") {
+    $("#openSettings").click();
+    return;
+  }
   if (appWindowBusy) return;
   if (appIsMinimized && activeAppName === name) {
     restoreMinimizedApp();
@@ -1205,6 +1209,10 @@ function renderDesktopFolders() {
 }
 function openDesktopFolder(name, sourceElement = null) {
   filesPath = [name];
+  if (!appBackdrop.hidden && activeAppName === "Files") {
+    renderFilesApp();
+    return;
+  }
   openApp("Files", sourceElement || $(".desktop-folder-icon[data-folder-name]"), true);
 }
 function renameDesktopFolder(folder) {
