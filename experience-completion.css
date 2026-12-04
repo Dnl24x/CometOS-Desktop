@@ -114,3 +114,24 @@ body.wippix-experience-overhaul .app-window {
   .finder-view-toggle {order:4}
   .finder-new-folder,.finder-new-file {order:5;flex:1 1 auto}
 }
+
+/* Wippix 0.5.0 — coherent optical Liquid Glass system finish */
+:root{--desktop-brightness:1;--desktop-dim-overlay:0}
+#wallpaperCanvas{filter:brightness(var(--desktop-brightness,1));transition:filter .12s ease}
+.lock-screen .lock-clock-block{position:relative;isolation:isolate;border:1px solid rgba(242,250,255,.34)!important;background:radial-gradient(115% 130% at 12% -20%,rgba(255,255,255,.23),transparent 54%),linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 52%,rgba(110,170,230,.075))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(0,0,0,.13),0 22px 58px rgba(0,0,0,.2)!important;-webkit-backdrop-filter:blur(22px) saturate(185%)!important;backdrop-filter:blur(22px) saturate(185%)!important}
+.lock-screen .lock-clock-block:after{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(108deg,rgba(255,255,255,.17),transparent 22% 76%,rgba(175,220,255,.11));mask:linear-gradient(#000,transparent 75%);z-index:0}
+.lock-screen .lock-time{position:relative;display:inline-block;padding:.02em .12em .08em;border-radius:.18em;background:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.035));-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:1px rgba(255,255,255,.72);text-shadow:0 1px 0 rgba(255,255,255,.35),0 8px 28px rgba(0,0,0,.22),0 0 22px rgba(185,220,255,.26)!important;filter:drop-shadow(0 2px 10px rgba(0,0,0,.16))}
+.lock-screen.lock-clock-style-classic .lock-time,.lock-screen.lock-clock-style-soft .lock-time{color:rgba(255,255,255,.96)!important;-webkit-text-stroke:0;background:none;-webkit-background-clip:border-box;background-clip:border-box}
+.lock-screen.lock-clock-style-minimal .lock-time{color:#fff!important;-webkit-text-stroke:0;background:none;filter:none}
+.lock-screen.lock-clock-style-outline .lock-time{-webkit-text-stroke:1.5px rgba(255,255,255,.88);color:transparent!important;background:none}
+.lock-widget-custom{min-width:150px;max-width:260px}
+.custom-lock-widget-add{display:grid;grid-template-columns:1fr 1.4fr auto;gap:7px;margin-top:10px}
+.custom-lock-widget-add input{min-width:0;width:100%;padding:9px 10px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.09);color:inherit}
+.custom-lock-widget-add button,.custom-lock-widget-row button{padding:8px 11px;border:1px solid rgba(255,255,255,.23);border-radius:10px;background:rgba(255,255,255,.13);color:inherit}
+.custom-lock-widget-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px}
+.custom-lock-widget-row span{min-width:0;overflow-wrap:anywhere}
+.icon-context-menu,.control-centre,.widget-studio-manager,.widget-studio-edit,.settings-modal,.app-window,.notification-centre-panel,.lock-screen .lock-notification{border:1px solid rgba(245,250,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.12),0 22px 70px rgba(0,0,0,.23);-webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%)}
+.icon-context-menu button,.control-centre button,.widget-studio-manager button,.widget-studio-edit button{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.icon-context-menu button:hover,.control-centre button:hover,.widget-studio-manager button:hover,.widget-studio-edit button:hover{background:rgba(255,255,255,.16)}
+#controlCentre .control-slider input[type=range]{accent-color:var(--wippix-accent,#a9d5ff)}
+@media(max-width:700px){.custom-lock-widget-add{grid-template-columns:1fr}.custom-lock-widget-add button{width:100%}.lock-screen .lock-clock-block{max-width:calc(100vw - 28px)}}
