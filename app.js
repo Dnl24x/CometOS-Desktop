@@ -1365,11 +1365,46 @@ function showDesktopContextMenu(event) {
   hideIconContextMenu();
   iconContextMenu = document.createElement("div");
   iconContextMenu.className = "icon-context-menu glass-panel";
-  const create = document.createElement("button");
-  create.type = "button";
-  create.textContent = "New Folder";
-  create.addEventListener("click", () => { hideIconContextMenu(); createDesktopFolder(); });
-  iconContextMenu.appendChild(create);
+  const addAction = (label, callback) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", () => { hideIconContextMenu(); callback(); });
+    iconContextMenu.appendChild(button);
+  };
+  addAction("New Folder", createDesktopFolder);
+  addAction("Arrange Icons", () => {
+    const icons = getDesktopIcons();
+    const bounds = workspace.getBoundingClientRect();
+    const gapX = 12, gapY = 14;
+    const stepX = (icons[0]?.offsetWidth || 78) + gapX;
+    const stepY = (icons[0]?.offsetHeight || 90) + gapY;
+    const columns = Math.max(1, Math.floor((bounds.width - 16) / stepX));
+    icons.forEach((icon, index) => {
+      const width = icon.offsetWidth || 78;
+      const height = icon.offsetHeight || 90;
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      const x = Math.max(8, bounds.width - 8 - width - column * stepX);
+      const y = Math.min(Math.max(8, bounds.height - height - 8), 12 + row * stepY);
+      icon.style.left = `${x}px`;
+      icon.style.top = `${y}px`;
+      icon.style.right = "auto";
+      icon.style.transform = "none";
+    });
+    saveDesktopIcons();
+    showToast("Desktop icons arranged.");
+  });
+  addAction("Refresh Desktop", () => {
+    window.dispatchEvent(new Event("resize"));
+    window.dispatchEvent(new CustomEvent("comet:glass-refresh"));
+    showToast("Desktop refreshed.");
+  });
+  addAction("Show Widgets", () => {
+    const button = document.querySelector("#showWidgetsButton, #mobileWidgetsButton");
+    button?.click();
+  });
+  addAction("Open Settings", () => document.querySelector("#openSettings")?.click());
   document.body.appendChild(iconContextMenu);
   iconContextMenu.style.left = `${Math.max(8, Math.min(event.clientX, innerWidth - 205))}px`;
   iconContextMenu.style.top = `${Math.max(8, Math.min(event.clientY, innerHeight - 90))}px`;
