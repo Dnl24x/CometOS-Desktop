@@ -827,11 +827,24 @@ body[data-device="mobile"] .settings-backdrop[hidden] {
     pointer-events: none !important;
   }
   body[data-device="mobile"] .placed-widget {
-    width: min(190px, calc(100vw - 38px)) !important;
+    width: min(205px, calc(100vw - 38px));
+    min-width: 176px !important;
     min-height: 96px !important;
+    max-width: calc(100vw - 38px) !important;
     padding: 12px !important;
     pointer-events: auto !important;
   }
+  body[data-device="mobile"] .placed-widget .widget-resize {
+    width: 27px;
+    height: 27px;
+    right: 5px;
+    bottom: 5px;
+  }
+  body[data-device="mobile"] .desktop-folder-icon .folder-icon {
+    width: 58px !important;
+    height: 54px !important;
+  }
+  body[data-device="mobile"] .desktop-folder-glyph { font-size: 32px; }
 
   /* Dock: compact, centred, and sized to the actual viewport. */
   body[data-device="mobile"] .dock-area {
