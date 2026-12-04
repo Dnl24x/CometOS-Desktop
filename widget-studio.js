@@ -13,12 +13,18 @@
     ["focus","Focus timer","Custom focus countdown","◉"],["links","Quick links","Your favourite websites","↗"]
   ];
   let state = { tray: DEFAULT_TRAY, widgets: [] };
-  let hasStudioState = false;\n  try { const raw=localStorage.getItem(KEY); hasStudioState=raw!==null; state = {...state, ...(JSON.parse(raw||"{}")||{})}; } catch {}
+  let hasStudioState = false;
+  try { const raw=localStorage.getItem(KEY); hasStudioState=raw!==null; state = {...state, ...(JSON.parse(raw||"{}")||{})}; } catch {}
   if (!Array.isArray(state.tray)) state.tray = [...DEFAULT_TRAY];
   if (!Array.isArray(state.widgets)) state.widgets = [];
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("Widget storage is full. Remove a photo or widget and try again."); } };
   const toast = message => window.dispatchEvent(new CustomEvent("wippix:toast",{detail:{message}}));
-  const catalog = id => CATALOG.find(item=>item[0]===id);\n  if (!hasStudioState) {\n    try { const legacy=JSON.parse(localStorage.getItem("desktop.widgets.v1")||"[]"); state.widgets=legacy.filter(x=>["focus","tasks","schedule"].includes(x.kind)).map(x=>({id:uid(),type:x.kind==="schedule"?"calendar":x.kind,x:x.x||16,y:x.y||16,size:"medium",data:x.kind==="tasks"?{items:["Buy groceries","Walk the dog","Watch Netflix"].map((text,i)=>({text,done:!!x.tasks?.[i]}))}:defaultData(x.kind==="schedule"?"calendar":x.kind)})); } catch {}\n  }\n  canvas.querySelectorAll(".placed-widget:not(.studio-widget)").forEach(card=>{if(card._focusInterval)clearInterval(card._focusInterval);card.remove();});\n  try { localStorage.removeItem("desktop.widgets.v1"); } catch {}
+  const catalog = id => CATALOG.find(item=>item[0]===id);
+  if (!hasStudioState) {
+    try { const legacy=JSON.parse(localStorage.getItem("desktop.widgets.v1")||"[]"); state.widgets=legacy.filter(x=>["focus","tasks","schedule"].includes(x.kind)).map(x=>({id:uid(),type:x.kind==="schedule"?"calendar":x.kind,x:x.x||16,y:x.y||16,size:"medium",data:x.kind==="tasks"?{items:["Buy groceries","Walk the dog","Watch Netflix"].map((text,i)=>({text,done:!!x.tasks?.[i]}))}:defaultData(x.kind==="schedule"?"calendar":x.kind)})); } catch {}
+  }
+  canvas.querySelectorAll(".placed-widget:not(.studio-widget)").forEach(card=>{if(card._focusInterval)clearInterval(card._focusInterval);card.remove();});
+  try { localStorage.removeItem("desktop.widgets.v1"); } catch {}
   const esc = value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const uid = () => "studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
   const defaultData = type => ({
