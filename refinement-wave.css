@@ -184,3 +184,5 @@
 .finder-items-list .finder-folder::after{content:attr(data-files-file);display:none}
 .finder-toolbar .finder-search{min-width:100px;flex:1}
 @media(max-width:700px){.finder-sort-control>span{display:none}.finder-toolbar{flex-wrap:wrap}.finder-toolbar .finder-search{min-width:100px;flex-basis:40%}.finder-sort-control select{min-width:68px}}
+
+.lock-screen-footer button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px rgba(190,220,255,.18))}
