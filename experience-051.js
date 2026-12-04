@@ -147,7 +147,7 @@
   });
   accountMenu?.addEventListener("click",event=>{if(event.target.closest("[data-account]"))closeAccountMenu();});
   document.addEventListener("pointerdown",event=>{if(!event.target.closest(".lock-account-area"))closeAccountMenu();});
-  screen.addEventListener("keydown",event=>{if(event.key==="Escape"){closeAccountMenu();if(panel)panel.hidden=true;}});
+  screen.addEventListener("keydown",event=>{if(event.key==="Escape"){closeAccountMenu();window.closeWippixLockCustomizePanel?.();}});
   window.WippixLockScreen051={apply,sync:syncControls,read,closeAccountMenu};
   apply();
   syncControls();
