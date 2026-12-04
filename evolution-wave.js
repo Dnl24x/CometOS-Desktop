@@ -178,16 +178,54 @@
     const existing=window.WippixNotifications;
     if(existing?.add&&!existing.add.__evolutionWrapped) {
       const original=existing.add.bind(existing);
-      const wrapped=(...args)=>{if(window.WippixNotificationsQuiet)return;return original(...args);};
+      const wrapped=(message,title="Wippix")=>{
+        const muted=read("desktop.notifications.muted.v1",[]);
+        if(window.WippixNotificationsQuiet||muted.includes(String(title)))return;
+        return original(message,title);
+      };
       wrapped.__evolutionWrapped=true;existing.add=wrapped;
     }
     const panel=$("#notificationCentrePanel");
-    if(panel&&!$("#evolutionDndHint")) {
-      const hint=document.createElement("p");hint.id="evolutionDndHint";hint.className="evolution-dnd-hint";hint.textContent="Do Not Disturb is on";hint.hidden=true;
-      $("header",panel)?.after(hint);
-      const sync=()=>{hint.hidden=!window.WippixNotificationsQuiet;};
-      sync();document.addEventListener("click",sync);
+    if(!panel)return;
+    const hint=$("#evolutionDndHint")||document.createElement("p");
+    if(!hint.id){hint.id="evolutionDndHint";hint.className="evolution-dnd-hint";hint.textContent="Do Not Disturb is on";hint.hidden=true;$("header",panel)?.after(hint);}
+    const sync=()=>{hint.hidden=!window.WippixNotificationsQuiet;};
+    sync();
+    if(!$("#evolutionNotificationTools")) {
+      const tools=document.createElement("div");tools.id="evolutionNotificationTools";tools.className="evolution-notification-tools";
+      tools.innerHTML='<label>Show <select id="evolutionNotificationFilter"><option value="all">All apps</option></select></label><button type="button" id="evolutionManageNotifications">Manage apps</button>';
+      hint.after(tools);
+      const settings=document.createElement("section");settings.id="evolutionNotificationSettings";settings.className="evolution-notification-settings";settings.hidden=true;
+      settings.innerHTML='<strong>App notifications</strong><p>Choose which apps can add notifications.</p><div class="evolution-notification-apps"></div>';
+      tools.after(settings);
+      const filter=$("#evolutionNotificationFilter",tools), appList=$(".evolution-notification-apps",settings);
+      const list=$(".notification-centre-list",panel);
+      const updateCards=()=>{
+        const titles=[...new Set(read("desktop.notifications.v1",[]).map(item=>item.title||"Wippix"))];
+        const current=filter.value;
+        filter.innerHTML='<option value="all">All apps</option>'+titles.map(title=>'<option></option>').join("");
+        [...filter.options].forEach((option,index)=>{if(index)option.value=option.textContent=titles[index-1];});
+        if(titles.includes(current))filter.value=current;
+        $(".notification-centre-item",list).forEach(card=>{
+          const title=$("strong",card)?.textContent||"Wippix";card.dataset.notificationApp=title;
+          card.hidden=filter.value!=="all"&&filter.value!==title;
+        });
+        appList.innerHTML="";
+        const muted=read("desktop.notifications.muted.v1",[]);
+        titles.forEach(title=>{
+          const label=document.createElement("label");label.className="evolution-notification-app";
+          const copy=document.createElement("span");copy.textContent=title;
+          const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.checked=!muted.includes(title);
+          checkbox.addEventListener("change",()=>{const next=read("desktop.notifications.muted.v1",[]).filter(x=>x!==title);if(!checkbox.checked)next.push(title);write("desktop.notifications.muted.v1",next);});
+          label.append(copy,checkbox);appList.append(label);
+        });
+      };
+      filter.addEventListener("change",updateCards);
+      $("#evolutionManageNotifications",tools).addEventListener("click",()=>{settings.hidden=!settings.hidden;updateCards();});
+      const observer=new MutationObserver(updateCards);observer.observe(list,{childList:true});
+      updateCards();
     }
+    document.addEventListener("click",sync);
   }
 
   /* 8. Shared motion language for menus, panels, widgets and app windows. */
