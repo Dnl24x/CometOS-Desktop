@@ -297,52 +297,6 @@ body[data-device="mobile"] .modal-backdrop {
   padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
 }
 
-body[data-device="mobile"] .lock-screen-top {
-  padding: max(12px, env(safe-area-inset-top)) 14px 8px;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-}
-
-body[data-device="mobile"] .lock-main {
-  padding: 8px 12px;
-  gap: 12px;
-  overflow-y: auto;
-}
-
-body[data-device="mobile"] .lock-time {
-  font-size: clamp(66px, 19vw, 112px);
-}
-
-body[data-device="mobile"] .lock-widgets {
-  width: 100%;
-  gap: 7px;
-}
-
-body[data-device="mobile"] .lock-widget {
-  min-width: min(100%, 145px);
-  flex: 1 1 42%;
-  min-height: 64px;
-  padding: 9px 10px;
-}
-
-body[data-device="mobile"] .lock-notifications {
-  width: 100%;
-  max-width: 440px;
-}
-
-body[data-device="mobile"] .lock-screen-footer {
-  padding: 8px 14px max(12px, env(safe-area-inset-bottom));
-}
-
-body[data-device="mobile"] .lock-customize-panel,
-body[data-device="mobile"] .lock-pin-panel {
-  width: calc(100% - 20px);
-  max-width: 440px;
-  max-height: calc(100dvh - 20px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 body[data-device="mobile"] .desktop-menubar-dropdown {
   position: fixed;
   top: calc(48px + env(safe-area-inset-top));
@@ -987,67 +941,6 @@ body[data-device="mobile"] .settings-backdrop[hidden] {
     max-width: 520px !important;
     max-height: calc(100dvh - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
     margin: auto !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain !important;
-  }
-
-  /* Lock screen: preserve its design while making every section reachable. */
-  body[data-device="mobile"] .lock-screen {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    height: 100dvh !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain !important;
-    -webkit-overflow-scrolling: touch;
-    z-index: 11000 !important;
-  }
-  body[data-device="mobile"] .lock-screen-top {
-    padding: max(10px, env(safe-area-inset-top)) 12px 8px !important;
-    grid-template-columns: 1fr auto !important;
-    gap: 8px !important;
-  }
-  body[data-device="mobile"] .lock-main {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    max-width: 560px !important;
-    margin: 0 auto !important;
-    padding: 8px 12px 20px !important;
-    gap: 12px !important;
-    overflow: visible !important;
-  }
-  body[data-device="mobile"] .lock-time {
-    font-size: clamp(62px, 18vw, 100px) !important;
-    line-height: 1 !important;
-  }
-  body[data-device="mobile"] .lock-widgets {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    width: 100% !important;
-    gap: 7px !important;
-  }
-  body[data-device="mobile"] .lock-widget {
-    flex: 1 1 42% !important;
-    min-width: min(100%, 140px) !important;
-    min-height: 62px !important;
-    padding: 9px !important;
-  }
-  body[data-device="mobile"] .lock-notifications { width: 100% !important; max-width: 440px !important; }
-  body[data-device="mobile"] .lock-screen-footer {
-    position: sticky !important;
-    bottom: 0 !important;
-    padding: 8px 14px max(12px, env(safe-area-inset-bottom)) !important;
-    background: linear-gradient(180deg, transparent, rgba(5,14,28,.24)) !important;
-  }
-  body[data-device="mobile"] .lock-customize-panel,
-  body[data-device="mobile"] .lock-pin-panel {
-    box-sizing: border-box !important;
-    width: calc(100% - 18px) !important;
-    max-width: 440px !important;
-    max-height: calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     overscroll-behavior: contain !important;
