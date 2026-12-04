@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.1.0",
+    "date": "2026-12-04",
+    "sections": [
+      { "title": "Desktop foundations", "items": ["Liquid Glass desktop prototype", "Dock, desktop shortcuts, folders and widget tray", "Lock screen personalisation and local settings"] },
+      { "title": "Apps & productivity", "items": ["Files, Notes, Gallery, Music and Browser prototype apps", "Draggable desktop widgets and saved layouts"] },
+      { "title": "Coming with the Windows skin", "items": ["Connected release downloads and installation", "Native Windows integration, recovery and uninstall support"] }
+    ]
+  }
+]
