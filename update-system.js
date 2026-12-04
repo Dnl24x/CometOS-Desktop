@@ -2,7 +2,7 @@
   "use strict";
   const ROOT = "https://api.github.com/repos/Dnl24x/Desktop";
   const RAW = "https://raw.githubusercontent.com/Dnl24x/Desktop/main/updates";
-  const CURRENT_VERSION = "0.2.0";
+  const CURRENT_VERSION = "0.3.0";
   const FIRST_INSTALL_BASELINE = "a15ebddf92da1d9a3cde419de6c7fc3790e3caa0";
   const KEYS = {
     seenCommit: "desktop.updates.seen-commit.v1",
@@ -15,6 +15,8 @@
   let latestCommit = null;
   let updateAvailable = false;
   let modal = null;
+  let releaseIntroPending = false;
+  const RELEASE_INTRO_KEY = "desktop.updates.last-intro-version.v1";
 
   function compareVersions(a, b) {
     const parse = value => String(value || "0").split(/[.+-]/).slice(0, 3).map(part => Number.parseInt(part, 10) || 0);
@@ -109,10 +111,32 @@
     if (!response.ok) throw new Error("HTTP " + response.status);
     return response.json();
   }
+  function maybeShowReleaseIntro() {
+    const version = String(manifest?.latestVersion || "");
+    if (!version || localStorage.getItem(RELEASE_INTRO_KEY) === version) return;
+    localStorage.setItem(RELEASE_INTRO_KEY, version);
+    releaseIntroPending = true;
+    const intro = document.createElement("section");
+    intro.className = "wippix-release-intro";
+    intro.setAttribute("aria-label", "Wippix update introduction");
+    intro.innerHTML = '<div class="wippix-release-intro-core"><div class="wippix-release-orb"><span>W</span><i></i></div><p>WIPPIX DESKTOP</p><h1>Update to <strong>Wippix ' + safe(version) + '</strong></h1><div class="wippix-release-progress"><span></span></div><small>Preparing your release notes</small></div>';
+    document.body.appendChild(intro);
+    window.playWippixSound?.("notification");
+    requestAnimationFrame(() => intro.classList.add("is-visible"));
+    window.setTimeout(() => {
+      intro.classList.add("is-leaving");
+      window.setTimeout(() => {
+        intro.remove();
+        releaseIntroPending = false;
+        openCatalog(true);
+      }, 520);
+    }, 2100);
+  }
   async function checkRelease() {
     try {
       manifest = await fetchJson(RAW + "/manifest.json");
       updateAvailable = compareVersions(manifest.latestVersion, CURRENT_VERSION) > 0;
+      maybeShowReleaseIntro();
     } catch (error) {
       console.info("Wippix release feed is not reachable yet.", error);
       updateAvailable = false;
@@ -150,14 +174,19 @@
       const history = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
       const merged = [...entries, ...history].filter((item, index, array) => array.findIndex(other => other.sha === item.sha) === index);
       localStorage.setItem(KEYS.history, JSON.stringify(merged.slice(0, 30)));
-      window.setTimeout(() => {
-        openModal("What’s new", "Here’s what changed since your last visit.", renderCommitGroups(entries), "Build " + newest.sha.slice(0, 7));
-      }, 900);
+      if (releaseIntroPending) {
+        localStorage.setItem(KEYS.seenCommit, newest.sha);
+      } else {
+        window.setTimeout(() => {
+          if (releaseIntroPending) { localStorage.setItem(KEYS.seenCommit, newest.sha); return; }
+          openModal("What’s new", "Here’s what changed since your last visit.", renderCommitGroups(entries), "Build " + newest.sha.slice(0, 7));
+        }, 900);
+      }
     } catch (error) {
       console.info("Wippix commit news could not be checked.", error);
     }
   }
-  async function openCatalog() {
+  async function openCatalog(fromRelease = false) {
     let releases = catalog;
     try { releases = await fetchJson(RAW + "/catalog.json"); } catch {}
     const history = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
@@ -166,7 +195,7 @@
       (release.sections || []).map(section => '<div class="wippix-catalog-group"><strong>' + safe(section.title) + '</strong><ul>' + (section.items || []).map(item => '<li>' + safe(item) + '</li>').join("") + '</ul></div>').join("") + '</section>'
     ).join("");
     const historyHtml = history.length ? '<section class="wippix-release-section"><h3>Recent development commits</h3>' + renderCommitGroups(history) + '</section>' : "";
-    openModal("Update catalogue", "Release notes and the latest development changes.", releaseHtml + historyHtml || '<div class="wippix-update-empty"><strong>No releases yet</strong><p>Release notes will appear here as Wippix versions ship.</p></div>', "Installed version " + CURRENT_VERSION);
+    openModal(fromRelease ? "Wippix " + safe(manifest?.latestVersion || CURRENT_VERSION) : "Update catalogue", fromRelease ? "Your desktop has a fresh update. Here’s everything that changed." : "Release notes and the latest development changes.", releaseHtml + historyHtml || '<div class="wippix-update-empty"><strong>No releases yet</strong><p>Release notes will appear here as Wippix versions ship.</p></div>', "Installed version " + CURRENT_VERSION);
   }
   function downloadUpdate() {
     if (!updateAvailable || !manifest) return;
@@ -183,8 +212,10 @@
   }, true);
   ensureMenuItems();
   buildModal();
-  if (localStorage.getItem("desktop.updates.auto-check") !== "off") checkRelease();
-  checkCommitNews();
+  (async () => {
+    if (localStorage.getItem("desktop.updates.auto-check") !== "off") await checkRelease();
+    await checkCommitNews();
+  })();
   window.WippixUpdates = {
     check: async () => { await checkRelease(); await checkCommitNews(); },
     openCatalogue: openCatalog,
