@@ -582,7 +582,7 @@ function fitPlacedWidgetsToWorkspace(horizontalShift = 0) {
   saveWidgets();
 }
 
-function fitDesktopIconsToWorkspace(previousScreenPositions = null) {
+function fitDesktopIconsToWorkspace() {
   const iconLayer = $(".desktop-icons", workspace);
   if (!iconLayer) return;
   const bounds = iconLayer.getBoundingClientRect();
@@ -592,14 +592,10 @@ function fitDesktopIconsToWorkspace(previousScreenPositions = null) {
     const visualRect = icon.getBoundingClientRect();
     const savedLeft = Number.parseFloat(icon.style.left);
     const savedTop = Number.parseFloat(icon.style.top);
-    const previousPosition = previousScreenPositions?.get(icon);
-
-    const desiredLeft = previousPosition
-      ? previousPosition.left - bounds.left
-      : Number.isFinite(savedLeft) ? savedLeft : visualRect.left - bounds.left;
-    const desiredTop = previousPosition
-      ? previousPosition.top - bounds.top
-      : Number.isFinite(savedTop) ? savedTop : visualRect.top - bounds.top;
+    // Icon coordinates are local to the desktop layer. Keep them there when
+    // the widget sidebar animates; only clamp if the workspace truly gets smaller.
+    const desiredLeft = Number.isFinite(savedLeft) ? savedLeft : visualRect.left - bounds.left;
+    const desiredTop = Number.isFinite(savedTop) ? savedTop : visualRect.top - bounds.top;
 
     const maxLeft = Math.max(margin, bounds.width - icon.offsetWidth - margin);
     const maxTop = Math.max(margin, bounds.height - icon.offsetHeight - margin);
@@ -610,13 +606,6 @@ function fitDesktopIconsToWorkspace(previousScreenPositions = null) {
   });
 
   saveDesktopIcons();
-}
-
-function captureDesktopIconScreenPositions() {
-  return new Map(getDesktopIcons().map(icon => {
-    const rect = icon.getBoundingClientRect();
-    return [icon, { left: rect.left, top: rect.top }];
-  }));
 }
 
 const desktopShell = $(".desktop-shell");
@@ -650,7 +639,6 @@ function afterSidebarLayoutTransition(callback) {
 function setWidgetsHidden(hidden) {
   playUISound(hidden ? "close" : "open");
   const previousWorkspaceLeft = workspace.getBoundingClientRect().left;
-  const previousIconPositions = captureDesktopIconScreenPositions();
 
   document.body.classList.toggle("widgets-hidden", hidden);
   hideWidgetsButton.setAttribute("aria-expanded", String(!hidden));
@@ -659,7 +647,7 @@ function setWidgetsHidden(hidden) {
   afterSidebarLayoutTransition(() => {
     const nextWorkspaceLeft = workspace.getBoundingClientRect().left;
     fitPlacedWidgetsToWorkspace(previousWorkspaceLeft - nextWorkspaceLeft);
-    fitDesktopIconsToWorkspace(previousIconPositions);
+    fitDesktopIconsToWorkspace();
   });
 }
 
