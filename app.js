@@ -1469,7 +1469,7 @@ function showDesktopContextMenu(event) {
   addAction("Open Settings", () => document.querySelector("#openSettings")?.click());
   document.body.appendChild(iconContextMenu);
   iconContextMenu.style.left = `${Math.max(8, Math.min(event.clientX, innerWidth - 205))}px`;
-  iconContextMenu.style.top = `${Math.max(8, Math.min(event.clientY, innerHeight - 90))}px`;
+  iconContextMenu.style.top = `${Math.max(8, Math.min(event.clientY, innerHeight - 270))}px`;
 }
 renderDesktopFolders();
 
