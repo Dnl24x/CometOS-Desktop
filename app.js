@@ -203,7 +203,7 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
   card.dataset.kind = kind;
   card.style.left = `${x}px`;
   card.style.top = `${y}px`;
-  card.draggable = true;
+  card.draggable = false;
 
   card.innerHTML = `
     <button class="widget-close" type="button" aria-label="Remove widget" title="Remove widget">×</button>
