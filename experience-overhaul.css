@@ -79,3 +79,18 @@
 }
 @media(max-width:420px){.experience-settings-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.lock-clock-advanced label{gap:6px}.lock-clock-advanced input[type=range]{width:92px}}
 @media(prefers-reduced-motion:reduce){.experience-settings-nav-item,.experience-action-button,.lock-time,#widgetTray .widget-studio-item{transition:none!important}}
+
+/* Additional desktop and Files interaction polish */
+:root{--wippix-accent:#a9d5ff}
+.experience-settings-panel .setting-row input[type=color]{width:42px;height:30px;padding:2px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(255,255,255,.1)}
+.experience-settings-panel .setting-row select:focus-visible,.experience-settings-panel input:focus-visible,.experience-settings-panel button:focus-visible{outline:2px solid var(--wippix-accent);outline-offset:3px}
+.desktop-icon{transition:filter .2s ease,opacity .2s ease}
+.desktop-icon:hover{filter:drop-shadow(0 7px 14px rgba(0,0,0,.18))}
+.desktop-icon:focus-visible{outline:2px solid var(--wippix-accent);outline-offset:5px;border-radius:14px}
+.finder-folder{transition:background .18s ease,border-color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
+.finder-folder:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.105);box-shadow:0 8px 22px rgba(0,0,0,.10)}
+.finder-folder:active{transform:translateY(0) scale(.985)}
+.finder-folder:focus-visible{outline:2px solid var(--wippix-accent);outline-offset:2px}
+.finder-toolbar button:focus-visible,.finder-sidebar button:focus-visible{outline:2px solid var(--wippix-accent);outline-offset:2px}
+.finder-file-editor:focus-visible{outline:2px solid var(--wippix-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.desktop-icon,.finder-folder{transition:none!important}}
