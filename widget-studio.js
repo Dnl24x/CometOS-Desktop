@@ -20,20 +20,26 @@
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("Widget storage is full. Remove a photo or widget and try again."); } };
   const toast = message => window.dispatchEvent(new CustomEvent("wippix:toast",{detail:{message}}));
   const catalog = id => CATALOG.find(item=>item[0]===id);
-  if (!hasStudioState) {
-    try { const legacy=JSON.parse(localStorage.getItem("desktop.widgets.v1")||"[]"); state.widgets=legacy.filter(x=>["focus","tasks","schedule"].includes(x.kind)).map(x=>({id:uid(),type:x.kind==="schedule"?"calendar":x.kind,x:x.x||16,y:x.y||16,size:"medium",data:x.kind==="tasks"?{items:["Buy groceries","Walk the dog","Watch Netflix"].map((text,i)=>({text,done:!!x.tasks?.[i]}))}:defaultData(x.kind==="schedule"?"calendar":x.kind)})); } catch {}
-  }
-  canvas.querySelectorAll(".placed-widget:not(.studio-widget)").forEach(card=>{if(card._focusInterval)clearInterval(card._focusInterval);card.remove();});
-  try { localStorage.removeItem("desktop.widgets.v1"); } catch {}
   const esc = value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const uid = () => "studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
   const defaultData = type => ({
     clock:{format:"24"},date:{},weather:{city:"Chișinău",condition:"Partly cloudy",temperature:"18°"},
-    tasks:{items:["Plan the day","Finish a project","Take a break"]},
+    tasks:{items:[{text:"Plan the day",done:false},{text:"Finish a project",done:false},{text:"Take a break",done:false}]},
     notes:{text:"Double-click Edit to write something…"},
     calendar:{},focus:{minutes:25,label:"Focus session"},
     links:{items:[{label:"Wikipedia",url:"https://wikipedia.org"},{label:"YouTube",url:"https://youtube.com"}]}
   }[type]||{});
+  if (!hasStudioState) {
+    try {
+      const legacy=JSON.parse(localStorage.getItem("desktop.widgets.v1")||"[]");
+      state.widgets=legacy.filter(x=>["focus","tasks","schedule"].includes(x.kind)).map(x=>({
+        id:uid(),type:x.kind==="schedule"?"calendar":x.kind,x:x.x||16,y:x.y||16,size:"medium",
+        data:x.kind==="tasks"?{items:["Buy groceries","Walk the dog","Watch Netflix"].map((text,i)=>({text,done:!!x.tasks?.[i]}))}:defaultData(x.kind==="schedule"?"calendar":x.kind)
+      }));
+    } catch {}
+  }
+  canvas.querySelectorAll(".placed-widget:not(.studio-widget)").forEach(card=>{if(card._focusInterval)clearInterval(card._focusInterval);card.remove();});
+  try { localStorage.removeItem("desktop.widgets.v1"); } catch {}
   function renderTray() {
     tray.innerHTML = "";
     tray.classList.add("widget-studio-tray");
