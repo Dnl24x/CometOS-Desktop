@@ -169,3 +169,18 @@
 @keyframes release-orb-ring{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.2);opacity:0}}
 @keyframes release-progress{0%{transform:scaleX(0)}70%{transform:scaleX(.82)}100%{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.wippix-release-intro::before,.wippix-release-intro::after,.wippix-release-orb,.wippix-release-orb i,.wippix-release-intro.is-visible .wippix-release-progress span{animation:none!important}.wippix-release-intro-core{opacity:1;transform:none}}
+
+/* Files view controls and compact professional list mode. */
+.finder-sort-control{display:flex;align-items:center;gap:5px;color:rgba(235,244,255,.62);font-size:10px;white-space:nowrap}
+.finder-sort-control select{min-width:74px;padding:7px 8px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(255,255,255,.10);color:#f4f8ff;font-size:10px}
+.finder-sort-control select option{color:#17263a}
+.finder-view-toggle{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(255,255,255,.09);color:#f3f8ff;cursor:pointer}
+.finder-view-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.finder-items-list{display:flex;flex-direction:column;gap:3px;padding:4px}
+.finder-items-list .finder-folder{min-height:52px;flex-direction:row;justify-content:flex-start;gap:13px;padding:5px 12px;border:1px solid transparent;border-radius:10px;text-align:left}
+.finder-items-list .finder-folder-icon{width:38px;height:38px;flex:0 0 38px}
+.finder-items-list .finder-folder-icon svg,.finder-items-list .finder-folder-icon .finder-type-icon{width:34px;height:34px}
+.finder-items-list .finder-folder>span:last-child{flex:1;max-width:none;text-align:left}
+.finder-items-list .finder-folder::after{content:attr(data-files-file);display:none}
+.finder-toolbar .finder-search{min-width:100px;flex:1}
+@media(max-width:700px){.finder-sort-control>span{display:none}.finder-toolbar{flex-wrap:wrap}.finder-toolbar .finder-search{min-width:100px;flex-basis:40%}.finder-sort-control select{min-width:68px}}
