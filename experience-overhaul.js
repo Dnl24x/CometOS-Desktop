@@ -142,6 +142,7 @@
       if (ids.some(id => ["startupLockToggle","lockDepthToggle","lockWidgetsToggle","lockNotificationsToggle","lockWallpaperSelect","lockWallpaperUpload","lockGreetingInput","lockAccountInput","lockCredentialType"].includes(id)) || node.classList.contains("lock-settings-group")) return "lock";
       if (ids.some(id => ["desktopIconScale","dockScale","dockMagnificationToggle","wallpaperSelect","desktopWallpaperUpload","clearDesktopWallpaper"].includes(id))) return "desktop";
       if (ids.some(id => ["glassSlider","motionToggle","liquidIconsToggle","soundEffectsToggle","soundEffectsVolume"].includes(id))) return "appearance";
+      if (node.classList.contains("evolution-settings-section") || node.querySelector(".settings-subheading")) return "desktop";
       if (node.classList.contains("settings-credits") || node.classList.contains("settings-note")) return "about";
       if (node.classList.contains("settings-subheading")) return "desktop";
       return "appearance";
@@ -208,7 +209,7 @@
 
     const aboutCard = document.createElement("section");
     aboutCard.className = "experience-settings-card";
-    aboutCard.innerHTML = '<div class="experience-card-heading"><div><span class="eyebrow">WIPPIX DESKTOP</span><h3>About this build</h3><p>Prototype release information and project credits.</p></div></div><div class="experience-about-version"><strong>Version 0.4.4</strong><span>Experience rebuild</span></div><p class="experience-settings-hint">Created and developed by Dnl24x.</p>';
+    aboutCard.innerHTML = '<div class="experience-card-heading"><div><span class="eyebrow">WIPPIX DESKTOP</span><h3>About this build</h3><p>Prototype release information and project credits.</p></div></div><div class="experience-about-version"><strong>Version 0.4.5</strong><span>Experience rebuild</span></div><p class="experience-settings-hint">Created and developed by Dnl24x.</p>';
     panels.about.prepend(aboutCard);
 
     modal.dataset.experienceBuilt = "true";
@@ -235,6 +236,10 @@
     const controls = Object.fromEntries(ids.map(id=>[id,$("#"+id)]));
     const apply = () => {
       const p = read(KEY_LOCK);
+      const sizeControl = $("#lockScreenClockSize");
+      const styleControl = $("#lockScreenClockStyle");
+      if (sizeControl) p.clockSize = Number(sizeControl.value);
+      if (styleControl) p.clockStyle = styleControl.value;
       const time = $("#lockTime"), block = $(".lock-clock-block"), date = $("#lockDate"), greeting = $("#lockGreeting");
       if (!time || !block) return;
       const font = ({Manrope:'Manrope,"DM Sans",sans-serif',system:'system-ui,sans-serif',serif:'Georgia,serif',rounded:'"Arial Rounded MT Bold",system-ui,sans-serif'})[p.clockFont] || 'Manrope,"DM Sans",sans-serif';
@@ -255,7 +260,7 @@
       const p=read(KEY_LOCK);
       controls.lockClockFont.value=["Manrope","system","serif","rounded"].includes(p.clockFont)?p.clockFont:"Manrope";
       const sizeControl=$("#lockScreenClockSize"); if(sizeControl){sizeControl.min="65";sizeControl.max="180";sizeControl.step="5";sizeControl.value=String(Math.max(65,Math.min(180,Number(p.clockSize)||100)));}
-      const styleControl=$("#lockScreenClockStyle"); if(styleControl && ["soft","classic","outline","glass","minimal"].includes(p.clockStyle)) styleControl.value=p.clockStyle;
+      const styleControl=$("#lockScreenClockStyle"); if(styleControl) styleControl.value=["soft","classic","outline","glass","minimal"].includes(p.clockStyle)?p.clockStyle:"soft";
       controls.lockClockWeight.value=String(p.clockWeight||500);
       controls.lockClockSpacing.value=String(Number.isFinite(Number(p.clockSpacing))?p.clockSpacing:-8);
       controls.lockClockColor.value=p.clockColor||"#ffffff";
@@ -283,8 +288,18 @@
     }
     const size=$("#lockScreenClockSize");
     if(size){size.min="65";size.max="180";size.step="5";}
-    const baseSave=()=>{apply();};
-    ["lockScreenClockFormat","lockScreenClockSize","lockScreenClockStyle","lockScreenGreetingInput"].forEach(id=>$("#"+id)?.addEventListener("input",baseSave));
+    const baseSave=event=>{
+      apply();
+      if(event?.target?.id==="lockScreenClockFormat"){
+        const now=new Date();
+        const clock=$("#lockTime");
+        if(clock) clock.textContent=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",hour12:event.target.value==="12"}).format(now);
+      }
+    };
+    ["lockScreenClockFormat","lockScreenClockSize","lockScreenClockStyle","lockScreenGreetingInput"].forEach(id=>{
+      $("#"+id)?.addEventListener("input",baseSave);
+      $("#"+id)?.addEventListener("change",baseSave);
+    });
     $("#lockCustomizeDone")?.addEventListener("click",()=>window.setTimeout(apply,0));
     $("#lockQuickSettings")?.addEventListener("click",()=>window.setTimeout(sync,0));
     sync();
@@ -293,8 +308,22 @@
   function improveWidgetTray() {
     const tray=$("#widgetTray"), sidebar=$("#widgetSidebar"), workspace=$("#workspace");
     if(!tray||!sidebar||!workspace)return;
-    tray.addEventListener("dragover",()=>sidebar.classList.add("widget-tray-drag-active"));
-    ["dragleave","drop"].forEach(type=>tray.addEventListener(type,()=>sidebar.classList.remove("widget-tray-drag-active")));
+    let dragDepth = 0;
+    tray.addEventListener("dragenter",event=>{
+      if(!event.dataTransfer?.types?.length) return;
+      dragDepth++;
+      sidebar.classList.add("widget-tray-drag-active");
+    });
+    tray.addEventListener("dragover",event=>{event.preventDefault();sidebar.classList.add("widget-tray-drag-active");});
+    tray.addEventListener("dragleave",event=>{
+      if(event.relatedTarget && tray.contains(event.relatedTarget)) return;
+      dragDepth=Math.max(0,dragDepth-1);
+      if(!dragDepth) sidebar.classList.remove("widget-tray-drag-active");
+    });
+    tray.addEventListener("drop",()=>{dragDepth=0;sidebar.classList.remove("widget-tray-drag-active");});
+    tray.addEventListener("dragend",()=>{dragDepth=0;sidebar.classList.remove("widget-tray-drag-active");});
+    tray.addEventListener("pointerenter",()=>sidebar.classList.add("widget-tray-hover"));
+    tray.addEventListener("pointerleave",()=>sidebar.classList.remove("widget-tray-hover"));
     if (typeof ResizeObserver === "function") {
       const observer=new ResizeObserver(()=>{workspace.style.setProperty("--widget-trabounds",sidebar.getBoundingClientRect().width+"px");});
       observer.observe(sidebar);
