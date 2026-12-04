@@ -228,6 +228,35 @@
     const applyOpacity = () => document.documentElement.style.setProperty("--widget-opacity", String(Number(widgetRange.value) / 100));
     applyOpacity();
     widgetRange.addEventListener("input", () => { prefs.widgetOpacity = Number(widgetRange.value) / 100; save(); applyOpacity(); });
+    const updateHeading = document.createElement("div");
+    updateHeading.className = "settings-subheading";
+    updateHeading.innerHTML = '<span class="eyebrow">SYSTEM & UPDATES</span>';
+    const updateCard = document.createElement("div");
+    updateCard.className = "wippix-update-settings-card";
+    const updateInfo = document.createElement("div");
+    const updateName = document.createElement("strong"); updateName.textContent = "Wippix Desktop · 0.1.0";
+    const updateMeta = document.createElement("small"); updateMeta.textContent = "Stable channel · Release feed ready for the future Windows skin";
+    updateInfo.append(updateName, updateMeta);
+    const updateActions = document.createElement("div");
+    updateActions.className = "wippix-update-settings-actions";
+    const checkButton = document.createElement("button"); checkButton.type = "button"; checkButton.textContent = "Check for updates"; checkButton.id = "settingsCheckUpdates";
+    const catalogButton = document.createElement("button"); catalogButton.type = "button"; catalogButton.textContent = "What’s new"; catalogButton.id = "settingsOpenCatalogue";
+    updateActions.append(checkButton, catalogButton);
+    updateCard.append(updateInfo, updateActions);
+    const autoRow = document.createElement("label"); autoRow.className = "setting-row";
+    const autoCopy = document.createElement("span");
+    const autoTitle = document.createElement("strong"); autoTitle.textContent = "Automatically check for updates";
+    const autoDescription = document.createElement("small"); autoDescription.textContent = "Checks the Wippix release feed when the desktop starts";
+    autoCopy.append(autoTitle, autoDescription);
+    const autoToggle = document.createElement("input"); autoToggle.type = "checkbox"; autoToggle.checked = localStorage.getItem("desktop.updates.auto-check") !== "off"; autoToggle.id = "settingsAutoUpdateCheck";
+    autoRow.append(autoCopy, autoToggle);
+    const credits = $(".settings-credits", modal);
+    credits?.insertAdjacentElement("beforebegin", autoRow);
+    autoRow.insertAdjacentElement("beforebegin", updateCard);
+    updateCard.insertAdjacentElement("beforebegin", updateHeading);
+    checkButton.addEventListener("click", async () => { await window.WippixUpdates?.check(); toast("Update check complete."); });
+    catalogButton.addEventListener("click", () => window.WippixUpdates?.openCatalogue());
+    autoToggle.addEventListener("change", () => { localStorage.setItem("desktop.updates.auto-check", autoToggle.checked ? "on" : "off"); toast(autoToggle.checked ? "Automatic update checks enabled." : "Automatic update checks paused."); });
   }
 
   function init() {
