@@ -5,7 +5,8 @@
   const $ = (selector, root=document) => root.querySelector(selector);
   const screen = $("#lockScreen");
   const panel = $("#lockCustomizePanel");
-  if (!screen || !panel) return;
+  // The visual renderer must work even if the optional Studio panel is absent.
+  if (!screen) { console.warn("Wippix lock-screen renderer: #lockScreen was not found."); return; }
   const read = () => {
     try { const value=JSON.parse(localStorage.getItem(KEY)||"{}"); return value&&typeof value==="object"&&!Array.isArray(value)?value:{}; }
     catch { return {}; }
@@ -94,7 +95,11 @@
     const account=$(".lock-account-area",screen);if(account)account.hidden=p.showAccount===false;
     const status=$("#lockStatusBar");if(status)status.hidden=p.showStatusBar===false;
     const notifications=$("#lockNotifications");if(notifications)notifications.hidden=p.notifications===false;
-    const quick=$("#lockQuickBar");if(quick&&p.quickActions===false)quick.hidden=true;
+    const quick=$("#lockQuickBar");
+    if(quick){
+      if(p.quickActions===false) quick.hidden=true;
+      else if(window.wippixLockQuickActionActive===true) quick.hidden=false;
+    }
     const wallpaper=$(".lock-screen-wallpaper",screen);
     const wallpaperMode=!p.wallpaper||p.wallpaper==="comet"?"desktop":p.wallpaper;
     ["desktop","comet","moonlit","midnight","aurora","blue"].forEach(name=>screen.classList.toggle("lock-wallpaper-"+name,wallpaperMode===name));
@@ -108,7 +113,7 @@
   function syncControls(){
     const p=read();
     Object.entries(controlMap).forEach(([id,[key]])=>{
-      const el=$("#"+id,panel)||$("#"+id);if(!el)return;
+      const el=(panel?$("#"+id,panel):null)||$("#"+id);if(!el)return;
       if(p[key]===undefined)return;
       if(el.type==="checkbox")el.checked=Boolean(p[key]);else if(document.activeElement!==el)el.value=String(p[key]);
     });
@@ -119,14 +124,19 @@
   }
   document.addEventListener("input",event=>{if(event.target?.id)saveControl(event.target);});
   document.addEventListener("change",event=>{if(event.target?.id)saveControl(event.target);});
-  panel.addEventListener("click",event=>{
-    const choice=event.target.closest("[data-lock-wallpaper]");
-    if(choice)window.setTimeout(apply,0);
-  });
-  const observer=new MutationObserver(()=>{if(!panel.hidden)syncControls();});
-  observer.observe(panel,{attributes:true,attributeFilter:["hidden"]});
+  if(panel){
+    panel.addEventListener("click",event=>{
+      const choice=event.target.closest("[data-lock-wallpaper]");
+      if(choice)window.setTimeout(apply,0);
+    });
+    const observer=new MutationObserver(()=>{if(!panel.hidden)syncControls();});
+    observer.observe(panel,{attributes:true,attributeFilter:["hidden"]});
+  }
+  window.WippixLockScreen051={apply,sync:syncControls,read};
   apply();
   syncControls();
-  window.WippixLockScreen051={apply,sync:syncControls,read};
+  // Re-apply when the lock surface is shown, including after legacy visibility changes.
+  const visibilityObserver=new MutationObserver(()=>{if(screen.classList.contains("is-visible"))apply();});
+  visibilityObserver.observe(screen,{attributes:true,attributeFilter:["class"]});
   console.info("Wippix 0.5.1 lock-screen renderer connected.");
 })();
