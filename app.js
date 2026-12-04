@@ -2311,6 +2311,8 @@ function applyLockPrefs(prefs = readLockPrefs()) {
   [prefs.widgetWeather === true, prefs.widgetNext === true, prefs.widgetCalendar === true].forEach((visible, index) => { if (lockWidgetCards[index]) lockWidgetCards[index].hidden = !visible; });
   $("#lockNotifications").hidden = prefs.notifications === false;
   $("#lockGreeting").textContent = prefs.greeting || "Welcome back";
+  // Re-run the 0.5.1 renderer after legacy lock preferences are applied.
+  window.WippixLockScreen051?.apply();
 }
 function updateLockClock() {
   const now = new Date();
