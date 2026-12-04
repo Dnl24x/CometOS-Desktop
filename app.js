@@ -361,80 +361,111 @@ function registerDesktopIconDrag(icon) {
   icon.dataset.desktopIcon = icon.dataset.open || icon.id || icon.dataset.pinnedApp || "desktop-icon";
   icon.draggable = false;
   icon.querySelectorAll("*").forEach(child => { if ("draggable" in child) child.draggable = false; });
-  icon.addEventListener("dragstart", event => { event.preventDefault(); }, true);
+  icon.addEventListener("dragstart", event => event.preventDefault(), true);
 
-  let pointerStart = null;
-  let moved = false;
-  let frame = 0;
-  let pendingPosition = null;
+  let gesture = null;
 
-  const applyDragFrame = () => {
-    frame = 0;
-    if (!pointerStart || !pendingPosition) return;
-    const { x, y } = pendingPosition;
-    icon.style.transform = `translate3d(${x - pointerStart.offsetX}px, ${y - pointerStart.offsetY}px, 0)`;
+  const beginPortalDrag = () => {
+    if (!gesture || gesture.dragging) return;
+    const rect = icon.getBoundingClientRect();
+    const layer = icon.parentElement;
+    const portal = document.createElement("div");
+    portal.className = "desktop-icons desktop-icons-drag-layer";
+    Object.assign(portal.style, {
+      position: "fixed",
+      inset: "0",
+      zIndex: "10050",
+      overflow: "visible",
+      pointerEvents: "none"
+    });
+    document.body.appendChild(portal);
+    gesture.layer = layer;
+    gesture.portal = portal;
+    gesture.startRect = rect;
+    gesture.dragging = true;
+    icon.classList.add("desktop-icon-dragging");
+    icon.style.position = "absolute";
+    icon.style.left = `${rect.left}px`;
+    icon.style.top = `${rect.top}px`;
+    icon.style.right = "auto";
+    icon.style.transform = "none";
+    icon.style.pointerEvents = "auto";
+    portal.appendChild(icon);
+  };
+
+  const moveGesture = event => {
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    const dx = event.clientX - gesture.startX;
+    const dy = event.clientY - gesture.startY;
+    if (!gesture.dragging && Math.hypot(dx, dy) < 4) return;
+    if (!gesture.dragging) beginPortalDrag();
+
+    const bounds = workspace.getBoundingClientRect();
+    const maxX = Math.max(bounds.left + 8, bounds.right - icon.offsetWidth - 8);
+    const maxY = Math.max(bounds.top + 8, bounds.bottom - icon.offsetHeight - 8);
+    const x = Math.max(bounds.left + 8, Math.min(gesture.startRect.left + dx, maxX));
+    const y = Math.max(bounds.top + 8, Math.min(gesture.startRect.top + dy, maxY));
+    gesture.pending = { x, y };
+    if (!gesture.frame) {
+      gesture.frame = requestAnimationFrame(() => {
+        if (!gesture?.pending) return;
+        gesture.frame = 0;
+        icon.style.left = `${gesture.pending.x}px`;
+        icon.style.top = `${gesture.pending.y}px`;
+      });
+    }
+    event.preventDefault();
+  };
+
+  const finishGesture = event => {
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    const current = gesture;
+    gesture = null;
+    window.removeEventListener("pointermove", moveGesture);
+    window.removeEventListener("pointerup", finishGesture);
+    window.removeEventListener("pointercancel", finishGesture);
+    if (current.frame) cancelAnimationFrame(current.frame);
+
+    if (current.dragging) {
+      const bounds = workspace.getBoundingClientRect();
+      const layer = current.layer;
+      const layerBounds = layer.getBoundingClientRect();
+      const rect = icon.getBoundingClientRect();
+      const maxX = Math.max(bounds.left + 8, bounds.right - icon.offsetWidth - 8);
+      const maxY = Math.max(bounds.top + 8, bounds.bottom - icon.offsetHeight - 8);
+      const x = Math.max(bounds.left + 8, Math.min(current.pending?.x ?? rect.left, maxX));
+      const y = Math.max(bounds.top + 8, Math.min(current.pending?.y ?? rect.top, maxY));
+
+      layer.appendChild(icon);
+      icon.style.position = "absolute";
+      icon.style.left = `${x - layerBounds.left}px`;
+      icon.style.top = `${y - layerBounds.top}px`;
+      icon.style.right = "auto";
+      icon.style.transform = "none";
+      current.portal.remove();
+      icon.classList.remove("desktop-icon-dragging");
+      saveDesktopIcons();
+      icon.dataset.suppressNextClick = "true";
+      window.setTimeout(() => { delete icon.dataset.suppressNextClick; }, 400);
+    }
   };
 
   icon.addEventListener("pointerdown", event => {
-    if (event.button !== 0) return;
-    const layer = icon.parentElement;
-    const layerBounds = layer.getBoundingClientRect();
-    const iconBounds = icon.getBoundingClientRect();
-    const offsetX = iconBounds.left - layerBounds.left;
-    const offsetY = iconBounds.top - layerBounds.top;
-    pointerStart = {
-      id: event.pointerId,
+    if (event.button !== 0 || gesture) return;
+    gesture = {
+      pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      offsetX,
-      offsetY,
-      maxX: layerBounds.width - icon.offsetWidth - 8,
-      maxY: layerBounds.height - icon.offsetHeight - 8
+      startRect: icon.getBoundingClientRect(),
+      dragging: false,
+      pending: null,
+      frame: 0
     };
-    pendingPosition = { x: offsetX, y: offsetY };
-    moved = false;
-    icon.setPointerCapture(event.pointerId);
+    window.addEventListener("pointermove", moveGesture, { passive: false });
+    window.addEventListener("pointerup", finishGesture);
+    window.addEventListener("pointercancel", finishGesture);
   });
 
-  icon.addEventListener("pointermove", event => {
-    if (!pointerStart || event.pointerId !== pointerStart.id) return;
-    const dx = event.clientX - pointerStart.startX;
-    const dy = event.clientY - pointerStart.startY;
-    if (!moved && Math.hypot(dx, dy) < 5) return;
-    moved = true;
-    icon.classList.add("desktop-icon-dragging");
-    pendingPosition = {
-      x: Math.max(8, Math.min(pointerStart.offsetX + dx, pointerStart.maxX)),
-      y: Math.max(8, Math.min(pointerStart.offsetY + dy, pointerStart.maxY))
-    };
-    if (!frame) frame = window.requestAnimationFrame(applyDragFrame);
-    event.preventDefault();
-  });
-
-  const finishIconMove = event => {
-    if (!pointerStart || event.pointerId !== pointerStart.id) return;
-    if (frame) {
-      window.cancelAnimationFrame(frame);
-      frame = 0;
-    }
-    if (moved && pendingPosition) {
-      const { x, y } = pendingPosition;
-      icon.style.left = `${x}px`;
-      icon.style.top = `${y}px`;
-      icon.style.right = "auto";
-      icon.style.transform = "none";
-      saveDesktopIcons();
-      icon.dataset.suppressNextClick = "true";
-      window.setTimeout(() => { delete icon.dataset.suppressNextClick; }, 0);
-    } else {
-      icon.style.transform = "";
-    }
-    pointerStart = null;
-    pendingPosition = null;
-    icon.classList.remove("desktop-icon-dragging");
-  };
-  icon.addEventListener("pointerup", finishIconMove);
-  icon.addEventListener("pointercancel", finishIconMove);
   icon.addEventListener("click", event => {
     if (icon.dataset.suppressNextClick === "true") {
       event.preventDefault();
