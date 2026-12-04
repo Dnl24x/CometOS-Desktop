@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="refinement-wave.css?v=20261204-0.4.4">
   <link rel="stylesheet" href="experience-overhaul.css?v=20261204-0.4.5">
   <link rel="stylesheet" href="experience-completion.css?v=20261204-0.5.0">
-  <link rel="stylesheet" href="experience-051.css?v=20261204-0.5.1-lockscreen2">
+  <link rel="stylesheet" href="experience-051.css?v=20261204-0.5.1-liquidglass-clock">
   <script src="evolution-wave.js?v=20261204-0.4.4" defer></script>
   <script src="experience-overhaul.js?v=20261204-0.5.1" defer></script>
   <script src="experience-051.js?v=20261204-0.5.1-fix2" defer></script>
@@ -246,6 +246,28 @@
   <button class="mobile-widgets-trigger" id="mobileWidgetsButton" type="button" aria-label="Open widgets" aria-expanded="false">Widgets</button>
 
   <section class="lock-screen" id="lockScreen" aria-label="Desktop lock screen" aria-hidden="true">
+    <svg class="lock-glass-definitions" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+      <defs>
+        <filter id="wippixLiquidGlassClock" x="-16%" y="-18%" width="132%" height="140%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".012 .035" numOctaves="1" seed="11" result="glassTexture"/>
+          <feDisplacementMap in="SourceGraphic" in2="glassTexture" scale="1.15" xChannelSelector="R" yChannelSelector="G" result="refractedGlyph"/>
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.15" result="edgeBlur"/>
+          <feSpecularLighting in="edgeBlur" surfaceScale="2.8" specularConstant=".78" specularExponent="22" lighting-color="#ffffff" result="edgeShine">
+            <fePointLight x="-180" y="-240" z="180"/>
+          </feSpecularLighting>
+          <feComposite in="edgeShine" in2="SourceAlpha" operator="in" result="edgeShineClipped"/>
+          <feOffset in="SourceAlpha" dx="0" dy="1.5" result="depthOffset"/>
+          <feGaussianBlur in="depthOffset" stdDeviation="1.8" result="depthBlur"/>
+          <feFlood flood-color="#061426" flood-opacity=".28" result="depthTint"/>
+          <feComposite in="depthTint" in2="depthBlur" operator="in" result="depthShadow"/>
+          <feMerge>
+            <feMergeNode in="depthShadow"/>
+            <feMergeNode in="refractedGlyph"/>
+            <feMergeNode in="edgeShineClipped"/>
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
     <div class="lock-screen-wallpaper" aria-hidden="true"></div>
     <header class="lock-screen-top" aria-label="Lock-screen status">
       <span id="lockTopDate"></span>
