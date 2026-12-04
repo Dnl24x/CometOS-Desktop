@@ -521,6 +521,7 @@ function registerDesktopIconDrag(icon) {
       icon.style.left = `${x - parentBounds.left}px`;
       icon.style.top = `${y - parentBounds.top}px`;
       icon.style.right = "auto";
+      icon.style.bottom = "auto";
       icon.style.transform = "none";
       window.setTimeout(() => icon.style.removeProperty("transition"), 180);
       icon.classList.remove("desktop-icon-dragging");
@@ -562,6 +563,7 @@ function registerDesktopIconDrag(icon) {
     icon.style.left = `${rect.left - parentBounds.left}px`;
     icon.style.top = `${rect.top - parentBounds.top}px`;
     icon.style.right = "auto";
+    icon.style.bottom = "auto";
     icon.style.transition = "none";
     icon.setPointerCapture?.(event.pointerId);
     window.addEventListener("pointermove", move, { passive: false });
