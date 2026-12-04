@@ -145,3 +145,27 @@
   .lock-screen-wallpaper::after{animation:none!important}
   .lock-screen.is-visible:not(.lock-animations-off) .lock-screen-top,.lock-screen.is-visible:not(.lock-animations-off) .lock-clock-block,.lock-screen.is-visible:not(.lock-animations-off) .lock-widgets,.lock-screen.is-visible:not(.lock-animations-off) .lock-account-area,.lock-screen.is-visible:not(.lock-animations-off) .lock-notifications,.lock-screen.is-visible:not(.lock-animations-off) .lock-screen-footer{animation:none!important}
 }
+
+/* Version reveal: one-time cinematic transition into the new release notes. */
+.wippix-release-intro{position:fixed;inset:0;z-index:31000;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 42%,rgba(69,130,205,.30),transparent 38%),radial-gradient(ellipse at 18% 90%,rgba(77,111,198,.18),transparent 45%),#07101e;color:#f4f8ff;opacity:0;transition:opacity .5s ease}
+.wippix-release-intro::before,.wippix-release-intro::after{content:"";position:absolute;width:min(70vw,650px);aspect-ratio:1;border:1px solid rgba(200,229,255,.12);border-radius:50%;box-shadow:0 0 90px rgba(116,181,255,.10),inset 0 0 90px rgba(116,181,255,.08);animation:release-orbit 7s linear infinite}
+.wippix-release-intro::after{width:min(88vw,850px);animation-duration:11s;animation-direction:reverse;opacity:.5}
+.wippix-release-intro.is-visible{opacity:1}
+.wippix-release-intro.is-leaving{opacity:0;transform:scale(1.035);filter:blur(8px);transition:opacity .5s ease,transform .5s ease,filter .5s ease}
+.wippix-release-intro-core{position:relative;z-index:1;display:grid;justify-items:center;gap:14px;text-align:center;transform:translateY(18px) scale(.97);opacity:0;transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .65s ease}
+.wippix-release-intro.is-visible .wippix-release-intro-core{transform:translateY(0) scale(1);opacity:1}
+.wippix-release-orb{position:relative;display:grid;place-items:center;width:86px;height:86px;border:1px solid rgba(228,243,255,.64);border-radius:27px;background:linear-gradient(145deg,rgba(255,255,255,.36),rgba(255,255,255,.045) 55%,rgba(104,169,240,.12)),rgba(19,42,70,.30);box-shadow:0 0 70px rgba(113,177,255,.25),inset 0 1.5px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(0,0,0,.2);backdrop-filter:blur(22px) saturate(180%);animation:release-orb-float 2.6s ease-in-out infinite}
+.wippix-release-orb span{font:800 38px Manrope,sans-serif;letter-spacing:-.1em;text-shadow:0 4px 18px rgba(130,190,255,.48)}
+.wippix-release-orb i{position:absolute;inset:-9px;border:1px solid rgba(210,234,255,.22);border-radius:32px;animation:release-orb-ring 2.6s ease-out infinite}
+.wippix-release-intro-core>p{margin:8px 0 0;color:rgba(220,236,255,.62);font-size:10px;font-weight:750;letter-spacing:.28em}
+.wippix-release-intro-core h1{margin:0;font:500 clamp(25px,4vw,42px) Manrope,sans-serif;letter-spacing:-.055em}
+.wippix-release-intro-core h1 strong{display:block;margin-top:5px;font-weight:800;background:linear-gradient(100deg,#fff,#b9dcff 45%,#f5fbff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.wippix-release-progress{width:min(260px,65vw);height:2px;margin-top:14px;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.12)}
+.wippix-release-progress span{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#7cbcff,#fff);box-shadow:0 0 14px rgba(143,198,255,.9)}
+.wippix-release-intro.is-visible .wippix-release-progress span{animation:release-progress 2.2s ease-in-out forwards}
+.wippix-release-intro-core>small{color:rgba(218,234,252,.48);font-size:10px;letter-spacing:.04em}
+@keyframes release-orbit{to{transform:rotate(360deg)}}
+@keyframes release-orb-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes release-orb-ring{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.2);opacity:0}}
+@keyframes release-progress{0%{transform:scaleX(0)}70%{transform:scaleX(.82)}100%{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.wippix-release-intro::before,.wippix-release-intro::after,.wippix-release-orb,.wippix-release-orb i,.wippix-release-intro.is-visible .wippix-release-progress span{animation:none!important}.wippix-release-intro-core{opacity:1;transform:none}}
