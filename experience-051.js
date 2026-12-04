@@ -95,7 +95,7 @@
   function syncControls(){
     const p=read();
     Object.entries(controlMap).forEach(([id,[key]])=>{
-      const el=$("#"+id,panel);if(!el)return;
+      const el=$("#"+id,panel)||$("#"+id);if(!el)return;
       if(p[key]===undefined)return;
       if(el.type==="checkbox")el.checked=Boolean(p[key]);else if(document.activeElement!==el)el.value=String(p[key]);
     });
