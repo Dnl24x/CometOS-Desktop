@@ -1,0 +1,110 @@
+/* Wippix Desktop polish wave — square icon lenses and first-frame startup gate. */
+
+/* The optical lens belongs to the icon artwork, not the whole shortcut tile. */
+.desktop-icons .desktop-icon {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 7px 4px !important;
+  gap: 5px !important;
+}
+.desktop-icons .desktop-icon:hover,
+.desktop-icons .desktop-icon:focus-visible {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+.desktop-icons .folder-icon,
+.desktop-icons .bin-icon {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  flex: 0 0 56px !important;
+  aspect-ratio: 1 / 1 !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  border: 1px solid rgba(230,244,255,.34) !important;
+  border-radius: 17px !important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.025) 58%,rgba(125,185,235,.07)),
+    rgba(16,31,49,.12) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.48),
+    inset 0 -1px 1px rgba(0,0,0,.16),
+    0 5px 16px rgba(0,0,0,.13) !important;
+  transition: border-color .22s ease, box-shadow .22s ease, transform .22s cubic-bezier(.2,.8,.2,1) !important;
+}
+.desktop-icons .desktop-icon:hover .folder-icon,
+.desktop-icons .desktop-icon:hover .bin-icon,
+.desktop-icons .desktop-icon:focus-visible .folder-icon,
+.desktop-icons .desktop-icon:focus-visible .bin-icon {
+  border-color: rgba(235,248,255,.72) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.72),
+    inset 0 -1px 1px rgba(0,0,0,.12),
+    0 0 0 1px rgba(190,225,255,.16),
+    0 8px 22px rgba(0,0,0,.2) !important;
+  transform: translateY(-2px);
+}
+.desktop-icons .folder-icon .desktop-app-icon {
+  width: 50px !important;
+  height: 50px !important;
+  flex: 0 0 50px !important;
+  object-fit: contain !important;
+}
+.desktop-icons .bin-icon .desktop-app-icon {
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  object-fit: contain !important;
+}
+.desktop-icons .folder-icon > canvas.comet-optical-glass,
+.desktop-icons .bin-icon > canvas.comet-optical-glass {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+}
+.desktop-icons .desktop-icon > span:last-child {
+  max-width: 86px;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* Prevent the desktop from painting for even one frame before the boot screen. */
+html.wippix-booting body > :not(.comet-boot-screen) {
+  visibility: hidden !important;
+}
+html.wippix-booting .comet-boot-screen {
+  visibility: visible !important;
+}
+html.wippix-booting .widget-sidebar,
+html.wippix-booting .topbar,
+html.wippix-booting .desktop-icons .desktop-icon {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 620px) {
+  .desktop-icons .folder-icon,
+  .desktop-icons .bin-icon {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+    flex-basis: 52px !important;
+    border-radius: 15px !important;
+  }
+  .desktop-icons .folder-icon .desktop-app-icon {
+    width: 46px !important;
+    height: 46px !important;
+    flex-basis: 46px !important;
+  }
+}
