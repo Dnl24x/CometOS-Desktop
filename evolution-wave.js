@@ -175,6 +175,10 @@
 
   /* 7. Notifications: DND suppresses incoming toast cards; notification history stays available. */
   function initNotifications() {
+    if(!window.__wippixDndToastGuard) {
+      window.__wippixDndToastGuard=true;
+      window.addEventListener("wippix:toast",event=>{if(window.WippixNotificationsQuiet)event.stopImmediatePropagation();},true);
+    }
     const existing=window.WippixNotifications;
     if(existing?.add&&!existing.add.__evolutionWrapped) {
       const original=existing.add.bind(existing);
