@@ -1,0 +1,197 @@
+(() => {
+  "use strict";
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const KEY = "desktop.workspace-suite.v1";
+  let prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
+  const toast = message => window.dispatchEvent(new CustomEvent("wippix:toast", { detail: { message } }));
+
+  function addControlTiles() {
+    const grid = $(".control-tiles");
+    if (!grid || $("#controlAppearanceToggle")) return;
+    const appearance = document.createElement("button");
+    appearance.className = "control-tile";
+    appearance.id = "controlAppearanceToggle";
+    appearance.type = "button";
+    appearance.innerHTML = '<span>◐</span><strong>Appearance</strong><small>Light / dark</small>';
+    const focus = document.createElement("button");
+    focus.className = "control-tile";
+    focus.id = "controlFocusToggle";
+    focus.type = "button";
+    focus.innerHTML = '<span>◉</span><strong>Focus</strong><small>Off</small>';
+    grid.append(appearance, focus);
+    const applyAppearance = () => {
+      document.body.classList.toggle("wippix-dark-mode", prefs.darkMode === true);
+      appearance.classList.toggle("active", prefs.darkMode === true);
+      appearance.setAttribute("aria-pressed", String(prefs.darkMode === true));
+      appearance.querySelector("small").textContent = prefs.darkMode ? "Dark mode" : "Light mode";
+    };
+    const applyFocus = () => {
+      document.body.classList.toggle("wippix-focus-mode", prefs.focusMode === true);
+      focus.classList.toggle("active", prefs.focusMode === true);
+      focus.setAttribute("aria-pressed", String(prefs.focusMode === true));
+      focus.querySelector("small").textContent = prefs.focusMode ? "On · quiet mode" : "Off";
+    };
+    appearance.addEventListener("click", () => { prefs.darkMode = !prefs.darkMode; save(); applyAppearance(); });
+    focus.addEventListener("click", () => { prefs.focusMode = !prefs.focusMode; save(); applyFocus(); toast(prefs.focusMode ? "Focus mode enabled." : "Focus mode disabled."); });
+    applyAppearance(); applyFocus();
+  }
+
+  function addNotificationCentre() {
+    const cluster = $(".top-right-cluster");
+    if (!cluster || $("#notificationCentreButton")) return;
+    const button = document.createElement("button");
+    button.id = "notificationCentreButton";
+    button.type = "button";
+    button.className = "top-island notification-centre-trigger glass-panel liquid-surface";
+    button.setAttribute("aria-label", "Open notification centre");
+    button.setAttribute("aria-expanded", "false");
+    button.innerHTML = '<span aria-hidden="true">♧</span><i></i>';
+    cluster.insertBefore(button, $("#controlCentreButton"));
+    const panel = document.createElement("section");
+    panel.id = "notificationCentrePanel";
+    panel.className = "notification-centre-panel glass-panel";
+    panel.hidden = true;
+    panel.innerHTML = '<header><div><span class="eyebrow">WIPPIX DESKTOP</span><h2>Notifications</h2></div><button type="button" data-notification-clear>Clear all</button></header><div class="notification-centre-list"><p class="notification-centre-empty">You’re all caught up.</p></div>';
+    document.body.appendChild(panel);
+    const list = $(".notification-centre-list", panel);
+    const history = [];
+    function add(message, title = "Wippix") {
+      const item = { message: String(message), title, time: new Date() };
+      history.unshift(item);
+      history.splice(30);
+      const empty = $(".notification-centre-empty", list);
+      empty?.remove();
+      const card = document.createElement("article");
+      card.className = "notification-centre-item";
+      const icon = document.createElement("span"); icon.textContent = "✦";
+      const body = document.createElement("div");
+      const strong = document.createElement("strong"); strong.textContent = title;
+      const text = document.createElement("p"); text.textContent = item.message;
+      const time = document.createElement("small"); time.textContent = "Just now";
+      body.append(strong, text, time); card.append(icon, body); list.prepend(card);
+      button.classList.add("has-notifications");
+    }
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      panel.hidden = !panel.hidden;
+      button.setAttribute("aria-expanded", String(!panel.hidden));
+      if (!panel.hidden) button.classList.remove("has-notifications");
+    });
+    panel.addEventListener("click", event => {
+      if (event.target.closest("[data-notification-clear]")) {
+        list.innerHTML = '<p class="notification-centre-empty">You’re all caught up.</p>';
+        history.length = 0;
+      }
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!panel.hidden && !panel.contains(event.target) && !button.contains(event.target)) {
+        panel.hidden = true; button.setAttribute("aria-expanded", "false");
+      }
+    });
+    window.addEventListener("wippix:toast", event => {
+      if (event.detail?.message) add(event.detail.message);
+    });
+    window.WippixNotifications = { add };
+  }
+
+  function addWindowManagement() {
+    const backdrop = $("#appWindowBackdrop"), win = $(".app-window"), header = $(".app-window-header");
+    if (!backdrop || !win || !header) return;
+    let switcher = null;
+    function visible() { return !backdrop.hidden && !win.classList.contains("is-minimized"); }
+    function snap(side) {
+      if (!visible()) return;
+      win.classList.remove("is-maximized");
+      win.classList.add("is-snapped");
+      win.dataset.snap = side;
+      win.style.removeProperty("--window-drag-x");
+      win.style.removeProperty("--window-drag-y");
+      win.style.setProperty("--window-snap", side);
+    }
+    header.addEventListener("pointermove", event => {
+      if (event.buttons !== 1 || win.classList.contains("is-maximized")) return;
+      const edge = 18;
+      if (event.clientX <= edge) win.dataset.snapPreview = "left";
+      else if (event.clientX >= innerWidth - edge) win.dataset.snapPreview = "right";
+      else if (event.clientY <= edge) win.dataset.snapPreview = "max";
+      else delete win.dataset.snapPreview;
+    });
+    header.addEventListener("pointerup", event => {
+      const edge = 18;
+      if (event.clientX <= edge) snap("left");
+      else if (event.clientX >= innerWidth - edge) snap("right");
+      else if (event.clientY <= edge) {
+        win.classList.remove("is-snapped"); delete win.dataset.snap; win.classList.add("is-maximized");
+      } else { delete win.dataset.snapPreview; }
+    });
+    header.addEventListener("dblclick", event => {
+      if (event.target.closest("button")) return;
+      const maximized = win.classList.toggle("is-maximized");
+      win.classList.remove("is-snapped"); delete win.dataset.snap;
+      if (!maximized) { win.style.removeProperty("--window-snap"); win.style.setProperty("--window-drag-x","0px"); win.style.setProperty("--window-drag-y","0px"); }
+    });
+    function cycleWindow() {
+      if (!visible()) return;
+      if (!switcher) {
+        switcher = document.createElement("div");
+        switcher.className = "wippix-window-switcher";
+        switcher.innerHTML = '<span>OPEN WINDOW</span><strong></strong><small>Alt + Tab to switch · Esc to close</small>';
+        document.body.appendChild(switcher);
+      }
+      const title = $("#appWindowTitle")?.textContent || "Wippix app";
+      $("strong", switcher).textContent = title;
+      switcher.hidden = false;
+      requestAnimationFrame(() => switcher.classList.add("is-visible"));
+    }
+    document.addEventListener("keydown", event => {
+      if (event.altKey && event.key === "Tab") {
+        event.preventDefault(); cycleWindow();
+      }
+      if (event.key === "Escape" && switcher) {
+        switcher.classList.remove("is-visible");
+        window.setTimeout(() => { if (switcher) switcher.hidden = true; }, 180);
+      }
+      if (event.metaKey || event.ctrlKey) return;
+      if (event.altKey && event.key === "ArrowLeft") { event.preventDefault(); snap("left"); }
+      if (event.altKey && event.key === "ArrowRight") { event.preventDefault(); snap("right"); }
+      if (event.altKey && event.key === "ArrowUp") { event.preventDefault(); win.classList.remove("is-snapped"); delete win.dataset.snap; win.classList.add("is-maximized"); }
+    });
+    const observer = new MutationObserver(() => {
+      if (backdrop.hidden) { win.classList.remove("is-snapped"); delete win.dataset.snap; delete win.dataset.snapPreview; win.style.removeProperty("--window-snap"); }
+    });
+    observer.observe(backdrop, { attributes: true, attributeFilter: ["hidden"] });
+  }
+
+  function enhanceSettings() {
+    const modal = $(".settings-modal");
+    if (!modal || $("#settingsQuickSearch")) return;
+    const header = $(".settings-header", modal);
+    const search = document.createElement("input");
+    search.id = "settingsQuickSearch";
+    search.type = "search";
+    search.placeholder = "Search settings…";
+    search.setAttribute("aria-label", "Search settings");
+    header.insertAdjacentElement("afterend", search);
+    const rows = [...modal.querySelectorAll(".setting-row, .settings-subheading, .lock-settings-group, .settings-credits, .settings-note")];
+    search.addEventListener("input", () => {
+      const query = search.value.trim().toLowerCase();
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.hidden = Boolean(query) && !text.includes(query);
+      });
+    });
+    const sections = [...modal.querySelectorAll(".settings-subheading, .lock-settings-group")];
+    sections.forEach(section => section.classList.add("settings-section-card"));
+  }
+
+  function init() {
+    addControlTiles();
+    addNotificationCentre();
+    addWindowManagement();
+    enhanceSettings();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
+})();
