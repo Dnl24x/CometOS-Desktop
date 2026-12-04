@@ -131,3 +131,42 @@
   .experience-settings-content{min-height:0;max-height:100%;overscroll-behavior:contain}
 }
 @media(prefers-reduced-motion:reduce){.experience-settings-content{scroll-behavior:auto}}
+
+
+/* 0.4.3 — Keep the redesigned Settings workspace at a real, usable height. */
+.settings-modal{
+  height:min(820px,calc(100dvh - 34px));
+  min-height:min(540px,calc(100dvh - 34px));
+  box-sizing:border-box;
+}
+.experience-settings-shell{
+  flex:1 1 auto;
+  height:0;
+  min-height:0;
+}
+.experience-settings-nav,
+.experience-settings-content{
+  min-height:0;
+}
+.experience-settings-content{
+  height:100%;
+  overflow-y:auto;
+}
+.experience-settings-panel{
+  min-height:100%;
+}
+@media(max-width:680px){
+  .settings-modal{
+    height:calc(100dvh - 20px);
+    min-height:0;
+    max-height:calc(100dvh - 20px);
+  }
+  .experience-settings-shell{
+    height:0;
+    min-height:0;
+  }
+  .experience-settings-content{
+    min-height:0;
+    height:100%;
+  }
+}
