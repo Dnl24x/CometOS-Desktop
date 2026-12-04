@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d17">
+<title>Wippix · Phone Test Hub</title>
+<style>
+:root{color-scheme:dark;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:#090d17;color:#eef3ff}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 15% 0,#263b60 0,transparent 48%),#090d17}
+header{padding:16px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff18;background:#0b1220dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
+h1{font-size:18px;margin:0}header small{color:#9eacc5}
+main{max-width:1100px;margin:auto;padding:16px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;border:1px solid #ffffff20;border-radius:16px;background:#ffffff09}
+label{display:grid;gap:6px;color:#b8c5dc;font-size:12px;font-weight:650}
+select,button,a{font:inherit;color:#f5f7ff;background:#17243a;border:1px solid #ffffff25;border-radius:10px;padding:11px;min-width:0}
+select{width:100%}button,a{cursor:pointer;text-align:center;text-decoration:none}
+button.primary{background:#4779d6;border-color:#6591e5}.wide{grid-column:1/-1}
+#status{grid-column:1/-1;color:#aebbd2;font-size:12px;min-height:18px}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 2px 9px;color:#b8c5dc;font-size:12px}
+.frame-wrap{display:flex;justify-content:center;align-items:center;min-height:65svh;padding:12px;background:radial-gradient(ellipse at center,#26344b,#111827 72%);border:1px solid #ffffff20;border-radius:18px;overflow:hidden}
+.phone{width:min(100%,430px);height:min(74svh,900px);min-height:480px;border:7px solid #05070c;border-radius:30px;overflow:hidden;background:#080b12;box-shadow:0 18px 50px #0009;flex:none}
+iframe{display:block;width:100%;height:100%;border:0;background:#0b1020}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1}
+.note{font-size:12px;color:#8797b3;margin:12px 2px}
+@media(max-width:520px){header{padding:12px}main{padding:10px}.controls{padding:10px;gap:8px}.frame-wrap{padding:8px;border-radius:14px;min-height:0}.phone{width:100%;height:68svh;min-height:420px;border-width:5px;border-radius:23px}.preview-head{margin-top:12px}}
+@media(min-width:800px){.frame-wrap{min-height:72svh}.phone{height:72svh}}
+</style>
+</head>
+<body>
+<header><div><h1>✦ Wippix Phone Test Hub</h1><small>Preview any repository branch on a phone-sized screen</small></div><small id="repo-label">Dnl24x/Desktop</small></header>
+<main>
+<section class="controls" aria-label="Preview settings">
+<label>GitHub branch<select id="branch"><option value="codex/wippix-optical-glass-fix">codex/wippix-optical-glass-fix</option></select></label>
+<label>Page<select id="page"><option value="index.html">Website · index.html</option><option value="desktop.html">Desktop demo · desktop.html</option></select></label>
+<div class="actions wide"><button class="primary" id="load">Load preview</button><button id="refresh">Refresh preview</button></div>
+<div id="status" role="status">Loading branch list…</div>
+</section>
+<div class="preview-head"><strong id="preview-label">Website · index.html</strong><span id="viewport-label">Phone preview</span></div>
+<div class="frame-wrap"><div class="phone"><iframe id="preview" title="Wippix branch preview" allow="fullscreen; clipboard-read; clipboard-write"></iframe></div></div>
+<p class="note">This is a preview frame, not a device emulator. It loads the selected branch's actual page and assets. If a branch is not yet available through the preview host, try again after a short delay.</p>
+</main>
+<script>
+const owner="Dnl24x",repo="Desktop";
+const branchSelect=document.getElementById("branch"),pageSelect=document.getElementById("page");
+const frame=document.getElementById("preview"),statusEl=document.getElementById("status");
+const label=document.getElementById("preview-label");
+let currentUrl="";
+function setStatus(message){statusEl.textContent=message}
+async function loadBranches(){
+ try{
+  const response=await fetch("https://api.github.com/repos/"+owner+"/"+repo+"/branches?per_page=100",{headers:{Accept:"application/vnd.github+json"}});
+  if(!response.ok)throw new Error("GitHub returned "+response.status);
+  const branches=await response.json();
+  if(!Array.isArray(branches))throw new Error("Unexpected branch list");
+  const preferred="codex/wippix-optical-glass-fix";
+  branchSelect.replaceChildren();
+  branches.sort((a,b)=>a.name===preferred?-1:b.name===preferred?1:a.name.localeCompare(b.name));
+  for(const item of branches){const option=document.createElement("option");option.value=item.name;option.textContent=item.name;branchSelect.append(option)}
+  if(branches.some(item=>item.name===preferred))branchSelect.value=preferred;
+  setStatus(branches.length+" branches loaded. Choose a branch and page, then load preview.");
+ }catch(error){setStatus("Could not load branches: "+error.message+". You can still try the default branch.");}
+}
+function previewUrl(){
+ const branch=branchSelect.value||"codex/wippix-optical-glass-fix";
+ const page=pageSelect.value;
+ return "https://raw.githack.com/"+owner+"/"+repo+"/"+encodeURIComponent(branch)+"/"+page+"?v="+Date.now();
+}
+function loadPreview(){
+ const branch=branchSelect.value||"codex/wippix-optical-glass-fix";
+ const page=pageSelect.value;
+ currentUrl=previewUrl();frame.src=currentUrl;
+ label.textContent=(page==="index.html"?"Website":"Desktop demo")+" · "+branch;
+ setStatus("Loading "+page+" from "+branch+"…");
+}
+frame.addEventListener("load",()=>{if(currentUrl)setStatus("Preview loaded. If the frame is blank, this branch may not be available through the preview host yet.")});
+document.getElementById("load").addEventListener("click",loadPreview);
+document.getElementById("refresh").addEventListener("click",()=>{if(currentUrl)frame.src=previewUrl();else loadPreview()});
+pageSelect.addEventListener("change",()=>{label.textContent=pageSelect.value==="index.html"?"Website · index.html":"Desktop demo · desktop.html"});
+loadBranches().then(loadPreview);
+</script>
+</body>
+</html>
