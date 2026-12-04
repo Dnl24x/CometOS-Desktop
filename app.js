@@ -299,7 +299,7 @@ workspace.addEventListener("drop", event => {
   // Desktop shortcuts can be dropped anywhere on the wallpaper.
   const desktopIconId = event.dataTransfer.getData("desktop-icon-id");
   if (desktopIconId) {
-    const icon = desktopIcons.find(item => item.dataset.desktopIcon === desktopIconId);
+    const icon = getDesktopIcons().find(item => item.dataset.desktopIcon === desktopIconId);
     if (icon) {
       const bounds = workspace.getBoundingClientRect();
       const x = Math.max(8, Math.min(event.clientX - bounds.left - icon.offsetWidth / 2, bounds.width - icon.offsetWidth - 8));
@@ -340,28 +340,31 @@ workspace.addEventListener("drop", event => {
 });
 
 
-// Desktop shortcuts: freely movable and remembered independently of widgets.
+// Desktop shortcuts: every shortcut (including dynamically pinned apps) shares
+// the same pointer-drag and position-persistence implementation.
 const desktopIconStorageKey = "desktop.desktop-icons.v1";
-const desktopIcons = queryAll(".desktop-icon", workspace);
+const getDesktopIcons = () => queryAll(".desktop-icon", workspace);
+
 function saveDesktopIcons() {
-  const positions = desktopIcons.map(icon => ({
+  const positions = getDesktopIcons().map(icon => ({
     id: icon.dataset.desktopIcon,
     x: parseFloat(icon.style.left),
     y: parseFloat(icon.style.top)
-  })).filter(item => Number.isFinite(item.x) && Number.isFinite(item.y));
+  })).filter(item => item.id && Number.isFinite(item.x) && Number.isFinite(item.y));
   try { localStorage.setItem(desktopIconStorageKey, JSON.stringify(positions)); }
   catch (error) { console.warn("Could not save desktop icon positions.", error); }
 }
-desktopIcons.forEach((icon, index) => {
-  icon.dataset.desktopIcon = icon.dataset.open || icon.id || `desktop-icon-${index}`;
-  // Use pointer-based dragging instead of HTML drag-and-drop. This works
-  // reliably on button icons and doesn't depend on the browser drag payload.
+
+function registerDesktopIconDrag(icon) {
+  if (icon.dataset.dragRegistered === "true") return;
+  icon.dataset.dragRegistered = "true";
+  icon.dataset.desktopIcon = icon.dataset.open || icon.id || icon.dataset.pinnedApp || "desktop-icon";
   icon.draggable = false;
   icon.querySelectorAll("*").forEach(child => { if ("draggable" in child) child.draggable = false; });
   icon.addEventListener("dragstart", event => { event.preventDefault(); }, true);
+
   let pointerStart = null;
   let moved = false;
-
   icon.addEventListener("pointerdown", event => {
     if (event.button !== 0) return;
     const bounds = workspace.getBoundingClientRect();
@@ -412,11 +415,13 @@ desktopIcons.forEach((icon, index) => {
       delete icon.dataset.suppressNextClick;
     }
   }, true);
-});
+}
+
+getDesktopIcons().forEach(registerDesktopIconDrag);
 try {
   const savedPositions = JSON.parse(localStorage.getItem(desktopIconStorageKey) || "[]");
   savedPositions.forEach(item => {
-    const icon = desktopIcons.find(candidate => candidate.dataset.desktopIcon === item.id);
+    const icon = getDesktopIcons().find(candidate => candidate.dataset.desktopIcon === item.id);
     if (!icon || !Number.isFinite(item.x) || !Number.isFinite(item.y)) return;
     icon.style.left = `${item.x}px`;
     icon.style.top = `${item.y}px`;
@@ -1007,6 +1012,13 @@ function renderPinnedApps() {
     button.innerHTML = `<span class="pinned-app-art" aria-hidden="true"><span class="wippix-icon wippix-icon-${appIconNames[name]}"><img class="desktop-app-icon" src="assets/icons/desktop-${appIconNames[name]}.png?v=20261203-desktop-2" alt="" draggable="false"></span></span><span>${name}</span>`;
     button.addEventListener("click", () => openApp(name, button));
     $(".desktop-icons").appendChild(button);
+    registerDesktopIconDrag(button);
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(desktopIconStorageKey) || "[]"); } catch { return []; } })();
+    const savedPosition = saved.find(item => item.id === button.dataset.desktopIcon);
+    if (savedPosition && Number.isFinite(savedPosition.x) && Number.isFinite(savedPosition.y)) {
+      button.style.left = `${savedPosition.x}px`;
+      button.style.top = `${savedPosition.y}px`;
+    }
   });
 }
 function pinApp(name) {
