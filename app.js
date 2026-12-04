@@ -528,6 +528,7 @@ function registerDesktopIconDrag(icon) {
       icon.style.removeProperty("transition");
       icon.style.removeProperty("will-change");
       saveDesktopIcons();
+      playUISound("pop");
       icon.dataset.suppressNextClick = "true";
       window.setTimeout(() => { delete icon.dataset.suppressNextClick; }, 350);
     }
@@ -1481,6 +1482,7 @@ function desktopActionIcon(label) {
 }
 function showDesktopContextMenu(event) {
   event.preventDefault();
+  playUISound("open");
   hideIconContextMenu();
   iconContextMenu = document.createElement("div");
   iconContextMenu.className = "icon-context-menu glass-panel";
@@ -1540,6 +1542,7 @@ function hideIconContextMenu() { iconContextMenu?.remove(); iconContextMenu = nu
 function showIconContextMenu(event, name, pinned, folder = null) {
   event.preventDefault();
   event.stopPropagation();
+  playUISound("open");
   hideIconContextMenu();
   iconContextMenu = document.createElement("div");
   iconContextMenu.className = "icon-context-menu glass-panel";
