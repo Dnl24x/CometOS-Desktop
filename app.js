@@ -2260,6 +2260,7 @@ function readLockPrefs() {
 function saveLockPrefs() {
   const previous = readLockPrefs();
   const prefs = {
+    ...previous,
     depth: $("#lockDepthToggle").checked,
     widgets: $("#lockWidgetsToggle").checked,
     notifications: $("#lockNotificationsToggle").checked,
