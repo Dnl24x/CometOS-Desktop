@@ -1,5 +1,53 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "Widget Studio",
+        "items": [
+          "Added saved named layouts that can be loaded again after restart",
+          "Restored custom widget width and height when saved widgets are rendered",
+          "Added optional grid snapping for widget positioning and resizing",
+          "Kept add, remove, drag, resize and widget-specific editing in the same Studio workflow"
+        ]
+      },
+      {
+        "title": "Desktop customisation",
+        "items": [
+          "Added an icon-snapping toggle to the desktop right-click menu",
+          "Kept icon dragging bounded to the desktop layer and persisted the final snapped position",
+          "Preserved existing desktop folders, rename actions and app pinning context menus"
+        ]
+      },
+      {
+        "title": "Lock Screen Studio",
+        "items": [
+          "Added up to six custom text glance cards with saved titles and content",
+          "Kept existing notification visibility, expand and clear controls and the animated unlock transition",
+          "Refined the lock-screen time with a clearer layered glass treatment and edge reflections"
+        ]
+      },
+      {
+        "title": "Control Centre and Liquid Glass",
+        "items": [
+          "Brightness and sound sliders now restore their saved values on startup",
+          "Brightness applies to the desktop wallpaper and sound updates media volume in the prototype",
+          "Refined the glass material across menus, panels, widget editors, notifications and lock-screen cards",
+          "Wi-Fi and Bluetooth remain synchronised simulated desktop states, not hardware radio controls"
+        ]
+      },
+      {
+        "title": "Updates",
+        "items": [
+          "Advanced the installed version to Wippix 0.5.0 and aligned the release manifest and catalogue",
+          "New update menu wording now opens the GitHub Releases page instead of claiming a downloadable installer exists",
+          "Preserved earlier release history and the What's New catalogue"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.4.5",
     "date": "2026-12-04",
     "sections": [
