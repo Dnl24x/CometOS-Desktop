@@ -20,3 +20,22 @@
 body.wippix-focus-mode .notification-centre-trigger{opacity:.45}body.wippix-focus-mode .toast{opacity:.75}
 body.wippix-dark-mode{filter:none}body.wippix-dark-mode .settings-modal,body.wippix-dark-mode .control-centre,body.wippix-dark-mode .app-window{filter:brightness(.78) contrast(1.06)}
 @media(max-width:760px){.notification-centre-panel{top:auto;right:10px;bottom:78px;width:calc(100vw - 20px);max-height:65vh}.app-window.is-snapped{left:8px!important;right:8px!important;top:58px!important;bottom:76px!important;width:auto!important}.app-window.is-maximized{inset:42px 6px 70px!important}}
+
+/* Files workspace: quick search, text-file editor and compact item affordances. */
+.finder-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.finder-search{flex:1 1 140px;min-width:100px;max-width:220px;padding:8px 11px;border:1px solid rgba(255,255,255,.26);border-radius:10px;background:rgba(255,255,255,.18);color:inherit;outline:none}
+.finder-new-file{border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 11px;background:rgba(255,255,255,.16);color:inherit;cursor:pointer}
+.finder-folder[hidden]{display:none!important}
+.finder-file .finder-folder-icon svg{display:none}
+.finder-file .finder-folder-icon:before{content:"▤";font-size:34px;color:#e6f4ff;text-shadow:0 3px 10px rgba(0,0,0,.18)}
+.finder-file-editor{display:block;width:100%;min-height:300px;height:calc(100% - 60px);box-sizing:border-box;resize:vertical;padding:18px;border:1px solid rgba(255,255,255,.24);border-radius:15px;background:rgba(255,255,255,.14);color:inherit;font:13px/1.6 ui-monospace,monospace;outline:none}
+.finder-editor-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.finder-editor-toolbar strong{flex:1;overflow:hidden;text-overflow:ellipsis}
+.finder-editor-toolbar button{border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.17);color:inherit;cursor:pointer}
+.finder-status{padding:10px 4px;font-size:11px;opacity:.68}
+.control-centre .control-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.placed-widget{background-color:rgba(255,255,255,var(--widget-opacity,.78))!important}
+body.wippix-dark-mode .placed-widget{background-color:rgba(15,29,49,.76)!important;color:#f4f8ff}
+body.wippix-dark-mode .notification-centre-panel{background:rgba(18,34,55,.82);color:#eff6ff}
+body.wippix-dark-mode .notification-centre-item{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+@media(max-width:600px){.finder-search{order:4;flex-basis:100%;max-width:none}.finder-toolbar{gap:6px}.finder-new-file,.finder-new-folder{font-size:11px;padding:7px 9px}}
