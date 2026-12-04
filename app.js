@@ -22,10 +22,12 @@ const currentStoragePrefix = "desktop.";
 
  // Desktop UI sounds: lightweight synthesized effects, no external audio files.
 let uiAudioContext = null;
+let lastUISoundAt = 0;
 let uiSoundsEnabled = localStorage.getItem("desktop.ui-sounds") !== "off";
 let uiSoundVolume = Math.max(0, Math.min(1, Number(localStorage.getItem("desktop.ui-sound-volume") ?? 42) / 100));
 
 function playUISound(kind = "click") {
+  lastUISoundAt = performance.now();
   if (!uiSoundsEnabled || uiSoundVolume <= 0) return;
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;
@@ -77,6 +79,14 @@ function playUISound(kind = "click") {
     return true;
   } catch (error) { console.warn("UI sound could not play.", error); return false; }
 }
+// Give every interactive control a subtle sound unless its own action already played one.
+document.addEventListener("click", event => {
+  const control = event.target.closest("button,[role='button'],input[type='checkbox'],input[type='radio'],select,summary");
+  if (!control || control.disabled || control.closest("[aria-hidden='true']")) return;
+  if (performance.now() - lastUISoundAt < 85) return;
+  const kind = control.matches("[aria-pressed],input[type='checkbox'],input[type='radio']") ? "toggle" : "click";
+  playUISound(kind);
+});
 function enableCometAudio() {
   if (!uiSoundsEnabled || uiSoundVolume <= 0) return Promise.resolve(false);
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1000,6 +1010,30 @@ function saveFilesTree() {
 function getFilesFolder(path = filesPath) {
   return path.reduce((folder, name) => folder?.children?.find(item => item.name === name), filesTree);
 }
+function finderFileCategory(item) {
+  if (item.type !== "file") return "folder";
+  const ext = String(item.name || "").split(".").pop().toLowerCase();
+  if (["png","jpg","jpeg","gif","webp","svg","bmp"].includes(ext)) return "image";
+  if (["mp3","wav","ogg","m4a","flac"].includes(ext)) return "audio";
+  if (["mp4","mov","webm","mkv"].includes(ext)) return "video";
+  if (ext === "pdf") return "pdf";
+  if (["html","css","js","json","py","xml","md"].includes(ext)) return "code";
+  return "document";
+}
+function finderIconMarkup(item) {
+  const type = finderFileCategory(item);
+  if (type === "folder") return '<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M3 9a4 4 0 0 1 4-4h12l5 6h17a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#438ce9"/><path d="M4 15h40v17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#8fc8ff"/><path d="M4 15h40" stroke="#d9efff" stroke-width="1.5"/></svg>';
+  const icons = {
+    image:'<rect x="8" y="5" width="32" height="30" rx="4"/><circle cx="18" cy="15" r="3"/><path d="m11 31 9-9 6 6 5-5 7 8"/>',
+    audio:'<path d="M9 17v-4m6 10V7m6 14V9m6 10v-7m6 5v-3"/>',
+    video:'<rect x="5" y="9" width="29" height="22" rx="4"/><path d="m34 16 9-5v18l-9-5z"/><path d="m17 15 9 5-9 5z"/>',
+    pdf:'<path d="M12 4h16l9 9v27H12z"/><path d="M28 4v10h9M17 29h16M17 34h12"/>',
+    code:'<path d="m17 14-8 6 8 6m14-12 8 6-8 6m-5-16-5 20"/>',
+    document:'<path d="M12 4h16l9 9v27H12z"/><path d="M28 4v10h9M18 23h13M18 29h13M18 35h9"/>'
+  };
+  const path = icons[type] || icons.document;
+  return '<svg viewBox="0 0 48 44" aria-hidden="true" class="finder-type-icon finder-type-'+type+'">'+path+'</svg>';
+}
 function renderFilesApp() {
   const folder = getFilesFolder();
   if (!folder) { filesPath = []; return renderFilesApp(); }
@@ -1014,7 +1048,7 @@ function renderFilesApp() {
       <aside class="finder-sidebar"><strong>Favourites</strong><button type="button" data-files-home>⌂ Home</button>${filesTree.children.map(item => `<button type="button" data-files-root="${item.name}">▰ ${item.name}</button>`).join("")}</aside>
       <div class="finder-items">${folder.children.length ? folder.children.map(item => `
         <button type="button" class="finder-folder ${item.type === "file" ? "finder-file" : ""}" ${item.type === "file" ? `data-files-file="${item.name}"` : `data-files-open="${item.name}"`}>
-          <span class="finder-folder-icon" aria-hidden="true"><svg viewBox="0 0 48 40"><path d="M3 9a4 4 0 0 1 4-4h12l5 6h17a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="url(#finderFolderGradient)"/><defs><linearGradient id="finderFolderGradient" x2="1" y2="1"><stop stop-color="#9bdcff"/><stop offset="1" stop-color="#397de8"/></linearGradient></defs><path d="M4 15h40" stroke="rgba(255,255,255,.65)" stroke-width="1.5"/></svg></span>
+          <span class="finder-folder-icon finder-icon-${finderFileCategory(item)}" aria-hidden="true">${finderIconMarkup(item)}</span>
           <span>${item.name}</span>
         </button>`).join("") : '<div class="finder-empty"><span>▱</span><strong>This folder is empty</strong><small>Create a folder or text file to get started.</small></div>'}</div>
     </div>
@@ -1435,20 +1469,23 @@ function showDesktopContextMenu(event) {
   };
   addAction("New Folder", createDesktopFolder);
   addAction("Arrange Icons", () => {
-    const icons = getDesktopIcons();
+    const icons = getDesktopIcons().sort((a,b) => {
+      const rank = icon => icon.id === "recycleBin" ? 0 : icon.dataset.open === "Files" ? 1 : 2;
+      return rank(a) - rank(b);
+    });
     const bounds = workspace.getBoundingClientRect();
-    const stepY = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--desktop-icon-grid-y")) || 96, stepX = 94;
-    const rows = Math.max(1, Math.floor((bounds.height - 24) / stepY));
-    icons.forEach((icon, index) => {
-      const column = Math.floor(index / rows);
-      const row = index % rows;
-      icon.style.left = `${12 + column * stepX}px`;
-      icon.style.top = `${12 + row * stepY}px`;
+    const stepY = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--desktop-icon-grid-y")) || 96;
+    let y = 14;
+    icons.forEach(icon => {
+      const width = icon.getBoundingClientRect().width || 76;
+      icon.style.left = `${Math.max(8, bounds.width - width - 18)}px`;
+      icon.style.top = `${y}px`;
       icon.style.right = "auto";
       icon.style.transform = "none";
+      y += Math.max(stepY, icon.getBoundingClientRect().height + 18);
     });
     saveDesktopIcons();
-    showToast("Desktop icons arranged vertically.");
+    showToast("Desktop icons arranged along the right edge.");
   });
   const iconsHidden = localStorage.getItem("desktop.icons-hidden") === "true";
   addAction(iconsHidden ? "Show Desktop Icons" : "Hide Desktop Icons", () => {
@@ -2211,6 +2248,12 @@ function saveLockPrefs() {
 function applyLockPrefs(prefs = readLockPrefs()) {
   const wallpaperMode = !prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper;
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
+  lockScreen.classList.remove("lock-clock-style-classic","lock-clock-style-soft","lock-clock-style-outline");
+  lockScreen.classList.add("lock-clock-style-" + (["classic","soft","outline"].includes(prefs.clockStyle) ? prefs.clockStyle : "soft"));
+  lockScreen.style.setProperty("--lock-wallpaper-dim", String(Math.max(0,Math.min(65,Number(prefs.wallpaperDim ?? 18))) / 100));
+  lockScreen.style.setProperty("--lock-glass-strength", String(Math.max(35,Math.min(100,Number(prefs.glassStrength ?? 82))) / 100));
+  $("#lockAccountButton").parentElement.hidden = prefs.showAccount === false;
+  $("#lockStatusBar").hidden = prefs.showStatusBar === false;
   ["desktop", "comet", "moonlit", "midnight", "aurora", "blue"].forEach(name => lockScreen.classList.toggle("lock-wallpaper-" + name, wallpaperMode === name));
   const wallpaper = $(".lock-screen-wallpaper");
   let desktopWallpaper = "";
@@ -2338,6 +2381,11 @@ function syncLockCustomizePanel() {
   $("#lockScreenClockSize").value = String(Math.max(80, Math.min(140, Number(prefs.clockSize) || 100)));
   $("#lockScreenAnimationsToggle").checked = prefs.animations !== false;
   $("#lockScreenQuickActionsToggle").checked = prefs.quickActions !== false;
+  $("#lockScreenClockStyle").value = ["classic","soft","outline"].includes(prefs.clockStyle) ? prefs.clockStyle : "soft";
+  $("#lockScreenWallpaperDim").value = String(Math.max(0,Math.min(65,Number(prefs.wallpaperDim ?? 18))));
+  $("#lockScreenGlassStrength").value = String(Math.max(35,Math.min(100,Number(prefs.glassStrength ?? 82))));
+  $("#lockScreenAccountToggle").checked = prefs.showAccount !== false;
+  $("#lockScreenStatusToggle").checked = prefs.showStatusBar !== false;
   queryAll("[data-lock-wallpaper]").forEach(button => button.classList.toggle("selected", button.dataset.lockWallpaper === (!prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper)));
 }
 function saveLockCustomizePanel() {
@@ -2353,6 +2401,11 @@ function saveLockCustomizePanel() {
   prefs.clockSize = Number($("#lockScreenClockSize").value);
   prefs.animations = $("#lockScreenAnimationsToggle").checked;
   prefs.quickActions = $("#lockScreenQuickActionsToggle").checked;
+  prefs.clockStyle = $("#lockScreenClockStyle").value;
+  prefs.wallpaperDim = Number($("#lockScreenWallpaperDim").value);
+  prefs.glassStrength = Number($("#lockScreenGlassStrength").value);
+  prefs.showAccount = $("#lockScreenAccountToggle").checked;
+  prefs.showStatusBar = $("#lockScreenStatusToggle").checked;
   localStorage.setItem(lockPrefsKey, JSON.stringify(prefs));
   applyLockPrefs(prefs);
   $("#lockWidgetsToggle").checked = prefs.widgets === true;
@@ -2374,7 +2427,7 @@ $("#lockCustomizeDone").addEventListener("click", () => {
   closeLockCustomizePanel();
   showToast("Lock screen updated.");
 });
-["lockScreenWidgetsToggle","lockWidgetWeather","lockWidgetNext","lockWidgetCalendar","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle"].forEach(id => {
+["lockScreenWidgetsToggle","lockWidgetWeather","lockWidgetNext","lockWidgetCalendar","lockScreenNotificationsToggle","lockScreenDepthToggle","lockScreenGreetingInput","lockScreenClockFormat","lockScreenClockSize","lockScreenAnimationsToggle","lockScreenQuickActionsToggle","lockScreenClockStyle","lockScreenWallpaperDim","lockScreenGlassStrength","lockScreenAccountToggle","lockScreenStatusToggle"].forEach(id => {
   $("#"+id).addEventListener("change", saveLockCustomizePanel);
 });
 queryAll("[data-lock-wallpaper]").forEach(button => button.addEventListener("click", () => {
