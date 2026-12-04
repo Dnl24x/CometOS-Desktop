@@ -110,8 +110,11 @@
     const switcherApps = ["Files", "Browser", "Gallery", "Music", "Notes", "Settings"];
     let switcherIndex = 0;
     function visible() { return !backdrop.hidden && !win.classList.contains("is-minimized"); }
-    let snapDragStarted = false;
-    header.addEventListener("pointerdown", event => { snapDragStarted = event.button === 0; });
+    let snapDrag = null;
+    header.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || event.target.closest("button") || win.classList.contains("is-maximized")) return;
+      snapDrag = { x: event.clientX, y: event.clientY, moved: false };
+    });
     function snap(side) {
       if (!visible()) return;
       win.classList.remove("is-maximized");
@@ -122,7 +125,9 @@
       win.style.setProperty("--window-snap", side);
     }
     header.addEventListener("pointermove", event => {
-      if (event.buttons !== 1 || win.classList.contains("is-maximized")) return;
+      if (!snapDrag || event.buttons !== 1) return;
+      if (Math.hypot(event.clientX - snapDrag.x, event.clientY - snapDrag.y) > 5) snapDrag.moved = true;
+      if (!snapDrag.moved) return;
       const edge = 18;
       if (event.clientX <= edge) win.dataset.snapPreview = "left";
       else if (event.clientX >= innerWidth - edge) win.dataset.snapPreview = "right";
@@ -130,8 +135,10 @@
       else delete win.dataset.snapPreview;
     });
     header.addEventListener("pointerup", event => {
-      if (!snapDragStarted) return;
-      snapDragStarted = false;
+      if (!snapDrag) return;
+      const moved = snapDrag.moved;
+      snapDrag = null;
+      if (!moved) { delete win.dataset.snapPreview; return; }
       const edge = 18;
       if (event.clientX <= edge) snap("left");
       else if (event.clientX >= innerWidth - edge) snap("right");
@@ -139,6 +146,7 @@
         win.classList.remove("is-snapped"); delete win.dataset.snap; win.classList.add("is-maximized");
       } else { delete win.dataset.snapPreview; }
     });
+    header.addEventListener("pointercancel", () => { snapDrag = null; delete win.dataset.snapPreview; });
     header.addEventListener("dblclick", event => {
       if (event.target.closest("button")) return;
       const maximized = win.classList.toggle("is-maximized");
