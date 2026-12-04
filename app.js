@@ -157,13 +157,13 @@ const storageKey = "desktop.widgets.v1";
 const widgetInfo = {
   focus: {
     title: "Focus",
-    body: "<p>It’s never too late to</p><p><strong>lock in.</strong></p><p>Choose one thing and start.</p>"
+    body: '<p>It’s never too late to <strong>lock in.</strong></p><div class="focus-timer"><strong data-focus-time>25:00</strong><div><button type="button" data-focus-toggle>Start</button><button type="button" data-focus-reset>Reset</button></div></div>'
   },
   tasks: {
     title: "Quick tasks",
-    body: `<p class="task-line">◯ Buy groceries</p>
-           <p class="task-line">◯ Walk the dog</p>
-           <p class="task-line">◯ Watch Netflix</p>`
+    body: `<label class="task-line"><input type="checkbox"> Buy groceries</label>
+           <label class="task-line"><input type="checkbox"> Walk the dog</label>
+           <label class="task-line"><input type="checkbox"> Watch Netflix</label>`
   },
   schedule: {
     title: "Today",
@@ -186,7 +186,8 @@ function saveWidgets() {
     x: parseFloat(card.style.left) || 0,
     y: parseFloat(card.style.top) || 0,
     width: Number.parseFloat(card.style.width) || 0,
-    height: Number.parseFloat(card.style.height) || 0
+    height: Number.parseFloat(card.style.height) || 0,
+    tasks: queryAll(".task-line input", card).map(input => input.checked)
   }));
 
   localStorage.setItem(storageKey, JSON.stringify(widgets));
@@ -215,6 +216,46 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
     event.stopPropagation();
     recycleWidget(card);
   });
+
+  queryAll(".task-line input", card).forEach(input => input.addEventListener("change", () => {
+    input.closest(".task-line")?.classList.toggle("is-complete", input.checked);
+    saveWidgets();
+  }));
+
+  const focusTime = $("[data-focus-time]", card);
+  const focusToggle = $("[data-focus-toggle]", card);
+  const focusReset = $("[data-focus-reset]", card);
+  if (focusTime && focusToggle && focusReset) {
+    let remaining = 25 * 60;
+    let focusInterval = 0;
+    const paintFocusTime = () => { focusTime.textContent = `${Math.floor(remaining / 60).toString().padStart(2,"0")}:${(remaining % 60).toString().padStart(2,"0")}`; };
+    focusToggle.addEventListener("click", () => {
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = 0;
+        focusToggle.textContent = "Resume";
+        return;
+      }
+      focusToggle.textContent = "Pause";
+      focusInterval = window.setInterval(() => {
+        remaining = Math.max(0, remaining - 1);
+        paintFocusTime();
+        if (!remaining) {
+          clearInterval(focusInterval);
+          focusInterval = 0;
+          focusToggle.textContent = "Start again";
+          showToast("Focus session complete.");
+        }
+      }, 1000);
+    });
+    focusReset.addEventListener("click", () => {
+      clearInterval(focusInterval);
+      focusInterval = 0;
+      remaining = 25 * 60;
+      focusToggle.textContent = "Start";
+      paintFocusTime();
+    });
+  }
 
   // Pointer-based move/resize works with a mouse, pen, or touchscreen.
   let widgetGesture = null;
@@ -275,6 +316,7 @@ try {
     const restored = addWidget(item.kind, item.x, item.y, item.id);
     if (restored && Number.isFinite(item.width) && item.width > 0) restored.style.width = `${item.width}px`;
     if (restored && Number.isFinite(item.height) && item.height > 0) restored.style.height = `${item.height}px`;
+    if (restored && Array.isArray(item.tasks)) queryAll(".task-line input", restored).forEach((input, index) => { input.checked = Boolean(item.tasks[index]); input.closest(".task-line")?.classList.toggle("is-complete", input.checked); });
   });
 } catch {
   localStorage.removeItem(storageKey);
