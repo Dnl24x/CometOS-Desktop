@@ -1437,7 +1437,7 @@ function showDesktopContextMenu(event) {
   addAction("Arrange Icons", () => {
     const icons = getDesktopIcons();
     const bounds = workspace.getBoundingClientRect();
-    const stepY = 96, stepX = 94;
+    const stepY = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--desktop-icon-grid-y")) || 96, stepX = 94;
     const rows = Math.max(1, Math.floor((bounds.height - 24) / stepY));
     icons.forEach((icon, index) => {
       const column = Math.floor(index / rows);
