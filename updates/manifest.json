@@ -5,5 +5,5 @@
   "minimumSupportedVersion": "0.1.0",
   "publishedAt": "2026-12-04",
   "downloadUrl": "https://github.com/Dnl24x/Desktop/releases/latest",
-  "notes": "Restored the missing 0.4.0 and 0.4.1 experience work: reliable Lock Screen Studio styles and scaling, live previews, correct Settings placement, refined widget tray feedback, and consistent Liquid Glass surfaces."
+  "notes": "Restored the missing 0.4.0 and 0.4.1 experience work: reliable Lock Screen Studio styles and scaling, live previews, correct Settings placement, refined widget tray and Files presentation, smooth bounded desktop-icon dragging, and consistent Liquid Glass surfaces."
 }
