@@ -1,0 +1,9 @@
+{
+  "product": "Wippix Desktop",
+  "channel": "stable",
+  "latestVersion": "0.1.0",
+  "minimumSupportedVersion": "0.1.0",
+  "publishedAt": "2026-12-04",
+  "downloadUrl": "",
+  "notes": "Initial public prototype release feed. Set latestVersion and downloadUrl when a signed Windows skin package is published."
+}
