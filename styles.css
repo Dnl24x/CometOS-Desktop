@@ -3081,3 +3081,11 @@ html, body {
 .placed-widget .task-line { display:flex; align-items:center; gap:8px; margin:8px 0; color:rgba(255,255,255,.88); font-size:11px; cursor:pointer; }
 .placed-widget .task-line input { width:14px; height:14px; margin:0; accent-color:#d9efff; flex:0 0 auto; }
 .placed-widget .task-line.is-complete { color:rgba(255,255,255,.48); text-decoration:line-through; }
+
+/* User-adjustable desktop shortcut and dock scale. */
+.desktop-icon:not(.desktop-folder-icon) { width: calc(78px * var(--desktop-icon-scale, 1)); min-height: calc(82px * var(--desktop-icon-scale, 1)); }
+.desktop-folder-icon { width: calc(78px * var(--desktop-icon-scale, 1)); min-height: calc(82px * var(--desktop-icon-scale, 1)); }
+.dock { transform: scale(var(--dock-scale, 1)); transform-origin: bottom center; }
+body.dock-magnification-off .dock-app:hover { transform: none !important; box-shadow: none !important; }
+.settings-subheading { padding: 12px 0 2px; border-top: 1px solid rgba(255,255,255,.10); margin-top: 4px; }
+.settings-subheading .eyebrow { letter-spacing: .16em; }
