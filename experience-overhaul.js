@@ -143,7 +143,7 @@
     panels.appearance.append(appearanceCard);
     const themeControl = $("#experienceTheme"), accentControl = $("#experienceAccent");
     const themePrefs = read("wippix.experience.appearance.v1");
-    themeControl.value = themePrefs.theme === "light" ? "light" : "dark";
+    themeControl.value = themePrefs.theme === "light" || themePrefs.theme === "dark" ? themePrefs.theme : (document.body.classList.contains("theme-light") ? "light" : "dark");
     accentControl.value = /^#[0-9a-f]{6}$/i.test(themePrefs.accent||"") ? themePrefs.accent : "#a9d5ff";
     const applyTheme = () => {
       const prefs = {theme:themeControl.value,accent:accentControl.value};
