@@ -238,10 +238,13 @@
       const p = read(KEY_LOCK);
       const sizeControl = $("#lockScreenClockSize");
       const styleControl = $("#lockScreenClockStyle");
+      const greetingControl = $("#lockScreenGreetingInput");
       if (sizeControl) p.clockSize = Number(sizeControl.value);
       if (styleControl) p.clockStyle = styleControl.value;
+      if (greetingControl) p.greeting = greetingControl.value.trim() || "Welcome back";
       const time = $("#lockTime"), block = $(".lock-clock-block"), date = $("#lockDate"), greeting = $("#lockGreeting");
       if (!time || !block) return;
+      if (greeting) greeting.textContent = p.greeting || "Welcome back";
       const font = ({Manrope:'Manrope,"DM Sans",sans-serif',system:'system-ui,sans-serif',serif:'Georgia,serif',rounded:'"Arial Rounded MT Bold",system-ui,sans-serif'})[p.clockFont] || 'Manrope,"DM Sans",sans-serif';
       const style = p.clockStyle || "soft";
       $("#lockScreen").classList.toggle("wippix-lock-glass-clock",style==="glass");
