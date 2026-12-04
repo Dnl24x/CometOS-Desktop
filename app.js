@@ -1097,39 +1097,103 @@ function openApp(name, sourceElement, preserveFilesPath = false) {
   playWindowArrival(appOriginElement);
 
   if (name === "Notes") {
-    appContent.innerHTML = `<textarea class="notes-area" id="notesArea" placeholder="Write a note..."></textarea>`;
+    appContent.innerHTML = `
+      <section class="wippix-notes-app">
+        <div class="wippix-app-toolbar">
+          <strong>Quick note</strong>
+          <span id="notesSaveState">Saved locally</span>
+        </div>
+        <div class="wippix-notes-tools">
+          <button type="button" data-note-action="bold"><b>B</b></button>
+          <button type="button" data-note-action="italic"><i>I</i></button>
+          <button type="button" data-note-action="heading">Heading</button>
+          <button type="button" data-note-action="clear">Clear</button>
+        </div>
+        <textarea class="notes-area" id="notesArea" placeholder="Start writing…"></textarea>
+        <footer class="wippix-app-footer"><span id="notesCount">0 words</span><span>Saved on this device</span></footer>
+      </section>`;
     const notes = $("#notesArea");
+    const state = $("#notesSaveState");
     notes.value = localStorage.getItem("desktop.notes") || "";
-    notes.addEventListener("input", () => localStorage.setItem("desktop.notes", notes.value));
+    const updateCount = () => { $("#notesCount").textContent = (notes.value.trim() ? notes.value.trim().split(/\\s+/).length : 0) + " words"; };
+    updateCount();
+    notes.addEventListener("input", () => {
+      state.textContent = "Saving…";
+      localStorage.setItem("desktop.notes", notes.value);
+      updateCount();
+      state.textContent = "Saved locally";
+    });
+    appContent.querySelectorAll("[data-note-action]").forEach(button => button.addEventListener("click", () => {
+      const action = button.dataset.noteAction, start = notes.selectionStart, end = notes.selectionEnd;
+      if (action === "clear") { if (confirm("Clear this note?")) { notes.value = ""; notes.dispatchEvent(new Event("input")); } return; }
+      const selected = notes.value.slice(start, end) || (action === "heading" ? "Heading" : "text");
+      const wrapped = action === "bold" ? "**" + selected + "**" : action === "italic" ? "_" + selected + "_" : "## " + selected;
+      notes.setRangeText(wrapped, start, end, "select"); notes.focus(); notes.dispatchEvent(new Event("input"));
+    }));
   } else if (name === "Music") {
     appContent.innerHTML = `
-      <div class="app-empty-state">
-        <div class="app-large-symbol">♫</div>
-        <h3>Music</h3>
-        <p>Choose an audio file from your device to play it here.</p>
-        <input type="file" id="audioFile" accept="audio/*">
+      <section class="wippix-media-app">
+        <div class="wippix-media-heading"><div class="app-large-symbol">♫</div><div><h3>Music</h3><p>Your local music library</p></div></div>
+        <label class="wippix-file-picker">＋ Add music<input type="file" id="audioFile" accept="audio/*" multiple></label>
         <audio id="audioPlayer" controls></audio>
-      </div>`;
-    $("#audioFile").addEventListener("change", event => {
-      const file = event.target.files[0];
-      if (file) $("#audioPlayer").src = URL.createObjectURL(file);
+        <div class="wippix-library-heading"><strong>Up next</strong><span id="musicTrackCount">0 tracks</span></div>
+        <div class="wippix-track-list" id="musicTrackList"><p class="wippix-library-empty">Choose audio files to build your library</p></div>
+      </section>`;
+    const player = $("#audioPlayer"), picker = $("#audioFile"), list = $("#musicTrackList");
+    const tracks = []; let currentTrack = -1;
+    const playTrack = index => {
+      if (!tracks[index]) return;
+      currentTrack = index; player.src = tracks[index].url; player.play().catch(() => {});
+      list.querySelectorAll("[data-track-index]").forEach(row => row.classList.toggle("is-playing", Number(row.dataset.trackIndex) === index));
+    };
+    const renderTracks = () => {
+      $("#musicTrackCount").textContent = tracks.length + (tracks.length === 1 ? " track" : " tracks");
+      list.innerHTML = "";
+      if (!tracks.length) { list.innerHTML = '<p class="wippix-library-empty">Choose audio files to build your library</p>'; return; }
+      tracks.forEach((track,index) => {
+        const row = document.createElement("button"); row.type = "button"; row.className = "wippix-track-row"; row.dataset.trackIndex = String(index);
+        const number = document.createElement("span"); number.textContent = String(index + 1).padStart(2,"0");
+        const title = document.createElement("strong"); title.textContent = track.name;
+        const play = document.createElement("span"); play.textContent = "▶";
+        row.append(number,title,play); row.addEventListener("click", () => playTrack(index)); list.append(row);
+      });
+    };
+    picker.addEventListener("change", event => {
+      [...event.target.files].filter(file => file.type.startsWith("audio/")).forEach(file => tracks.push({name:file.name,url:URL.createObjectURL(file)}));
+      renderTracks(); if (currentTrack < 0 && tracks.length) playTrack(0);
+      picker.value = "";
     });
+    player.addEventListener("ended", () => { if (currentTrack + 1 < tracks.length) playTrack(currentTrack + 1); });
+    renderTracks();
   } else if (name === "Gallery") {
     appContent.innerHTML = `
-      <div class="app-empty-state">
-        <div class="app-large-symbol">◈</div>
-        <h3>Gallery</h3>
-        <p>Select an image to preview it.</p>
-        <input type="file" id="imageFile" accept="image/*">
-        <img class="gallery-preview" id="galleryPreview" alt="Selected image preview" hidden>
-      </div>`;
-    $("#imageFile").addEventListener("change", event => {
-      const file = event.target.files[0];
-      if (!file) return;
-      const preview = $("#galleryPreview");
-      preview.src = URL.createObjectURL(file);
-      preview.hidden = false;
+      <section class="wippix-gallery-app">
+        <div class="wippix-gallery-heading"><div><h3>Your Gallery</h3><p>Images stay in this browser session</p></div>
+          <label class="wippix-file-picker">＋ Add photos<input type="file" id="imageFile" accept="image/*" multiple></label>
+        </div>
+        <div class="wippix-gallery-viewer"><img class="gallery-preview" id="galleryPreview" alt="Selected image preview" hidden><p id="galleryEmpty">Choose photos to create your gallery</p></div>
+        <div class="wippix-gallery-grid" id="galleryGrid"></div>
+      </section>`;
+    const picker = $("#imageFile"), preview = $("#galleryPreview"), grid = $("#galleryGrid"), empty = $("#galleryEmpty");
+    const photos = []; let selectedPhoto = -1;
+    const selectPhoto = index => {
+      const photo = photos[index]; if (!photo) return;
+      selectedPhoto = index; preview.src = photo.url; preview.hidden = false; empty.hidden = true;
+      grid.querySelectorAll("[data-photo-index]").forEach(item => item.classList.toggle("is-selected", Number(item.dataset.photoIndex) === index));
+    };
+    picker.addEventListener("change", event => {
+      [...event.target.files].filter(file => file.type.startsWith("image/")).forEach(file => photos.push({name:file.name,url:URL.createObjectURL(file)}));
+      grid.innerHTML = "";
+      photos.forEach((photo,index) => {
+        const button = document.createElement("button"); button.type = "button"; button.className = "wippix-gallery-thumb"; button.dataset.photoIndex = String(index);
+        const img = document.createElement("img"); img.src = photo.url; img.alt = photo.name; img.loading = "lazy";
+        const label = document.createElement("span"); label.textContent = photo.name;
+        button.append(img,label); button.addEventListener("click", () => selectPhoto(index)); grid.append(button);
+      });
+      if (selectedPhoto < 0 && photos.length) selectPhoto(0);
+      picker.value = "";
     });
+  }
   } else if (name === "Browser") {
     appContent.innerHTML = `
       <form class="browser-form" id="browserForm">
