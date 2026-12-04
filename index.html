@@ -34,10 +34,10 @@
   <link rel="stylesheet" href="refinement-wave.css?v=20261204-0.4.4">
   <link rel="stylesheet" href="experience-overhaul.css?v=20261204-0.4.5">
   <link rel="stylesheet" href="experience-completion.css?v=20261204-0.5.0">
-  <link rel="stylesheet" href="experience-051.css?v=20261204-0.5.2-lockscreen-rebuild">
+  <link rel="stylesheet" href="experience-051.css?v=20261204-0.5.2-lockscreen-rebuild">\n  <link rel="stylesheet" href="lock-screen.css?v=20261204-macos-lock-rebuild-1">
   <script src="evolution-wave.js?v=20261204-0.4.4" defer></script>
   <script src="experience-overhaul.js?v=20261204-0.5.1" defer></script>
-  <script src="experience-051.js?v=20261204-0.5.2-lockscreen-rebuild" defer></script>
+  <script src="experience-051.js?v=20261204-macos-lock-rebuild-1" defer></script>
 </head>
 <body>
   <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
@@ -252,9 +252,7 @@
           <feTurbulence type="fractalNoise" baseFrequency=".008 .024" numOctaves="2" seed="17" result="glassGrain"/>
           <feDisplacementMap in="SourceGraphic" in2="glassGrain" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="refractedGlass"/>
           <feGaussianBlur in="SourceAlpha" stdDeviation="1.35" result="softEdge"/>
-          <feSpecularLighting in="softEdge" surfaceScale="3.8" specularConstant=".92" specularExponent="20" lighting-color="#ffffff" result="glassHighlight">
-            <fePointLight x="-220" y="-300" z="210"/>
-          </feSpecularLighting>
+          <feSpecularLighting in="softEdge" surfaceScale="3.8" specularConstant=".92" specularExponent="20" lighting-color="#ffffff" result="glassHighlight"><fePointLight x="-220" y="-300" z="210"/></feSpecularLighting>
           <feComposite in="glassHighlight" in2="SourceAlpha" operator="in" result="highlightInside"/>
           <feOffset in="SourceAlpha" dx="0" dy="1.4" result="lowerEdge"/>
           <feGaussianBlur in="lowerEdge" stdDeviation="1.6" result="lowerEdgeBlur"/>
@@ -267,22 +265,16 @@
 
     <div class="lock-screen-wallpaper" aria-hidden="true"></div>
     <div class="lock-scene-shade" aria-hidden="true"></div>
+    <span id="lockTopDate" class="lock-visually-hidden" aria-hidden="true"></span>
 
-    <header class="lock-screen-top" aria-label="Lock-screen status">
-      <div class="lock-date-island">
-        <span class="lock-live-dot" aria-hidden="true"></span>
-        <span id="lockTopDate"></span>
-      </div>
-      <div class="lock-status-bar liquid-surface" id="lockStatusBar" aria-label="Connectivity controls">
-        <button class="lock-status-toggle" id="lockWifiToggle" type="button" aria-label="Toggle Wi-Fi" aria-pressed="true" title="Wi-Fi">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a8.5 8.5 0 0 1 11 0M10 16.5a3.2 3.2 0 0 1 4 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg>
-        </button>
-        <span class="lock-status-divider" aria-hidden="true"></span>
-        <button class="lock-status-toggle" id="lockBluetoothToggle" type="button" aria-label="Toggle Bluetooth" aria-pressed="true" title="Bluetooth">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>
-        </button>
-      </div>
-    </header>
+    <div class="lock-status-bar" id="lockStatusBar" aria-label="Connectivity controls">
+      <button class="lock-status-toggle liquid-surface" id="lockWifiToggle" type="button" aria-label="Toggle Wi-Fi" aria-pressed="true" title="Wi-Fi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a8.5 8.5 0 0 1 11 0M10 16.5a3.2 3.2 0 0 1 4 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="lock-status-toggle liquid-surface" id="lockBluetoothToggle" type="button" aria-label="Toggle Bluetooth" aria-pressed="true" title="Bluetooth">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>
+      </button>
+    </div>
 
     <aside class="lock-quick-bar" id="lockQuickBar" aria-label="Active quick actions" hidden>
       <button class="liquid-surface" type="button" data-lock-quick="record" hidden aria-label="Recording active" title="Recording active">◉</button>
@@ -297,13 +289,23 @@
           <div class="lock-greeting" id="lockGreeting">Welcome back</div>
         </div>
       </section>
-
-      <div class="lock-widgets" id="lockWidgets" aria-label="Lock-screen widgets">
-        <article class="lock-widget liquid-surface lock-weather"><span class="lock-widget-icon" aria-hidden="true">☀</span><div><strong>18°</strong><small>Clear skies</small></div></article>
-        <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
-        <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
+      <div class="lock-account-area">
+        <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Unlock as selected account">
+          <span class="lock-avatar" id="lockAvatar">D</span>
+          <span class="lock-account-copy"><strong id="lockAccountName">Daniel</strong><small>Local account</small></span>
+        </button>
+        <button class="lock-account-switch liquid-surface" id="lockAccountMenuToggle" type="button" aria-label="Switch account" aria-expanded="false" aria-controls="lockAccountMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <div class="lock-account-menu liquid-surface" id="lockAccountMenu" hidden></div>
       </div>
     </main>
+
+    <div class="lock-widgets" id="lockWidgets" aria-label="Lock-screen widgets">
+      <article class="lock-widget liquid-surface lock-weather"><span class="lock-widget-icon" aria-hidden="true">☀</span><div><strong>18°</strong><small>Clear skies</small></div></article>
+      <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
+      <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
+    </div>
 
     <section class="lock-notifications" id="lockNotifications" aria-label="Notifications">
       <div class="lock-notifications-heading">
@@ -322,17 +324,6 @@
         <div><strong>Quick notes</strong><p>Your recent notes will appear here.</p><small>Today</small></div>
       </article>
     </section>
-
-    <div class="lock-account-area">
-      <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Unlock as selected account">
-        <span class="lock-avatar" id="lockAvatar">D</span>
-        <span class="lock-account-copy"><strong id="lockAccountName">Daniel</strong><small>Local account</small></span>
-      </button>
-      <button class="lock-account-switch liquid-surface" id="lockAccountMenuToggle" type="button" aria-label="Switch account" aria-expanded="false" aria-controls="lockAccountMenu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
-      </button>
-      <div class="lock-account-menu liquid-surface" id="lockAccountMenu" hidden></div>
-    </div>
 
     <footer class="lock-screen-footer" aria-label="Lock-screen actions">
       <button class="liquid-surface" id="lockQuickSettings" type="button" aria-label="Customise lock screen" title="Customise lock screen">
@@ -380,7 +371,6 @@
       <label class="lock-customize-greeting"><strong>Greeting</strong><input id="lockScreenGreetingInput" type="text" maxlength="32" placeholder="Welcome back"></label>
       <button type="button" class="lock-customize-done" id="lockCustomizeDone">Done</button>
     </section>
-
     <section class="lock-pin-panel liquid-surface" id="lockPinPanel" role="dialog" aria-modal="true" aria-labelledby="lockPinName" hidden>
       <button class="lock-pin-back" id="lockPinBack" type="button">← Back</button>
       <span class="lock-avatar lock-pin-avatar" id="lockPinAvatar">D</span>
@@ -390,6 +380,7 @@
       <button id="lockPinSubmit" type="button">Unlock</button>
       <small id="lockPinError" role="status"></small>
     </section>
+  
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
