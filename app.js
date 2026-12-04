@@ -233,6 +233,7 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
       if (focusInterval) {
         clearInterval(focusInterval);
         focusInterval = 0;
+        card._focusInterval = 0;
         focusToggle.textContent = "Resume";
         return;
       }
@@ -247,10 +248,12 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
           showToast("Focus session complete.");
         }
       }, 1000);
+      card._focusInterval = focusInterval;
     });
     focusReset.addEventListener("click", () => {
       clearInterval(focusInterval);
       focusInterval = 0;
+      card._focusInterval = 0;
       remaining = 25 * 60;
       focusToggle.textContent = "Start";
       paintFocusTime();
@@ -582,11 +585,15 @@ function saveTrash() {
 function recycleWidget(card) {
   if (!card) return;
   playUISound("close");
+  if (card._focusInterval) clearInterval(card._focusInterval);
   recycledWidgets.push({
     id: card.dataset.id,
     kind: card.dataset.kind,
     x: parseFloat(card.style.left) || 0,
     y: parseFloat(card.style.top) || 0,
+    width: Number.parseFloat(card.style.width) || 0,
+    height: Number.parseFloat(card.style.height) || 0,
+    tasks: queryAll(".task-line input", card).map(input => input.checked),
     recycledAt: Date.now()
   });
   card.classList.add("recycling-out");
@@ -626,7 +633,10 @@ function openRecycleBin(event) {
       const index = Number(button.dataset.restoreBin);
       const item = recycledWidgets[index];
       if (!item) return;
-      addWidget(item.kind, item.x, item.y, item.id);
+      const restored = addWidget(item.kind, item.x, item.y, item.id);
+      if (restored && item.width > 0) restored.style.width = `${item.width}px`;
+      if (restored && item.height > 0) restored.style.height = `${item.height}px`;
+      if (restored && Array.isArray(item.tasks)) queryAll(".task-line input", restored).forEach((input, taskIndex) => { input.checked = Boolean(item.tasks[taskIndex]); input.closest(".task-line")?.classList.toggle("is-complete", input.checked); });
       recycledWidgets.splice(index, 1);
       saveTrash();
       saveWidgets();
