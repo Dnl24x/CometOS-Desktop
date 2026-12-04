@@ -98,7 +98,7 @@
     const quick=$("#lockQuickBar");
     if(quick){
       if(p.quickActions===false) quick.hidden=true;
-      else if(window.wippixLockQuickActionActive===true) quick.hidden=false;
+      else quick.hidden=!Array.from(quick.querySelectorAll("[data-lock-quick]")).some(button=>!button.hidden);
     }
     const wallpaper=$(".lock-screen-wallpaper",screen);
     const wallpaperMode=!p.wallpaper||p.wallpaper==="comet"?"desktop":p.wallpaper;
@@ -135,8 +135,6 @@
   window.WippixLockScreen051={apply,sync:syncControls,read};
   apply();
   syncControls();
-  // Re-apply when the lock surface is shown, including after legacy visibility changes.
-  const visibilityObserver=new MutationObserver(()=>{if(screen.classList.contains("is-visible"))apply();});
-  visibilityObserver.observe(screen,{attributes:true,attributeFilter:["class"]});
+  // app.js calls apply() whenever the lock screen is shown or legacy preferences change.
   console.info("Wippix 0.5.1 lock-screen renderer connected.");
 })();
