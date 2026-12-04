@@ -121,17 +121,17 @@
   display: block !important;
   margin: 0 !important;
   padding: 0 .06em .10em 0 !important;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
+  color: var(--wippix-clock-color,#fff) !important;
+  -webkit-text-fill-color: var(--wippix-clock-color,#fff) !important;
   background: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
   -webkit-text-stroke: 0 !important;
-  font-family: inherit !important;
+  font-family: var(--wippix-clock-font,inherit) !important;
   font-size: calc(clamp(112px,20vh,218px) * var(--lock-clock-scale,1)) !important;
-  font-weight: 300 !important;
+  font-weight: var(--wippix-clock-weight,300) !important;
   line-height: .86 !important;
-  letter-spacing: -.075em !important;
+  letter-spacing: var(--wippix-clock-spacing,-.075em) !important;
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1,"lnum" 1;
   text-shadow: 0 5px 28px rgba(0,0,0,.25),0 1px 1px rgba(255,255,255,.20) !important;
@@ -139,7 +139,7 @@
   opacity: var(--wippix-clock-opacity,1);
   transition: font-size .3s ease,opacity .3s ease;
 }
-#lockScreen.wippix-lock-screen-051 .lock-greeting {
+#lockScreen.wippix-lock-screen-051.lock-clock-style-classic .lock-time { font-weight:500 !important; letter-spacing:-.065em !important; }\n#lockScreen.wippix-lock-screen-051.lock-clock-style-outline .lock-time { color:transparent !important;-webkit-text-fill-color:transparent !important;-webkit-text-stroke:1.4px rgba(255,255,255,.92) !important;text-shadow:0 4px 20px rgba(0,0,0,.3) !important; }\n#lockScreen.wippix-lock-screen-051.lock-clock-style-glass .lock-time { color:transparent !important;-webkit-text-fill-color:transparent !important;background:linear-gradient(180deg,#fff,rgba(221,239,255,.62),#fff) !important;-webkit-background-clip:text !important;background-clip:text !important;text-shadow:0 2px 12px rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.25) !important; }\n#lockScreen.wippix-lock-screen-051.lock-clock-style-minimal .lock-time { font-weight:300 !important;letter-spacing:-.09em !important;opacity:.82 !important; }\n#lockScreen.wippix-lock-screen-051 .lock-greeting {
   margin: clamp(12px,1.7vh,18px) 0 0 !important;
   color: rgba(255,255,255,.84) !important;
   font-size: clamp(13px,1.15vw,16px) !important;
@@ -432,7 +432,7 @@
 #lockScreen.wippix-lock-screen-051.lock-animations-off *::after { animation:none !important;transition:none !important; }
 #lockScreen.wippix-lock-screen-051.is-unlocking { opacity:0 !important;visibility:hidden !important;pointer-events:none !important;transform:translate3d(0,-5vh,0) scale(1.035) !important;filter:blur(12px) saturate(1.2) !important; }
 #lockScreen.wippix-lock-screen-051.is-unlocking .lock-screen-wallpaper { transform:scale(1.08);filter:brightness(1.12) blur(3px); }
-#lockScreen.wippix-lock-screen-051 .lock-depth-off .lock-time { text-shadow:none !important; }
+#lockScreen.wippix-lock-screen-051.lock-depth-off .lock-time { text-shadow:none !important;filter:none !important; }
 #lockScreen.wippix-lock-screen-051 [hidden] { display:none !important; }
 @keyframes wippixLockWallpaper { from{transform:scale(1.015);background-position:48% 48%} to{transform:scale(1.055);background-position:52% 52%} }
 @keyframes wippixLockClockIn { from{opacity:0;transform:translateY(16px);filter:blur(8px)} to{opacity:1;transform:translateY(0);filter:blur(0)} }
