@@ -193,6 +193,7 @@
       $("#lockScreen").classList.toggle("wippix-lock-glass-clock",style==="glass");
       $("#lockScreen").classList.toggle("wippix-lock-minimal-clock",style==="minimal");
       $("#lockScreen").style.setProperty("--wippix-clock-font",font);
+      $("#lockScreen").style.setProperty("--lock-clock-scale",String(Math.max(.65,Math.min(1.8,(Number(p.clockSize)||100)/100))));
       $("#lockScreen").style.setProperty("--wippix-clock-weight",String(Math.max(300,Math.min(700,Number(p.clockWeight)||500))));
       $("#lockScreen").style.setProperty("--wippix-clock-spacing",(Number.isFinite(Number(p.clockSpacing))?Number(p.clockSpacing):-8)/100+"em");
       $("#lockScreen").style.setProperty("--wippix-clock-color",p.clockColor||"#ffffff");
@@ -204,6 +205,8 @@
     const sync = () => {
       const p=read(KEY_LOCK);
       controls.lockClockFont.value=p.clockFont||"Manrope";
+      const sizeControl=$("#lockScreenClockSize"); if(sizeControl){sizeControl.min="65";sizeControl.max="180";sizeControl.value=String(Math.max(65,Math.min(180,Number(p.clockSize)||100)));}
+      const styleControl=$("#lockScreenClockStyle"); if(styleControl && ["glass","minimal"].includes(p.clockStyle)) styleControl.value=p.clockStyle;
       controls.lockClockWeight.value=String(p.clockWeight||500);
       controls.lockClockSpacing.value=String(Number.isFinite(Number(p.clockSpacing))?p.clockSpacing:-8);
       controls.lockClockColor.value=p.clockColor||"#ffffff";
