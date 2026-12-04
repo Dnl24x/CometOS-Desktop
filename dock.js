@@ -5,7 +5,7 @@
   if (!dock || !dockArea) return;
 
   const icons = Array.from(dock.querySelectorAll(".dock-app"));
-  if (icons.length !== 6) return;
+  if (!icons.length) return;
 
   const STORAGE_KEY = "desktop.dock.preferences.v1";
   const DEFAULTS = { enabled: true, strength: 60, range: 150 };
