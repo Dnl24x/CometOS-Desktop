@@ -11,6 +11,19 @@
     catch { return {}; }
   };
   const write = value => { try { localStorage.setItem(KEY,JSON.stringify(value)); } catch(error) { console.warn("Wippix could not save lock-screen preferences.",error); } };
+  // One-time 0.5.1 migration: show the existing glance cards by default on
+  // profiles that never chose a widget visibility preference.
+  try {
+    if(localStorage.getItem("wippix.051.lock-defaults")!=="applied"){
+      const initial=read();
+      if(initial.widgets===undefined) initial.widgets=true;
+      if(initial.widgetWeather===undefined) initial.widgetWeather=true;
+      if(initial.widgetNext===undefined) initial.widgetNext=true;
+      if(initial.widgetCalendar===undefined) initial.widgetCalendar=true;
+      write(initial);
+      localStorage.setItem("wippix.051.lock-defaults","applied");
+    }
+  } catch {}
   const clamp = (value,min,max,fallback) => Math.max(min,Math.min(max,Number.isFinite(Number(value))?Number(value):fallback));
   const fontMap = {Manrope:'Manrope,"DM Sans",sans-serif',system:'system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',rounded:'"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif'};
   const controlMap = {
