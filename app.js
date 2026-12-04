@@ -985,7 +985,7 @@ function renderFilesApp() {
   });
 }
 
-function openApp(name, sourceElement) {
+function openApp(name, sourceElement, preserveFilesPath = false) {
   if (appWindowBusy) return;
   if (appIsMinimized && activeAppName === name) {
     restoreMinimizedApp();
@@ -1056,7 +1056,7 @@ function openApp(name, sourceElement) {
       }
     });
   } else {
-    filesPath = [];
+    if (!preserveFilesPath) filesPath = [];
     renderFilesApp();
   }
 }
@@ -1153,7 +1153,7 @@ function renderDesktopFolders() {
 }
 function openDesktopFolder(name, sourceElement = null) {
   filesPath = [name];
-  openApp("Files", sourceElement || $(".desktop-folder-icon[data-folder-name]"));
+  openApp("Files", sourceElement || $(".desktop-folder-icon[data-folder-name]"), true);
 }
 function renameDesktopFolder(folder) {
   const nextName = prompt("Rename folder:", folder.name);
