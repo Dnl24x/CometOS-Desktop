@@ -1,9 +1,9 @@
 {
   "product": "Wippix Desktop",
   "channel": "stable",
-  "latestVersion": "0.3.0",
+  "latestVersion": "0.4.0",
   "minimumSupportedVersion": "0.1.0",
   "publishedAt": "2026-12-04",
   "downloadUrl": "",
-  "notes": "Wippix 0.3.0: right-aligned desktop shortcuts, Recycling Bin above Files, refined lock screen and expanded personalisation, stronger optical Liquid Glass app windows, real file-type icons, universal interface sounds and a cinematic update-to-release-notes animation."
-}
+  "notes": "Wippix 0.4.0: redesigned Settings with categories, expanded desktop text customisation, Lock Screen Studio 2.0 with a fully customisable Liquid Glass clock, widget tray refinements, improved Control Centre and notification surfaces, and a unified Liquid Glass polish pass."
+}\n
