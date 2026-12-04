@@ -1,9 +1,9 @@
 {
   "product": "Wippix Desktop",
   "channel": "stable",
-  "latestVersion": "0.2.0",
+  "latestVersion": "0.3.0",
   "minimumSupportedVersion": "0.1.0",
   "publishedAt": "2026-12-04",
   "downloadUrl": "",
-  "notes": "Evolution Wave: virtual desktops, desktop customisation, app library, window snap layouts, widget themes, Control Centre upgrades, notification quiet mode, icon and Liquid Glass improvements. The browser prototype still requires a native Windows package for installation."
+  "notes": "Wippix 0.3.0: right-aligned desktop shortcuts, Recycling Bin above Files, refined lock screen and expanded personalisation, stronger optical Liquid Glass app windows, real file-type icons, universal interface sounds and a cinematic update-to-release-notes animation."
 }
