@@ -542,7 +542,12 @@
 
   const dockSurface=document.querySelector(".dock");
   if(dockSurface) installOpticalGlass(dockSurface);
-  document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon").forEach(surface=>installOpticalGlass(surface));
+  const installDesktopIconGlass = () => {
+    document.querySelectorAll(".desktop-icon .folder-icon, .desktop-icon .bin-icon, .desktop-icon .pinned-app-art").forEach(surface => installOpticalGlass(surface));
+  };
+  installDesktopIconGlass();
+  const desktopIconGlassObserver = new MutationObserver(() => requestAnimationFrame(installDesktopIconGlass));
+  desktopIconGlassObserver.observe(document.querySelector(".desktop-icons") || document.body, { childList: true, subtree: true });
 
   const installWindowMaterials=()=>{
     document.querySelectorAll(".app-window, .settings-modal, .comet-system-menu, .start-menu").forEach(surface=>{
