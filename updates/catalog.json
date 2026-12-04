@@ -1,5 +1,41 @@
 [
   {
+    "version": "0.5.1",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "Lock Screen — real visual rebuild",
+        "items": [
+          "Rebuilt the actual lock-screen clock as a clear, layered Liquid Glass surface with visible edge reflections, depth and a redesigned layout",
+          "Connected clock font, weight, spacing, colour, opacity, alignment, date visibility, greeting visibility, size and time format to the live lock-screen renderer",
+          "Widget visibility, individual cards, custom glance cards, notifications, account switcher, connectivity bar, wallpaper dimming, glass strength and animations now apply immediately and persist",
+          "Lock-screen settings are re-applied when the screen opens and when the personalisation panel is reopened"
+        ]
+      },
+      {
+        "title": "System-wide Liquid Glass",
+        "items": [
+          "Refined the visible material on Control Centre, app windows, context menus, widget cards, notifications and settings cards",
+          "Kept the material optically clear with restrained blur, brighter edge highlights and layered reflections"
+        ]
+      },
+      {
+        "title": "Widget Studio and desktop",
+        "items": [
+          "Kept saved named widget layouts, loading, sizing and grid snapping from the 0.5.0 work",
+          "Kept desktop icon snapping, folders, renaming and context actions"
+        ]
+      },
+      {
+        "title": "Stability and updates",
+        "items": [
+          "Added a single live preference bridge so lock-screen settings cannot silently update storage without updating the rendered screen",
+          "Aligned the installed version, release manifest and What's New catalogue at 0.5.1"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-04",
     "sections": [
