@@ -2625,8 +2625,7 @@ queryAll("[data-lock-quick]", lockScreen).forEach(button => button.addEventListe
     }
   }
 }));
-$("#lockWifiToggle").addEventListener("click", toggleWifi);
-$("#lockBluetoothToggle").addEventListener("click", toggleBluetooth);
+
 window.addEventListener("storage", event => { if (event.key === "desktop.wifi") { wifiEnabled = event.newValue !== "off"; renderWifi(); applyLockPrefs(); } if (event.key === "desktop.bluetooth") { bluetoothEnabled = event.newValue !== "off"; renderBluetooth(); applyLockPrefs(); } });
 $("#lockDepthToggle").addEventListener("change", saveLockPrefs);
 $("#lockWidgetsToggle").addEventListener("change", saveLockPrefs);
