@@ -49,7 +49,8 @@
     state.tray.forEach(type=>{
       const meta=catalog(type); if(!meta)return;
       const card=document.createElement("button"); card.type="button"; card.className="tray-card glass-card widget-studio-item";
-      card.dataset.studioAdd=type;
+      card.dataset.studioAdd=type;card.draggable=true;
+      card.addEventListener("dragstart",event=>{event.dataTransfer.setData("wippix-widget-type",type);event.dataTransfer.effectAllowed="copy";});
       card.innerHTML='<span class="tray-icon">'+meta[3]+'</span><span><strong>'+esc(meta[1])+'</strong><small>'+esc(meta[2])+'</small></span><span class="drag-grip">＋</span>';
       card.addEventListener("click",()=>add(type));
       tray.append(card);
@@ -149,6 +150,16 @@
     if(!state.widgets.some(x=>x.id===item.id))state.widgets.push(item);
     persist();window.dispatchEvent(new CustomEvent("wippix:widget-added"));return card;
   }
+  workspace.addEventListener("dragover",event=>{if(event.dataTransfer?.types?.includes("wippix-widget-type"))event.preventDefault();});
+  workspace.addEventListener("drop",event=>{
+    const type=event.dataTransfer?.getData("wippix-widget-type");
+    if(!type||!catalog(type))return;
+    event.preventDefault();
+    const bounds=workspace.getBoundingClientRect();
+    const x=Math.max(8,Math.min(event.clientX-bounds.left-100,bounds.width-190));
+    const y=Math.max(8,Math.min(event.clientY-bounds.top-35,bounds.height-110));
+    add(type,defaultData(type),{id:uid(),type,x,y,size:"medium",data:defaultData(type)});
+  });
   function editWidget(card){
     const type=card.dataset.studioType,data=card._studioData;
     const labels={weather:[["city","City"],["temperature","Temperature"],["condition","Conditions"]],clock:[["format","Time format"]],focus:[["minutes","Duration in minutes"]],notes:[["text","Note text"]]};
