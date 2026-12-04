@@ -1,9 +1,9 @@
 {
   "product": "Wippix Desktop",
   "channel": "stable",
-  "latestVersion": "0.4.1",
+  "latestVersion": "0.4.2",
   "minimumSupportedVersion": "0.1.0",
   "publishedAt": "2026-12-04",
   "downloadUrl": "",
-  "notes": "Wippix 0.4.1 Refinement: corrected lock-screen clock sizing and styling, improved Liquid Glass edge definition, tightened settings and widget interactions, and refined responsive behaviour and accessibility."
+  "notes": "Wippix 0.4.2 Startup Recovery: protects the startup-to-lock-screen handoff, guarantees the desktop visibility guard is released, and recovers to the lock screen if its initialisation fails."
 }
