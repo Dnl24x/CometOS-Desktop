@@ -513,8 +513,9 @@ function registerDesktopIconDrag(icon) {
       const minX = parentBounds.left + 8, minY = parentBounds.top + 8;
       const maxX = Math.max(minX, parentBounds.right - current.width - 8);
       const maxY = Math.max(minY, parentBounds.bottom - current.height - 8);
-      const x = Math.max(minX, Math.min(current.startLeft + current.dx, maxX));
-      const y = Math.max(minY, Math.min(current.startTop + current.dy, maxY));
+      let x = Math.max(minX, Math.min(current.startLeft + current.dx, maxX));
+      let y = Math.max(minY, Math.min(current.startTop + current.dy, maxY));
+      if (localStorage.getItem("desktop.icon-snap") !== "off") { const grid = 24; x = Math.max(minX, Math.min(minX + Math.round((x - minX) / grid) * grid, maxX)); y = Math.max(minY, Math.min(minY + Math.round((y - minY) / grid) * grid, maxY)); }
       // Commit the exact position already shown by the drag transform. No grid
       // snap or left/top transition means the icon cannot jump on pointer-up.
       icon.style.left = `${x - parentBounds.left}px`;
@@ -867,14 +868,12 @@ document.addEventListener("click", event => {
     controlCentreButton.setAttribute("aria-expanded", "false");
   }
 });
-$("#brightnessSlider").addEventListener("input", event => {
-  document.documentElement.style.setProperty("--desktop-brightness", Number(event.target.value) / 100);
-});
-$("#soundSlider").addEventListener("input", event => {
-  const volume = Number(event.target.value) / 100;
-  document.querySelectorAll("audio, video").forEach(media => { media.volume = volume; });
-  $("#soundSlider").style.setProperty("--sound-level", `${event.target.value}%`);
-});
+const brightnessSlider = $("#brightnessSlider"), soundSlider = $("#soundSlider");
+function applyDesktopBrightness(value){const level=Math.max(35,Math.min(100,Number(value)||100));document.documentElement.style.setProperty("--desktop-brightness",String(level/100));document.documentElement.style.setProperty("--desktop-dim-overlay",String((100-level)/100*.42));}
+function applyDesktopSound(value){const level=Math.max(0,Math.min(100,Number(value)||0));document.querySelectorAll("audio, video").forEach(media=>{media.volume=level/100;});soundSlider.style.setProperty("--sound-level",level+"%");}
+brightnessSlider.value=localStorage.getItem("desktop.brightness")||"100";soundSlider.value=localStorage.getItem("desktop.sound")||"72";applyDesktopBrightness(brightnessSlider.value);applyDesktopSound(soundSlider.value);
+brightnessSlider.addEventListener("input",event=>{applyDesktopBrightness(event.target.value);localStorage.setItem("desktop.brightness",event.target.value);});
+soundSlider.addEventListener("input",event=>{applyDesktopSound(event.target.value);localStorage.setItem("desktop.sound",event.target.value);});
 
 // Edit now only controls the visual editing state
 editButton.addEventListener("click", () => {
@@ -1491,6 +1490,7 @@ function showDesktopContextMenu(event) {
     iconContextMenu.appendChild(button);
   };
   addAction("New Folder", createDesktopFolder);
+  addAction(localStorage.getItem("desktop.icon-snap") === "off" ? "Enable Icon Snapping" : "Disable Icon Snapping", () => { const enabled = localStorage.getItem("desktop.icon-snap") !== "off"; localStorage.setItem("desktop.icon-snap", enabled ? "off" : "on"); showToast(enabled ? "Icon snapping disabled." : "Icon snapping enabled."); });
   addAction("Arrange Icons", () => {
     const icons = getDesktopIcons().sort((a,b) => {
       const rank = icon => icon.id === "recycleBin" ? 0 : icon.dataset.open === "Files" ? 2 : 1;
@@ -2746,4 +2746,25 @@ document.addEventListener("keydown", event => {
 });
 
 // Expose the integrated lock screen to the startup/setup flow.
+// User-created lock-screen glance cards. These are local demo widgets, saved per browser.
+const customLockWidgetsKey="wippix.lock-widgets.custom.v1";
+function readCustomLockWidgets(){try{const value=JSON.parse(localStorage.getItem(customLockWidgetsKey)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item.text==="string").slice(0,6):[];}catch{return [];}}
+function renderCustomLockWidgets(){
+  const host=$("#lockWidgets");if(!host)return;
+  host.querySelectorAll("[data-custom-lock-widget]").forEach(node=>node.remove());
+  readCustomLockWidgets().forEach((item,index)=>{const card=document.createElement("article");card.className="lock-widget glass-panel liquid-surface lock-widget-custom";card.dataset.customLockWidget=String(index);const icon=document.createElement("span");icon.className="lock-widget-icon";icon.textContent="✦";const copy=document.createElement("div");const title=document.createElement("strong");title.textContent=item.title||"My widget";const text=document.createElement("small");text.textContent=item.text;copy.append(title,text);card.append(icon,copy);card.hidden=readLockPrefs().widgets!==true;host.append(card);});
+}
+function ensureLockWidgetStudio(){
+  const panel=$("#lockCustomizePanel");if(!panel||panel.querySelector("#customLockWidgetStudio"))return;
+  const section=document.createElement("div");section.className="lock-customize-section";section.id="customLockWidgetStudio";
+  section.innerHTML='<strong>Custom glance cards</strong><p class="settings-note">Add up to six personal text cards to your lock screen.</p><div class="custom-lock-widget-list"></div><div class="custom-lock-widget-add"><input id="customLockWidgetTitle" maxlength="24" placeholder="Widget title"><input id="customLockWidgetText" maxlength="90" placeholder="A short note or reminder"><button type="button" id="addCustomLockWidget">Add widget</button></div>';
+  const done=$("#lockCustomizeDone");(done?.parentElement||panel).insertBefore(section,done||null);
+  const list=section.querySelector(".custom-lock-widget-list");
+  const paint=()=>{list.innerHTML="";readCustomLockWidgets().forEach((item,index)=>{const row=document.createElement("div");row.className="custom-lock-widget-row";const label=document.createElement("span");label.textContent=(item.title||"My widget")+" — "+item.text;const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.addEventListener("click",()=>{const items=readCustomLockWidgets();items.splice(index,1);localStorage.setItem(customLockWidgetsKey,JSON.stringify(items));paint();renderCustomLockWidgets();});row.append(label,remove);list.append(row);});};
+  section.querySelector("#addCustomLockWidget").addEventListener("click",()=>{const title=section.querySelector("#customLockWidgetTitle").value.trim();const text=section.querySelector("#customLockWidgetText").value.trim();if(!text)return showToast("Add some widget text first.");const items=readCustomLockWidgets();if(items.length>=6)return showToast("You can add up to six custom widgets.");items.push({title:title||"My widget",text});localStorage.setItem(customLockWidgetsKey,JSON.stringify(items));section.querySelector("#customLockWidgetTitle").value="";section.querySelector("#customLockWidgetText").value="";paint();renderCustomLockWidgets();showToast("Lock-screen widget added.");});
+  paint();
+}
+ensureLockWidgetStudio();renderCustomLockWidgets();
+const lockWidgetObserver=new MutationObserver(()=>{if(!$("#lockCustomizePanel")?.hidden)ensureLockWidgetStudio();});
+lockWidgetObserver.observe($("#lockCustomizePanel"),{attributes:true,attributeFilter:["hidden"]});
 window.openCometLockScreen = openLockScreen;
