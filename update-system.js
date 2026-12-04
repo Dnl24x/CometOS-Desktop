@@ -2,7 +2,7 @@
   "use strict";
   const ROOT = "https://api.github.com/repos/Dnl24x/Desktop";
   const RAW = "https://raw.githubusercontent.com/Dnl24x/Desktop/main/updates";
-  const CURRENT_VERSION = "0.4.3";
+  const CURRENT_VERSION = "0.4.4";
   const FIRST_INSTALL_BASELINE = "a15ebddf92da1d9a3cde419de6c7fc3790e3caa0";
   const KEYS = {
     seenCommit: "desktop.updates.seen-commit.v1",
@@ -114,7 +114,6 @@
   function maybeShowReleaseIntro() {
     const version = String(manifest?.latestVersion || "");
     if (!version || localStorage.getItem(RELEASE_INTRO_KEY) === version) return;
-    localStorage.setItem(RELEASE_INTRO_KEY, version);
     releaseIntroPending = true;
     const intro = document.createElement("section");
     intro.className = "wippix-release-intro";
@@ -128,7 +127,9 @@
       window.setTimeout(() => {
         intro.remove();
         releaseIntroPending = false;
-        openCatalog(true);
+        openCatalog(true).then(opened => {
+          if (opened) localStorage.setItem(RELEASE_INTRO_KEY, version);
+        }).catch(error => console.warn("Wippix release notes could not open.", error));
       }, 520);
     }, 2100);
   }
@@ -179,7 +180,7 @@
       } else {
         window.setTimeout(() => {
           if (releaseIntroPending) { localStorage.setItem(KEYS.seenCommit, newest.sha); return; }
-          openModal("What’s new", "Here’s what changed since your last visit.", renderCommitGroups(entries), "Build " + newest.sha.slice(0, 7));
+          openModal("What’s new", "Here’s what changed since your last visit.", renderCommitGroups(entries), "Wippix " + CURRENT_VERSION + " · Build " + newest.sha.slice(0, 7));
         }, 900);
       }
     } catch (error) {
@@ -196,6 +197,7 @@
     ).join("");
     const historyHtml = history.length ? '<section class="wippix-release-section"><h3>Recent development commits</h3>' + renderCommitGroups(history) + '</section>' : "";
     openModal(fromRelease ? "Wippix " + safe(manifest?.latestVersion || CURRENT_VERSION) : "Update catalogue", fromRelease ? "Your desktop has a fresh update. Here’s everything that changed." : "Release notes and the latest development changes.", releaseHtml + historyHtml || '<div class="wippix-update-empty"><strong>No releases yet</strong><p>Release notes will appear here as Wippix versions ship.</p></div>', "Installed version " + CURRENT_VERSION);
+    return true;
   }
   function downloadUpdate() {
     if (!updateAvailable || !manifest) return;
