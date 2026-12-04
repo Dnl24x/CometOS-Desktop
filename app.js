@@ -184,7 +184,9 @@ function saveWidgets() {
     id: card.dataset.id,
     kind: card.dataset.kind,
     x: parseFloat(card.style.left) || 0,
-    y: parseFloat(card.style.top) || 0
+    y: parseFloat(card.style.top) || 0,
+    width: Number.parseFloat(card.style.width) || 0,
+    height: Number.parseFloat(card.style.height) || 0
   }));
 
   localStorage.setItem(storageKey, JSON.stringify(widgets));
@@ -203,31 +205,63 @@ function addWidget(kind, x, y, id = `widget-${Date.now()}-${Math.random().toStri
   card.draggable = true;
 
   card.innerHTML = `
-    <button class="widget-close" type="button" aria-label="Remove widget">×</button>
+    <button class="widget-close" type="button" aria-label="Remove widget" title="Remove widget">×</button>
     <h3>${info.title}</h3>
-    <div>${info.body}</div>
+    <div class="widget-content">${info.body}</div>
+    <button class="widget-resize" type="button" aria-label="Resize widget" title="Drag to resize">⌟</button>
   `;
 
   $(".widget-close", card).addEventListener("click", event => {
     event.stopPropagation();
-    card.remove();
-    saveWidgets();
+    recycleWidget(card);
   });
 
-  card.addEventListener("dragstart", event => {
-    if (event.target.closest(".widget-close")) {
-      event.preventDefault();
-      return;
+  // Pointer-based move/resize works with a mouse, pen, or touchscreen.
+  let widgetGesture = null;
+  card.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || event.target.closest("button:not(.widget-resize), input, textarea, a")) return;
+    const resizing = Boolean(event.target.closest(".widget-resize"));
+    const bounds = workspace.getBoundingClientRect();
+    const rect = card.getBoundingClientRect();
+    widgetGesture = {
+      pointerId: event.pointerId,
+      resizing,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: rect.left - bounds.left,
+      top: rect.top - bounds.top,
+      width: rect.width,
+      height: rect.height
+    };
+    card.classList.add(resizing ? "is-resizing" : "is-moving");
+    card.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  });
+  card.addEventListener("pointermove", event => {
+    if (!widgetGesture || event.pointerId !== widgetGesture.pointerId) return;
+    const bounds = workspace.getBoundingClientRect();
+    const dx = event.clientX - widgetGesture.startX;
+    const dy = event.clientY - widgetGesture.startY;
+    if (widgetGesture.resizing) {
+      const width = Math.max(190, Math.min(bounds.width - widgetGesture.left - 10, widgetGesture.width + dx));
+      const height = Math.max(112, Math.min(bounds.height - widgetGesture.top - 10, widgetGesture.height + dy));
+      card.style.width = `${width}px`;
+      card.style.height = `${height}px`;
+    } else {
+      const maxLeft = Math.max(10, bounds.width - card.offsetWidth - 10);
+      const maxTop = Math.max(10, bounds.height - card.offsetHeight - 10);
+      card.style.left = `${Math.max(10, Math.min(widgetGesture.left + dx, maxLeft))}px`;
+      card.style.top = `${Math.max(10, Math.min(widgetGesture.top + dy, maxTop))}px`;
     }
-
-    event.dataTransfer.setData("desktop-widget-id", card.dataset.id);
-    event.dataTransfer.effectAllowed = "move";
-    card.classList.add("dragging");
   });
-
-  card.addEventListener("dragend", () => {
-    card.classList.remove("dragging");
-  });
+  const finishWidgetGesture = event => {
+    if (!widgetGesture || event.pointerId !== widgetGesture.pointerId) return;
+    widgetGesture = null;
+    card.classList.remove("is-moving", "is-resizing");
+    saveWidgets();
+  };
+  card.addEventListener("pointerup", finishWidgetGesture);
+  card.addEventListener("pointercancel", finishWidgetGesture);
 
   placedWidgets.appendChild(card);
   return card;
@@ -238,11 +272,28 @@ try {
   const savedWidgets = JSON.parse(localStorage.getItem(storageKey) || "[]");
 
   savedWidgets.forEach(item => {
-    addWidget(item.kind, item.x, item.y, item.id);
+    const restored = addWidget(item.kind, item.x, item.y, item.id);
+    if (restored && Number.isFinite(item.width) && item.width > 0) restored.style.width = `${item.width}px`;
+    if (restored && Number.isFinite(item.height) && item.height > 0) restored.style.height = `${item.height}px`;
   });
 } catch {
   localStorage.removeItem(storageKey);
 }
+
+
+/* Widget interaction polish: tactile drag/resize and saved card dimensions. */
+const widgetInteractionStyles = document.createElement("style");
+widgetInteractionStyles.textContent = `
+  .placed-widget { min-width: 190px; min-height: 112px; max-width: min(420px, calc(100% - 20px)); max-height: calc(100% - 20px); touch-action: none; user-select: none; }
+  .placed-widget.is-moving, .placed-widget.is-resizing { z-index: 12; transition: none !important; box-shadow: 0 18px 42px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.48); }
+  .placed-widget .widget-close { z-index: 2; }
+  .placed-widget .widget-resize { position:absolute; right:7px; bottom:7px; width:22px; height:22px; display:grid; place-items:center; border:0; border-radius:7px; color:rgba(255,255,255,.78); background:rgba(255,255,255,.10); cursor:nwse-resize; font-size:17px; line-height:1; touch-action:none; }
+  .placed-widget .widget-resize:hover { background:rgba(255,255,255,.2); }
+  .placed-widget .widget-content { min-width:0; }
+  .placed-widget .task-line { display:flex; align-items:center; gap:8px; }
+  .placed-widget .task-line input { accent-color:#d9efff; }
+`;
+document.head.appendChild(widgetInteractionStyles);
 
 // Tray cards are always draggable
 queryAll(".tray-card", widgetTray).forEach(card => {
