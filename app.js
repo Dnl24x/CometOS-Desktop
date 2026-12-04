@@ -2454,7 +2454,7 @@ function closeLockCustomizePanel() {
   if (!panel || panel.hidden) return;
   panel.classList.remove("is-open");
   window.clearTimeout(lockCustomizeCloseTimer);
-  lockCustomizeCloseTimer = window.setTimeout(() => { panel.hidden = true; }, 240);
+  lockCustomizeCloseTimer = window.setTimeout(() => { panel.hidden = true; }, 300);
 }
 window.closeWippixLockCustomizePanel = closeLockCustomizePanel;
 $("#lockQuickSettings").addEventListener("click", event => {
