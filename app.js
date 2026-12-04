@@ -1402,6 +1402,25 @@ function createDesktopFolder() {
   }
   showToast("Folder created. Click its name to rename it.");
 }
+function desktopActionIcon(label) {
+  const paths = {
+    "New Folder": '<path d="M3 7a2 2 0 0 1 2-2h6l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 10v6m-3-3h6"/>',
+    "Arrange Icons": '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+    "Hide Desktop Icons": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 4 16 16"/>',
+    "Show Desktop Icons": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+    "Open": '<path d="M14 3h7v7m0-7-9 9"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>',
+    "Open folder": '<path d="M3 7a2 2 0 0 1 2-2h6l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+    "Rename": '<path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16Z"/>',
+    "Remove from Desktop": '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    "Pin to Desktop": '<path d="M12 3v18m-9-9h18"/>',
+    "Unpin from Desktop": '<path d="M5 12h14"/>',
+    "Refresh Desktop": '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/>',
+    "Show Widgets": '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+    "Open Settings": '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1A8 8 0 0 1 7.5 13l-1.8-.3V9.9l1.8-.3a8 8 0 0 1 .8-1.7L7.6 6.2l2.4-1.4 1.1 1.4a8 8 0 0 1 1.8-.1l.3-1.8H16l.3 1.8a8 8 0 0 1 1.7.8l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 .1 1.8l1.8.3v2.8l-1.8.3"/>'
+  };
+  const path = paths[label] || '<circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/>';
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>`;
+}
 function showDesktopContextMenu(event) {
   event.preventDefault();
   hideIconContextMenu();
@@ -1410,7 +1429,7 @@ function showDesktopContextMenu(event) {
   const addAction = (label, callback) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = label;
+    button.innerHTML = `<span class="context-action-icon">${desktopActionIcon(label)}</span><span>${label}</span>`;
     button.addEventListener("click", () => { hideIconContextMenu(); callback(); });
     iconContextMenu.appendChild(button);
   };
@@ -1465,7 +1484,7 @@ function showIconContextMenu(event, name, pinned, folder = null) {
   const addAction = (label, callback) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = label;
+    button.innerHTML = `<span class="context-action-icon">${desktopActionIcon(label)}</span><span>${label}</span>`;
     button.addEventListener("click", () => { hideIconContextMenu(); callback(); });
     iconContextMenu.appendChild(button);
   };
