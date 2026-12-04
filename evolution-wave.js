@@ -86,15 +86,15 @@
   function initCustomisation() {
     const modal=$(".settings-modal"), credits=$(".settings-credits",modal);
     if(!modal||!credits||$("#wippixCustomisationStudio"))return;
-    const prefs=read("desktop.evolution-customisation.v1",{dockScale:100,glass:78});
+    const prefs=read("desktop.evolution-customisation.v1",{dockScale:100,glass:78,dockPosition:"bottom",gridSpacing:96});
     const section=document.createElement("section"); section.id="wippixCustomisationStudio"; section.className="evolution-settings-section";
-    section.innerHTML='<div class="settings-subheading"><span class="eyebrow">CUSTOMISATION STUDIO</span></div><div class="evolution-setting-card"><label><span><strong>Dock size</strong><small>Scale the dock without changing icon spacing</small></span><input id="evolutionDockScale" type="range" min="80" max="125" step="5"></label><label><span><strong>Desktop glass clarity</strong><small>Adjust the strength of the desktop icon lens</small></span><input id="evolutionGlass" type="range" min="35" max="100" step="5"></label><div class="evolution-setting-actions"><button type="button" data-evolution-dock-reset>Reset appearance</button></div></div>';
+    section.innerHTML='<div class="settings-subheading"><span class="eyebrow">CUSTOMISATION STUDIO</span></div><div class="evolution-setting-card"><label><span><strong>Dock size</strong><small>Scale the dock without changing icon spacing</small></span><input id="evolutionDockScale" type="range" min="80" max="125" step="5"></label><label><span><strong>Dock position</strong><small>Choose where the dock sits on your desktop</small></span><select id="evolutionDockPosition"><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label><label><span><strong>Desktop icon spacing</strong><small>Vertical distance used by Arrange Icons</small></span><input id="evolutionGridSpacing" type="range" min="84" max="124" step="4"></label><label><span><strong>Desktop glass clarity</strong><small>Adjust the strength of the desktop icon lens</small></span><input id="evolutionGlass" type="range" min="35" max="100" step="5"></label><div class="evolution-setting-actions"><button type="button" data-evolution-dock-reset>Reset appearance</button></div></div>';
     credits.before(section);
-    const dock=$("#evolutionDockScale",section), glass=$("#evolutionGlass",section);
-    dock.value=prefs.dockScale; glass.value=prefs.glass;
-    const apply=()=>{document.documentElement.style.setProperty("--dock-scale",String(Number(dock.value)/100));document.documentElement.style.setProperty("--desktop-glass-opacity",String(Number(glass.value)/100));write("desktop.evolution-customisation.v1",{dockScale:Number(dock.value),glass:Number(glass.value)});};
-    dock.addEventListener("input",apply);glass.addEventListener("input",apply);
-    $("[data-evolution-dock-reset]",section).addEventListener("click",()=>{dock.value=100;glass.value=78;apply();toast("Desktop appearance reset.");});
+    const dock=$("#evolutionDockScale",section), glass=$("#evolutionGlass",section), position=$("#evolutionDockPosition",section), spacing=$("#evolutionGridSpacing",section);
+    dock.value=prefs.dockScale; glass.value=prefs.glass; position.value=prefs.dockPosition||"bottom"; spacing.value=prefs.gridSpacing||96;
+    const apply=()=>{document.documentElement.style.setProperty("--dock-scale",String(Number(dock.value)/100));document.documentElement.style.setProperty("--desktop-glass-opacity",String(Number(glass.value)/100));document.documentElement.style.setProperty("--desktop-icon-grid-y",spacing.value+"px");document.body.classList.remove("dock-left","dock-right");if(position.value!=="bottom")document.body.classList.add("dock-"+position.value);write("desktop.evolution-customisation.v1",{dockScale:Number(dock.value),glass:Number(glass.value),dockPosition:position.value,gridSpacing:Number(spacing.value)});};
+    dock.addEventListener("input",apply);glass.addEventListener("input",apply);position.addEventListener("change",apply);spacing.addEventListener("input",apply);
+    $("[data-evolution-dock-reset]",section).addEventListener("click",()=>{dock.value=100;glass.value=78;position.value="bottom";spacing.value=96;apply();toast("Desktop appearance reset.");});
     apply();
   }
 
