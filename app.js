@@ -1036,24 +1036,6 @@ function finderIconMarkup(item) {
   const path = icons[type] || icons.document;
   return '<svg viewBox="0 0 48 44" aria-hidden="true" class="finder-type-icon finder-type-'+type+'">'+path+'</svg>';
 }
-
-function showWippixDialog({title="Wippix",message="",value="",placeholder="",confirmLabel="Continue",cancelLabel="Cancel",secondaryLabel="",secondaryValue="secondary",input=true,danger=false}={}) {
- return new Promise(resolve=>{
-  const overlay=document.createElement("div");overlay.className="wippix-dialog-backdrop";
-  overlay.innerHTML=`<section class="wippix-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="wippixDialogTitle"><div class="wippix-dialog-heading"><h3 id="wippixDialogTitle"></h3><button type="button" class="wippix-dialog-close" aria-label="Close">×</button></div><p class="wippix-dialog-message"></p>${input?'<input class="wippix-dialog-input" type="text" autocomplete="off">':''}<div class="wippix-dialog-actions"><button type="button" class="wippix-dialog-cancel"></button>${secondaryLabel?'<button type="button" class="wippix-dialog-secondary"></button>':''}<button type="button" class="wippix-dialog-confirm"></button></div></section>`;
-  const panel=overlay.querySelector(".wippix-dialog");panel.querySelector("h3").textContent=title;panel.querySelector(".wippix-dialog-message").textContent=message;
-  const field=panel.querySelector(".wippix-dialog-input");if(field){field.value=value;field.placeholder=placeholder;}
-  panel.querySelector(".wippix-dialog-cancel").textContent=cancelLabel;const accept=panel.querySelector(".wippix-dialog-confirm");accept.textContent=confirmLabel;if(danger)accept.classList.add("is-danger");
-  let settled=false;const finish=result=>{if(settled)return;settled=true;overlay.classList.remove("is-open");window.setTimeout(()=>overlay.remove(),160);document.removeEventListener("keydown",onKey);resolve(result);};
-  const onKey=event=>{if(event.key==="Escape"){event.preventDefault();finish(null);}if(event.key==="Enter"&&field&&document.activeElement===field){event.preventDefault();finish(field.value);}};
-  if(secondaryLabel){const secondary=panel.querySelector(".wippix-dialog-secondary");secondary.textContent=secondaryLabel;secondary.addEventListener("click",()=>finish(secondaryValue));}
-  panel.querySelector(".wippix-dialog-cancel").addEventListener("click",()=>finish(null));panel.querySelector(".wippix-dialog-close").addEventListener("click",()=>finish(null));accept.addEventListener("click",()=>finish(field?field.value:true));overlay.addEventListener("pointerdown",event=>{if(event.target===overlay)finish(null);});document.addEventListener("keydown",onKey);document.body.appendChild(overlay);
-  requestAnimationFrame(()=>{overlay.classList.add("is-open");if(field){field.focus();field.select();}else accept.focus();});
- });
-}
-const promptWippix=(message,value="",title="Wippix")=>showWippixDialog({title,message,value});
-const confirmWippix=(message,title="Confirm",danger=false)=>showWippixDialog({title,message,input:false,confirmLabel:danger?"Delete":"Confirm",danger});
-
 function renderFilesApp() {
   const folder = getFilesFolder();
   if (!folder) { filesPath = []; return renderFilesApp(); }
@@ -1120,17 +1102,21 @@ function renderFilesApp() {
     $("[data-file-editor-back]", appContent).addEventListener("click", renderFilesApp);
     $("[data-file-editor-save]", appContent).addEventListener("click", () => { item.content = editor.value; saveFilesTree(); showToast("File saved."); });
   }));
-  queryAll(".finder-folder", appContent).forEach(button => button.addEventListener("contextmenu", async event => {
+  queryAll(".finder-folder", appContent).forEach(button => button.addEventListener("contextmenu", event => {
     if (!filesPath.length) return;
     event.preventDefault();
     const item = folder.children.find(entry => entry.name === button.dataset.filesOpen || entry.name === button.dataset.filesFile);
     if (!item) return;
-    const action = await showWippixDialog({title:item.name,message:"Rename or delete this item.",input:false,confirmLabel:"Rename",secondaryLabel:"Delete",secondaryValue:"delete"});
-    if(action===true){const next=await promptWippix("Enter a new name:",item.name,"Rename item");if(next&&next.trim()){const clean=next.trim().slice(0,48);if(folder.children.some(other=>other!==item&&other.name.toLowerCase()===clean.toLowerCase()))return showToast("An item with that name already exists.");item.name=clean;saveFilesTree();renderFilesApp();}}
-    else if(action==="delete"&&await confirmWippix("Delete "+item.name+"?","Delete item",true)){folder.children.splice(folder.children.indexOf(item),1);saveFilesTree();renderFilesApp();}
+    const action = prompt("Type rename or delete for this item:", "rename");
+    if (action?.toLowerCase() === "rename") {
+      const next = prompt("New name:", item.name);
+      if (next && next.trim()) { const clean = next.trim().slice(0, 48); if (folder.children.some(other => other !== item && other.name.toLowerCase() === clean.toLowerCase())) return showToast("An item with that name already exists."); item.name = clean; saveFilesTree(); renderFilesApp(); }
+    } else if (action?.toLowerCase() === "delete" && confirm("Delete " + item.name + "?")) {
+      folder.children.splice(folder.children.indexOf(item), 1); saveFilesTree(); renderFilesApp();
+    }
   }));
-  appContent.querySelector("[data-files-new-file]")?.addEventListener("click", async () => {
-    const name = await promptWippix("Name your new text file:", "Untitled.txt", "New text file");
+  appContent.querySelector("[data-files-new-file]")?.addEventListener("click", () => {
+    const name = prompt("Name your new text file:", "Untitled.txt");
     if (!name || !name.trim()) return;
     const clean = name.trim().slice(0, 48);
     if (folder.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) return showToast("An item with that name already exists.");
@@ -1138,8 +1124,8 @@ function renderFilesApp() {
     folder.children.push({ name: fileName, type: "file", content: "" });
     saveFilesTree(); renderFilesApp(); showToast("Text file created.");
   });
-  appContent.querySelector("[data-files-new]")?.addEventListener("click", async () => {
-    const name = await promptWippix("Name your new folder:", "", "New folder");
+  appContent.querySelector("[data-files-new]")?.addEventListener("click", () => {
+    const name = prompt("Name your new folder:");
     if (!name || !name.trim()) return;
     const clean = name.trim().slice(0, 48);
     if (folder.children.some(item => item.name.toLowerCase() === clean.toLowerCase())) {
@@ -1170,13 +1156,7 @@ function openApp(name, sourceElement, preserveFilesPath = false) {
   appTitle.textContent = name;
   playWindowArrival(appOriginElement);
 
-  if (name === "Task Manager") {
-    appContent.innerHTML = `<section class="wippix-task-manager"><div class="wippix-task-manager-heading"><div><span class="eyebrow">WIPPIX SYSTEM</span><h3>Task Manager</h3><p>Session overview</p></div><span class="wippix-task-manager-status"><i></i> Prototype</span></div>
-    <div class="wippix-task-manager-stats"><article><span>Open Wippix windows</span><strong id="wippixTaskWindowCount">1</strong></article><article><span>System integration</span><strong>Not connected</strong></article><article><span>Process control</span><strong>Coming with Windows shell</strong></article></div>
-    <div class="wippix-task-manager-list"><div class="wippix-task-manager-list-head"><strong>Wippix components</strong><span>Status</span></div><div><span><i class="task-dot is-running"></i> Wippix Desktop</span><b>Running</b></div><div><span><i class="task-dot is-running"></i> Desktop interface</span><b>Running</b></div><div><span><i class="task-dot is-idle"></i> Windows process bridge</span><b>Not connected</b></div></div>
-    <p class="wippix-task-manager-note">Preview only: this window does not yet read or control real Windows processes. That connection belongs to the native Windows version.</p></section>`;
-    const count=$("#wippixTaskWindowCount",appContent);if(count)count.textContent=String(document.querySelectorAll(".app-window-backdrop:not([hidden])").length);
-  } else if (name === "Notes") {
+  if (name === "Notes") {
     appContent.innerHTML = `
       <section class="wippix-notes-app">
         <div class="wippix-app-toolbar">
@@ -1205,7 +1185,7 @@ function openApp(name, sourceElement, preserveFilesPath = false) {
     });
     appContent.querySelectorAll("[data-note-action]").forEach(button => button.addEventListener("click", () => {
       const action = button.dataset.noteAction, start = notes.selectionStart, end = notes.selectionEnd;
-      if (action === "clear") { confirmWippix("Clear this note?", "Clear note", true).then(confirmed => { if (confirmed) { notes.value = ""; notes.dispatchEvent(new Event("input")); } }); return; }
+      if (action === "clear") { if (confirm("Clear this note?")) { notes.value = ""; notes.dispatchEvent(new Event("input")); } return; }
       const selected = notes.value.slice(start, end) || (action === "heading" ? "Heading" : "text");
       const wrapped = action === "bold" ? "**" + selected + "**" : action === "italic" ? "_" + selected + "_" : "## " + selected;
       notes.setRangeText(wrapped, start, end, "select"); notes.focus(); notes.dispatchEvent(new Event("input"));
@@ -1437,8 +1417,8 @@ function openDesktopFolder(name, sourceElement = null) {
   }
   openApp("Files", sourceElement || $(".desktop-folder-icon[data-folder-name]"), true);
 }
-async function renameDesktopFolder(folder) {
-  const nextName = await promptWippix("Rename folder:", folder.name, "Rename folder");
+function renameDesktopFolder(folder) {
+  const nextName = prompt("Rename folder:", folder.name);
   if (!nextName || !nextName.trim()) return;
   const clean = nextName.trim().slice(0, 40);
   if (filesTree.children.some(item => item !== folder && item.name.toLowerCase() === clean.toLowerCase())) {
@@ -1732,8 +1712,7 @@ function openStartMenu() {
 
 startMenuButton.addEventListener("click", event => {
   event.stopPropagation();
-  if (startMenuPanel) closeStartMenu();
-  else openStartMenu();
+  openApp("Files", startMenuButton);
 });
 
 document.addEventListener("click", event => {
@@ -1746,8 +1725,6 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeStartMenu();
 });
 
-
-window.openWippixApp = openApp;
 
 function dismissAppWindow(mode = "close") {
   if (appBackdrop.hidden || appWindowBusy) return;
@@ -2699,13 +2676,13 @@ function addLockNotification(appName, message, glyph = "✦") {
   feed.append(card);
   updateLockNotificationSummary();
 }
-queryAll("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", async () => {
+queryAll("[data-lock-quick]", lockScreen).forEach(button => button.addEventListener("click", () => {
   if (button.dataset.lockQuick === "record") {
     lockQuickRecording = !lockQuickRecording;
     button.hidden = !lockQuickRecording;
     $("#lockQuickBar").hidden = !(lockQuickRecording || lockQuickMessageActive);
   } else {
-    const message = await promptWippix("Write a quick message:", "", "Quick message");
+    const message = prompt("Quick message");
     if (message && message.trim()) {
       lockQuickMessageActive = true;
       button.hidden = false;
