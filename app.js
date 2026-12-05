@@ -1120,7 +1120,7 @@ function renderFilesApp() {
     $("[data-file-editor-back]", appContent).addEventListener("click", renderFilesApp);
     $("[data-file-editor-save]", appContent).addEventListener("click", () => { item.content = editor.value; saveFilesTree(); showToast("File saved."); });
   }));
-  queryAll(".finder-folder", appContent).forEach(button => button.addEventListener("contextmenu", event => {
+  queryAll(".finder-folder", appContent).forEach(button => button.addEventListener("contextmenu", async event => {
     if (!filesPath.length) return;
     event.preventDefault();
     const item = folder.children.find(entry => entry.name === button.dataset.filesOpen || entry.name === button.dataset.filesFile);
