@@ -59,6 +59,7 @@
       </span>
       <input id="dockMagnificationRange" type="range" min="80" max="220" step="10">
     </label>
+    <button class="dock-task-manager-launch" type="button"><span aria-hidden="true">▤</span><span>Open Task Manager</span><span aria-hidden="true">↗</span></button>
     <p class="dock-settings-hint">Right-click the dock again or press Escape to close</p>
   `;
   dockArea.appendChild(panel);
@@ -212,6 +213,7 @@
   });
 
   panel.querySelector(".dock-settings-close").addEventListener("click", closePanel);
+  panel.querySelector(".dock-task-manager-launch").addEventListener("click", event => { closePanel(); window.openWippixApp?.("Task Manager", event.currentTarget); });
 
   document.addEventListener("pointerdown", event => {
     if (panel.hidden) return;
