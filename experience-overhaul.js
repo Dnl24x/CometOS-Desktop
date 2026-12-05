@@ -223,17 +223,35 @@
     const advanced = document.createElement("div");
     advanced.className = "lock-clock-advanced";
     advanced.innerHTML = '<strong>Clock design</strong>' +
-      '<label><span><strong>Clock font</strong><small>Choose the time typography</small></span><select id="lockClockFont"><option value="Manrope">Manrope</option><option value="system">System</option><option value="serif">Serif</option><option value="rounded">Rounded</option></select></label>' +
-      '<label><span><strong>Font weight</strong><small>Control the thickness of the digits</small></span><select id="lockClockWeight"><option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option></select></label>' +
-      '<label><span><strong>Letter spacing</strong><small>Fine-tune the time spacing</small></span><input id="lockClockSpacing" type="range" min="-12" max="4" value="-8"></label>' +
-      '<label><span><strong>Clock colour</strong><small>Set the time colour</small></span><input id="lockClockColor" type="color" value="#ffffff"></label>' +
-      '<label><span><strong>Clock opacity</strong><small>Adjust the time visibility</small></span><input id="lockClockOpacity" type="range" min="35" max="100" value="100"></label>' +
+      '<label><span><strong>Clock font</strong><small>Choose the time typography</small></span><select id="lockClockFont"><option value="system">SF Pro (macOS)</option><option value="rounded">SF Rounded</option><option value="Manrope">Manrope</option><option value="jakarta">Jakarta Geometric</option><option value="serif">Editorial Serif</option><option value="mono">Mono Precision</option><option value="condensed">Tall Condensed</option></select></label>' +
+      '<label><span><strong>Font weight</strong><small>Control the thickness of the digits</small></span><select id="lockClockWeight"><option value="200">Ultralight</option><option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Heavy</option></select></label>' +
+      '<label><span><strong>Letter spacing</strong><small>Fine-tune the time spacing</small></span><input id="lockClockSpacing" type="range" min="-12" max="8" value="-4"></label>' +
+      '<div class="lock-clock-color-row"><div class="lock-clock-color-header"><span><strong>Clock colour</strong><small>Tint the glass and numerals</small></span><input id="lockClockColor" type="color" value="#ffffff" aria-label="Custom clock colour"></div><div class="lock-clock-swatches" role="group" aria-label="Preset clock colours"><button type="button" data-clock-color="#ffffff" style="--swatch:#ffffff" title="Crystal White"></button><button type="button" data-clock-color="#bfe6ff" style="--swatch:#bfe6ff" title="Ice Blue"></button><button type="button" data-clock-color="#b7f5de" style="--swatch:#b7f5de" title="Aurora Mint"></button><button type="button" data-clock-color="#d7c7ff" style="--swatch:#d7c7ff" title="Soft Lavender"></button><button type="button" data-clock-color="#ffd1b8" style="--swatch:#ffd1b8" title="Sunset Coral"></button><button type="button" data-clock-color="#ffe7a8" style="--swatch:#ffe7a8" title="Warm Gold"></button></div></div>' +
+      '<label><span><strong>Clock opacity</strong><small>Adjust the time visibility</small></span><input id="lockClockOpacity" type="range" min="30" max="100" value="100"></label>' +
       '<label><span><strong>Clock alignment</strong><small>Align the clock block</small></span><select id="lockClockAlign"><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select></label>' +
+      '<label><span><strong>Show seconds</strong><small>Display live seconds on the clock</small></span><input id="lockClockSecondsVisible" type="checkbox"></label>' +
+      '<label><span><strong>Date format</strong><small>Choose how the date is written</small></span><select id="lockClockDateStyle"><option value="full">Full (Friday, Dec 4)</option><option value="compact">Compact (Fri, Dec 4)</option><option value="numeric">Numeric</option></select></label>' +
       '<label><span><strong>Show date</strong><small>Display the date above the time</small></span><input id="lockClockDateVisible" type="checkbox" checked></label>' +
-      '<label><span><strong>Show greeting</strong><small>Display your greeting below the time</small></span><input id="lockClockGreetingVisible" type="checkbox" checked></label>';
+      '<label><span><strong>Show greeting</strong><small>Display your greeting below the time</small></span><input id="lockClockGreetingVisible" type="checkbox" checked></label>' +
+      '<div class="lock-clock-reset-row"><button type="button" id="resetLockClockStyle">Reset clock to Liquid Glass</button></div>';
     section.append(advanced);
-    const ids = ["lockClockFont","lockClockWeight","lockClockSpacing","lockClockColor","lockClockOpacity","lockClockAlign","lockClockDateVisible","lockClockGreetingVisible"];
+    const ids = ["lockClockFont","lockClockWeight","lockClockSpacing","lockClockColor","lockClockOpacity","lockClockAlign","lockClockSecondsVisible","lockClockDateStyle","lockClockDateVisible","lockClockGreetingVisible"];
     const controls = Object.fromEntries(ids.map(id=>[id,$("#"+id)]));
+    const fontMap = {
+      system:'-apple-system,BlinkMacSystemFont,"SF Pro Display","Manrope",sans-serif',
+      rounded:'"SF Pro Rounded","Outfit","Arial Rounded MT Bold",system-ui,sans-serif',
+      Manrope:'Manrope,"DM Sans",sans-serif',
+      jakarta:'"Plus Jakarta Sans","DM Sans",sans-serif',
+      serif:'"Playfair Display",Georgia,serif',
+      mono:'"JetBrains Mono",ui-monospace,monospace',
+      condensed:'"Barlow Condensed","SF Pro Display",sans-serif'
+    };
+    const updateSwatches = color => {
+      const normalized = String(color || "#ffffff").toLowerCase();
+      advanced.querySelectorAll("[data-clock-color]").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.clockColor.toLowerCase() === normalized);
+      });
+    };
     const apply = () => {
       const p = read(KEY_LOCK);
       const sizeControl = $("#lockScreenClockSize");
@@ -245,32 +263,37 @@
       const time = $("#lockTime"), block = $(".lock-clock-block"), date = $("#lockDate"), greeting = $("#lockGreeting");
       if (!time || !block) return;
       if (greeting) greeting.textContent = p.greeting || "Welcome back";
-      const font = ({Manrope:'Manrope,"DM Sans",sans-serif',system:'system-ui,sans-serif',serif:'Georgia,serif',rounded:'"Arial Rounded MT Bold",system-ui,sans-serif'})[p.clockFont] || 'Manrope,"DM Sans",sans-serif';
-      const style = p.clockStyle || "soft";
-      $("#lockScreen").classList.toggle("wippix-lock-glass-clock",style==="glass");
+      const font = fontMap[p.clockFont] || fontMap.system;
+      const style = p.clockStyle || "glass";
+      $("#lockScreen").classList.toggle("wippix-lock-glass-clock",style==="glass"||style==="soft");
       $("#lockScreen").classList.toggle("wippix-lock-minimal-clock",style==="minimal");
       $("#lockScreen").style.setProperty("--wippix-clock-font",font);
-      $("#lockScreen").style.setProperty("--lock-clock-scale",String(Math.max(.65,Math.min(1.8,(Number(p.clockSize)||100)/100))));
-      $("#lockScreen").style.setProperty("--wippix-clock-weight",String(Math.max(300,Math.min(700,Number(p.clockWeight)||500))));
-      $("#lockScreen").style.setProperty("--wippix-clock-spacing",(Number.isFinite(Number(p.clockSpacing))?Number(p.clockSpacing):-8)/100+"em");
+      $("#lockScreen").style.setProperty("--lock-clock-scale",String(Math.max(.60,Math.min(1.85,(Number(p.clockSize)||100)/100))));
+      $("#lockScreen").style.setProperty("--wippix-clock-weight",String(Math.max(200,Math.min(800,Number(p.clockWeight)||600))));
+      $("#lockScreen").style.setProperty("--wippix-clock-spacing",(Number.isFinite(Number(p.clockSpacing))?Number(p.clockSpacing):-4)/100+"em");
       $("#lockScreen").style.setProperty("--wippix-clock-color",p.clockColor||"#ffffff");
-      $("#lockScreen").style.setProperty("--wippix-clock-opacity",String(Math.max(35,Math.min(100,Number(p.clockOpacity)||100))/100));
+      $("#lockScreen").style.setProperty("--wippix-clock-opacity",String(Math.max(30,Math.min(100,Number(p.clockOpacity)||100))/100));
       block.style.textAlign = ["left","center","right"].includes(p.clockAlign)?p.clockAlign:"center";
       if (date) date.hidden = p.showClockDate===false;
       if (greeting) greeting.hidden = p.showClockGreeting===false;
+      updateSwatches(p.clockColor||"#ffffff");
+      window.WippixLockScreen051?.apply();
     };
     const sync = () => {
       const p=read(KEY_LOCK);
-      controls.lockClockFont.value=["Manrope","system","serif","rounded"].includes(p.clockFont)?p.clockFont:"Manrope";
-      const sizeControl=$("#lockScreenClockSize"); if(sizeControl){sizeControl.min="65";sizeControl.max="180";sizeControl.step="5";sizeControl.value=String(Math.max(65,Math.min(180,Number(p.clockSize)||100)));}
-      const styleControl=$("#lockScreenClockStyle"); if(styleControl) styleControl.value=["soft","classic","outline","glass","minimal"].includes(p.clockStyle)?p.clockStyle:"soft";
-      controls.lockClockWeight.value=String(p.clockWeight||500);
-      controls.lockClockSpacing.value=String(Number.isFinite(Number(p.clockSpacing))?p.clockSpacing:-8);
+      controls.lockClockFont.value=fontMap[p.clockFont]?p.clockFont:"system";
+      const sizeControl=$("#lockScreenClockSize"); if(sizeControl){sizeControl.min="60";sizeControl.max="185";sizeControl.step="5";sizeControl.value=String(Math.max(60,Math.min(185,Number(p.clockSize)||100)));}
+      const styleControl=$("#lockScreenClockStyle"); if(styleControl) styleControl.value=["glass","soft","classic","outline","minimal"].includes(p.clockStyle)?p.clockStyle:"glass";
+      controls.lockClockWeight.value=String(p.clockWeight||600);
+      controls.lockClockSpacing.value=String(Number.isFinite(Number(p.clockSpacing))?p.clockSpacing:-4);
       controls.lockClockColor.value=p.clockColor||"#ffffff";
-      controls.lockClockOpacity.value=String(Math.max(35,Math.min(100,Number(p.clockOpacity)||100)));
+      controls.lockClockOpacity.value=String(Math.max(30,Math.min(100,Number(p.clockOpacity)||100)));
       controls.lockClockAlign.value=["left","center","right"].includes(p.clockAlign)?p.clockAlign:"center";
+      controls.lockClockSecondsVisible.checked=p.showSeconds===true;
+      controls.lockClockDateStyle.value=["full","compact","numeric"].includes(p.dateStyle)?p.dateStyle:"full";
       controls.lockClockDateVisible.checked=p.showClockDate!==false;
       controls.lockClockGreetingVisible.checked=p.showClockGreeting!==false;
+      updateSwatches(controls.lockClockColor.value);
       apply();
     };
     const save = () => {
@@ -279,24 +302,43 @@
         clockFont:controls.lockClockFont.value,clockWeight:Number(controls.lockClockWeight.value),
         clockSpacing:Number(controls.lockClockSpacing.value),clockColor:controls.lockClockColor.value,
         clockOpacity:Number(controls.lockClockOpacity.value),clockAlign:controls.lockClockAlign.value,
+        showSeconds:controls.lockClockSecondsVisible.checked,dateStyle:controls.lockClockDateStyle.value,
         showClockDate:controls.lockClockDateVisible.checked,showClockGreeting:controls.lockClockGreetingVisible.checked
       });
       write(KEY_LOCK,p); apply();
     };
     ids.forEach(id=>{controls[id].addEventListener("input",save);controls[id].addEventListener("change",save);});
+    advanced.addEventListener("click",event=>{
+      const swatch=event.target.closest("[data-clock-color]");
+      if(swatch){controls.lockClockColor.value=swatch.dataset.clockColor;save();return;}
+      if(event.target.id==="resetLockClockStyle"){
+        const p=read(KEY_LOCK);
+        Object.assign(p,{clockStyle:"glass",clockSize:100,clockFont:"system",clockWeight:600,clockSpacing:-4,clockColor:"#ffffff",clockOpacity:100,clockAlign:"center",showSeconds:false,dateStyle:"full",showClockDate:true,showClockGreeting:true});
+        write(KEY_LOCK,p);
+        const styleControl=$("#lockScreenClockStyle"); if(styleControl) styleControl.value="glass";
+        const sizeControl=$("#lockScreenClockSize"); if(sizeControl) sizeControl.value="100";
+        sync();
+      }
+    });
     const styleSelect=$("#lockScreenClockStyle");
     if(styleSelect){
       if(!styleSelect.querySelector('option[value="glass"]')){const glass=document.createElement("option");glass.value="glass";glass.textContent="Liquid Glass";styleSelect.append(glass);}
       if(!styleSelect.querySelector('option[value="minimal"]')){const minimal=document.createElement("option");minimal.value="minimal";minimal.textContent="Minimal";styleSelect.append(minimal);}
     }
     const size=$("#lockScreenClockSize");
-    if(size){size.min="65";size.max="180";size.step="5";}
+    if(size){size.min="60";size.max="185";size.step="5";}
     const baseSave=event=>{
       apply();
       if(event?.target?.id==="lockScreenClockFormat"){
         const now=new Date();
         const clock=$("#lockTime");
-        if(clock) clock.textContent=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",hour12:event.target.value==="12"}).format(now);
+        const p=read(KEY_LOCK);
+        if(clock){
+          const opts={hour:"2-digit",minute:"2-digit",hour12:event.target.value==="12"};
+          if(p.showSeconds===true) opts.second="2-digit";
+          const formatted=new Intl.DateTimeFormat(undefined,opts).format(now);
+          if(clock.textContent!==formatted){clock.textContent=formatted;clock.dataset.time=formatted;}
+        }
       }
     };
     ["lockScreenClockFormat","lockScreenClockSize","lockScreenClockStyle","lockScreenGreetingInput"].forEach(id=>{

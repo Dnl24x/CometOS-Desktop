@@ -211,7 +211,7 @@
         filter.innerHTML='<option value="all">All apps</option>'+titles.map(title=>'<option></option>').join("");
         [...filter.options].forEach((option,index)=>{if(index)option.value=option.textContent=titles[index-1];});
         if(titles.includes(current))filter.value=current;
-        $(".notification-centre-item",list).forEach(card=>{
+        $$(".notification-centre-item",list||panel).forEach(card=>{
           const title=$("strong",card)?.textContent||"Wippix";card.dataset.notificationApp=title;
           card.hidden=filter.value!=="all"&&filter.value!==title;
         });
@@ -227,7 +227,7 @@
       };
       filter.addEventListener("change",updateCards);
       $("#evolutionManageNotifications",tools).addEventListener("click",()=>{settings.hidden=!settings.hidden;updateCards();});
-      const observer=new MutationObserver(updateCards);observer.observe(list,{childList:true});
+      if(list){const observer=new MutationObserver(updateCards);observer.observe(list,{childList:true});}
       updateCards();
     }
     document.addEventListener("click",sync);

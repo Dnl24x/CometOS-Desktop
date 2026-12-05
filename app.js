@@ -2275,7 +2275,7 @@ function saveLockPrefs() {
 function applyLockPrefs(prefs = readLockPrefs()) {
   const wallpaperMode = !prefs.wallpaper || prefs.wallpaper === "comet" ? "desktop" : prefs.wallpaper;
   lockScreen.classList.toggle("lock-depth-off", prefs.depth === false);
-  const clockStyle = ["classic","soft","outline","glass","minimal"].includes(prefs.clockStyle) ? prefs.clockStyle : "soft";
+  const clockStyle = ["classic","soft","outline","glass","minimal"].includes(prefs.clockStyle) ? prefs.clockStyle : "glass";
   lockScreen.classList.remove("lock-clock-style-classic","lock-clock-style-soft","lock-clock-style-outline","lock-clock-style-glass","lock-clock-style-minimal");
   lockScreen.classList.add("lock-clock-style-" + clockStyle);
   lockScreen.style.setProperty("--lock-wallpaper-dim", String(Math.max(0,Math.min(65,Number(prefs.wallpaperDim ?? 18))) / 100));
@@ -2316,10 +2316,25 @@ function applyLockPrefs(prefs = readLockPrefs()) {
 function updateLockClock() {
   const now = new Date();
   const lockClockPrefs = readLockPrefs();
-  $("#lockTime").textContent = new Intl.DateTimeFormat(undefined, {hour:"2-digit",minute:"2-digit",hour12:lockClockPrefs.clockFormat === "12"}).format(now);
-  $("#lockDate").textContent = new Intl.DateTimeFormat(undefined, {weekday:"long",month:"long",day:"numeric"}).format(now);
+  const timeOpts = {hour:"2-digit",minute:"2-digit",hour12:lockClockPrefs.clockFormat === "12"};
+  if (lockClockPrefs.showSeconds === true) timeOpts.second = "2-digit";
+  const timeText = new Intl.DateTimeFormat(undefined, timeOpts).format(now);
+  const lockTimeEl = $("#lockTime");
+  if (lockTimeEl && lockTimeEl.textContent !== timeText) {
+    lockTimeEl.textContent = timeText;
+    lockTimeEl.dataset.time = timeText;
+  }
+  const dateStyle = lockClockPrefs.dateStyle || "full";
+  const dateText = dateStyle === "numeric"
+    ? new Intl.DateTimeFormat(undefined, {year:"numeric",month:"2-digit",day:"2-digit"}).format(now)
+    : dateStyle === "compact"
+      ? new Intl.DateTimeFormat(undefined, {weekday:"short",month:"short",day:"numeric"}).format(now)
+      : new Intl.DateTimeFormat(undefined, {weekday:"long",month:"long",day:"numeric"}).format(now);
+  const lockDateEl = $("#lockDate");
+  if (lockDateEl && lockDateEl.textContent !== dateText) lockDateEl.textContent = dateText;
   const legacyLockDate = $("#lockTopDate");
-  if (legacyLockDate) legacyLockDate.textContent = new Intl.DateTimeFormat(undefined, {weekday:"short",month:"short",day:"numeric"}).format(now);
+  const legacyDateText = new Intl.DateTimeFormat(undefined, {weekday:"short",month:"short",day:"numeric"}).format(now);
+  if (legacyLockDate && legacyLockDate.textContent !== legacyDateText) legacyLockDate.textContent = legacyDateText;
 }
 updateLockClock();
 setInterval(updateLockClock, 1000);
@@ -2409,7 +2424,7 @@ function syncLockCustomizePanel() {
   $("#lockScreenClockSize").value = String(Math.max(65, Math.min(180, Number(prefs.clockSize) || 100)));
   $("#lockScreenAnimationsToggle").checked = prefs.animations !== false;
   $("#lockScreenQuickActionsToggle").checked = prefs.quickActions !== false;
-  $("#lockScreenClockStyle").value = ["classic","soft","outline","glass","minimal"].includes(prefs.clockStyle) ? prefs.clockStyle : "soft";
+  $("#lockScreenClockStyle").value = ["classic","soft","outline","glass","minimal"].includes(prefs.clockStyle) ? prefs.clockStyle : "glass";
   $("#lockScreenWallpaperDim").value = String(Math.max(0,Math.min(65,Number(prefs.wallpaperDim ?? 18))));
   $("#lockScreenGlassStrength").value = String(Math.max(35,Math.min(100,Number(prefs.glassStrength ?? 82))));
   $("#lockScreenAccountToggle").checked = prefs.showAccount !== false;
@@ -2599,8 +2614,8 @@ function updateLockNotificationSummary() {
   if (countBadge) { countBadge.textContent = String(count); countBadge.hidden = count === 0; }
   if (empty) empty.hidden = count !== 0;
   if (expand) {
-    expand.hidden = count <= 2;
-    if (count <= 2) setLockNotificationsExpanded(false);
+    expand.hidden = count <= 1;
+    if (count <= 1) setLockNotificationsExpanded(false);
   }
 }
 function setLockNotificationsExpanded(expanded) {
@@ -2619,6 +2634,12 @@ $("#lockNotifications").addEventListener("click", event => {
     event.stopPropagation();
     dismiss.closest(".lock-notification")?.remove();
     updateLockNotificationSummary();
+    return;
+  }
+  const hub = $("#lockNotifications");
+  const count = $("#lockNotificationFeed")?.querySelectorAll(".lock-notification").length || 0;
+  if (count > 1 && event.target.closest("#lockNotificationFeed") && !hub.classList.contains("notifications-expanded")) {
+    setLockNotificationsExpanded(true);
   }
 });
 $("#clearLockNotifications").addEventListener("click", () => {

@@ -7,7 +7,7 @@
   <title>Wippix Desktop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@200;300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261204-macos-lock-rebuild-1">
   <link rel="stylesheet" href="liquid-glass.css?v=20261204-0.5.0">
   <link rel="stylesheet" href="welcome.css?v=20261201-4">
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="update-system.css?v=20261204-0.5.0">
   <link rel="stylesheet" href="workspace-suite.css?v=20261204-1">
   <script src="glass.js?v=20261204-evolution-1" defer></script>
-  <script src="app.js?v=20261204-macos-lock-rebuild-3" defer></script>
+  <script src="app.js?v=20261204-macos-lock-rebuild-4" defer></script>
   <script src="dock.js?v=20261201-3" defer></script>
   <script src="menubar.js?v=20261201-3" defer></script>
   <script src="welcome.js?v=20261204-0.4.4-settings-rebuild" defer></script>
@@ -34,10 +34,10 @@
   <link rel="stylesheet" href="refinement-wave.css?v=20261204-0.4.4">
   <link rel="stylesheet" href="experience-overhaul.css?v=20261204-0.4.5">
   <link rel="stylesheet" href="experience-completion.css?v=20261204-0.5.0">
-  <link rel="stylesheet" href="lock-screen.css?v=20261204-macos-lock-rebuild-3">
+  <link rel="stylesheet" href="lock-screen.css?v=20261204-macos-lock-rebuild-5">
   <script src="evolution-wave.js?v=20261204-0.4.4" defer></script>
-  <script src="experience-overhaul.js?v=20261204-0.5.1" defer></script>
-  <script src="experience-051.js?v=20261204-macos-lock-rebuild-3" defer></script>
+  <script src="experience-overhaul.js?v=20261204-macos-lock-rebuild-4" defer></script>
+  <script src="experience-051.js?v=20261204-macos-lock-rebuild-4" defer></script>
 </head>
 <body>
   <canvas id="wallpaperCanvas" aria-hidden="true"></canvas>
@@ -246,23 +246,6 @@
   <button class="mobile-widgets-trigger" id="mobileWidgetsButton" type="button" aria-label="Open widgets" aria-expanded="false">Widgets</button>
 
   <section class="lock-screen" id="lockScreen" aria-label="Wippix lock screen" aria-hidden="true">
-    <svg class="lock-glass-definitions" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
-      <defs>
-        <filter id="wippixLiquidGlassClock" x="-18%" y="-20%" width="136%" height="145%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency=".008 .024" numOctaves="2" seed="17" result="glassGrain"/>
-          <feDisplacementMap in="SourceGraphic" in2="glassGrain" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="refractedGlass"/>
-          <feGaussianBlur in="SourceAlpha" stdDeviation="1.35" result="softEdge"/>
-          <feSpecularLighting in="softEdge" surfaceScale="3.8" specularConstant=".92" specularExponent="20" lighting-color="#ffffff" result="glassHighlight"><fePointLight x="-220" y="-300" z="210"/></feSpecularLighting>
-          <feComposite in="glassHighlight" in2="SourceAlpha" operator="in" result="highlightInside"/>
-          <feOffset in="SourceAlpha" dx="0" dy="1.4" result="lowerEdge"/>
-          <feGaussianBlur in="lowerEdge" stdDeviation="1.6" result="lowerEdgeBlur"/>
-          <feFlood flood-color="#061426" flood-opacity=".32" result="edgeShade"/>
-          <feComposite in="edgeShade" in2="lowerEdgeBlur" operator="in" result="depthEdge"/>
-          <feMerge><feMergeNode in="depthEdge"/><feMergeNode in="refractedGlass"/><feMergeNode in="highlightInside"/></feMerge>
-        </filter>
-      </defs>
-    </svg>
-
     <div class="lock-screen-wallpaper" aria-hidden="true"></div>
     <div class="lock-scene-shade" aria-hidden="true"></div>
     <span id="lockTopDate" class="lock-visually-hidden" aria-hidden="true"></span>
@@ -289,6 +272,68 @@
           <div class="lock-greeting" id="lockGreeting">Welcome back</div>
         </div>
       </section>
+
+      <section class="lock-notifications" id="lockNotifications" aria-label="Notification Centre">
+        <header class="lock-notifications-heading">
+          <div class="lock-notifications-title">
+            <span class="notification-centre-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            </span>
+            <span class="lock-notifications-title-copy">
+              <strong>Notification Centre</strong>
+              <small id="lockNotificationSummary">3 recent alerts</small>
+            </span>
+            <span class="lock-notification-count" id="lockNotificationCount">3</span>
+          </div>
+          <div class="lock-notification-actions">
+            <button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button>
+            <button class="lock-notifications-clear" id="clearLockNotifications" type="button">Clear all</button>
+          </div>
+        </header>
+
+        <div class="lock-notification-feed" id="lockNotificationFeed">
+          <div class="lock-notification-date">RECENT</div>
+          <article class="lock-notification" data-notification-id="welcome">
+            <span class="notification-app-icon notification-app-wippix" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" fill="currentColor"/></svg>
+            </span>
+            <div class="lock-notification-content">
+              <div class="lock-notification-meta"><strong>Wippix Desktop</strong><time>Now</time></div>
+              <p>Your desktop is ready when you are.</p>
+            </div>
+            <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Wippix notification">×</button>
+          </article>
+
+          <article class="lock-notification" data-notification-id="notes">
+            <span class="notification-app-icon notification-app-notes" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            </span>
+            <div class="lock-notification-content">
+              <div class="lock-notification-meta"><strong>Notes</strong><time>5m ago</time></div>
+              <p>Your recent notes are ready to open.</p>
+            </div>
+            <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Notes notification">×</button>
+          </article>
+
+          <article class="lock-notification" data-notification-id="gallery">
+            <span class="notification-app-icon notification-app-gallery" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m5 17 4.5-4 3.2 2.6 2.4-2 4 3.4"/></svg>
+            </span>
+            <div class="lock-notification-content">
+              <div class="lock-notification-meta"><strong>Gallery</strong><time>Earlier</time></div>
+              <p>Your photo library is up to date.</p>
+            </div>
+            <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Gallery notification">×</button>
+          </article>
+
+          <p class="lock-empty-notifications" id="lockNotificationsEmpty" hidden>You’re all caught up.</p>
+        </div>
+
+        <footer class="lock-notification-footer" hidden>
+          <span>Tap stack to expand</span>
+        </footer>
+      </section>
+
       <div class="lock-account-area">
         <button class="lock-account liquid-surface" id="lockAccountButton" type="button" aria-label="Unlock as selected account">
           <span class="lock-avatar" id="lockAvatar">D</span>
@@ -306,65 +351,6 @@
       <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">◷</span><div><strong>Next up</strong><small>Your day at a glance</small></div></article>
       <article class="lock-widget liquid-surface"><span class="lock-widget-icon" aria-hidden="true">▦</span><div><strong>Calendar</strong><small>Nothing scheduled</small></div></article>
     </div>
-
-    <section class="lock-notifications" id="lockNotifications" aria-label="Notification Centre">
-      <header class="lock-notifications-heading">
-        <div class="lock-notifications-title">
-          <span class="notification-centre-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-          </span>
-          <span class="lock-notifications-title-copy">
-            <strong>Notification Centre</strong>
-            <small id="lockNotificationSummary">3 recent alerts</small>
-          </span>
-          <span class="lock-notification-count" id="lockNotificationCount">3</span>
-        </div>
-        <button class="lock-notifications-clear" id="clearLockNotifications" type="button">Clear all</button>
-      </header>
-
-      <div class="lock-notification-feed" id="lockNotificationFeed">
-        <div class="lock-notification-date">RECENT</div>
-        <article class="lock-notification" data-notification-id="welcome">
-          <span class="notification-app-icon notification-app-wippix" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" fill="currentColor"/></svg>
-          </span>
-          <div class="lock-notification-content">
-            <div class="lock-notification-meta"><strong>Wippix Desktop</strong><time>Now</time></div>
-            <p>Your desktop is ready when you are.</p>
-          </div>
-          <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Wippix notification">×</button>
-        </article>
-
-        <article class="lock-notification" data-notification-id="notes">
-          <span class="notification-app-icon notification-app-notes" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-          </span>
-          <div class="lock-notification-content">
-            <div class="lock-notification-meta"><strong>Notes</strong><time>5m ago</time></div>
-            <p>Your recent notes are ready to open.</p>
-          </div>
-          <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Notes notification">×</button>
-        </article>
-
-        <article class="lock-notification" data-notification-id="gallery">
-          <span class="notification-app-icon notification-app-gallery" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m5 17 4.5-4 3.2 2.6 2.4-2 4 3.4"/></svg>
-          </span>
-          <div class="lock-notification-content">
-            <div class="lock-notification-meta"><strong>Gallery</strong><time>Earlier</time></div>
-            <p>Your photo library is up to date.</p>
-          </div>
-          <button class="lock-notification-dismiss" type="button" data-dismiss-notification aria-label="Dismiss Gallery notification">×</button>
-        </article>
-
-        <p class="lock-empty-notifications" id="lockNotificationsEmpty" hidden>You’re all caught up.</p>
-      </div>
-
-      <footer class="lock-notification-footer">
-        <span>Notifications stay here until dismissed</span>
-        <button id="expandLockNotifications" type="button" aria-expanded="false">Show all</button>
-      </footer>
-    </section>
 
     <footer class="lock-screen-footer" aria-label="Lock-screen actions">
       <button class="liquid-surface" id="lockQuickSettings" type="button" aria-label="Customise lock screen" title="Customise lock screen">
@@ -395,7 +381,7 @@
         <strong>Clock & motion</strong>
         <label><span><strong>Time format</strong><small>Choose 12-hour or 24-hour time</small></span><select id="lockScreenClockFormat"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
         <label><span><strong>Clock size</strong><small>Adjust the main lock-screen clock</small></span><input id="lockScreenClockSize" type="range" min="65" max="180" step="5" value="100"></label>
-        <label><span><strong>Clock appearance</strong><small>Choose the lock-screen time style</small></span><select id="lockScreenClockStyle"><option value="soft">Soft glass</option><option value="classic">Classic</option><option value="outline">Outline</option><option value="glass">Liquid Glass</option><option value="minimal">Minimal</option></select></label>
+        <label><span><strong>Clock appearance</strong><small>Choose the lock-screen time style</small></span><select id="lockScreenClockStyle"><option value="glass">Liquid Glass</option><option value="soft">Soft glass</option><option value="classic">Classic</option><option value="outline">Outline</option><option value="minimal">Minimal</option></select></label>
         <label><span><strong>Wallpaper dimming</strong><small>Adjust contrast behind the clock and cards</small></span><input id="lockScreenWallpaperDim" type="range" min="0" max="65" step="5" value="18"></label>
         <label><span><strong>Glass intensity</strong><small>Adjust the shared Liquid Glass material</small></span><input id="lockScreenGlassStrength" type="range" min="35" max="100" step="5" value="82"></label>
         <label><span><strong>Lock-screen animations</strong><small>Animate the clock, glass and cards</small></span><input id="lockScreenAnimationsToggle" type="checkbox" checked></label>
